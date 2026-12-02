@@ -171,7 +171,10 @@ const SND=(()=>{let ctx,on=true;try{on=localStorage.getItem("sn_snd")!=="0"}catc
   welcome(){[392,523,659,784,1047].forEach((f,i)=>tone(f,.9,"sine",.03,i*.14))}}})();
 function bindSnd(){const b=$("#snd");if(!b)return;const f=()=>b.textContent=SND.on?"🔊":"🔇";f();b.onclick=()=>{SND.toggle();f()}}
 const loading=t=>`<div class="ld"><i></i><span>${esc(t||"Carregando...")}</span></div>`;
-function fmtGame(){const w=world,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor((Date.now()-new Date(w.started_at))/864e5*365/Number(w.year_real_days)));return d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}
+let SKEW=0;const nowS=()=>Date.now()+SKEW;
+async function syncClock(){try{const t0=Date.now();const {data}=await SB.rpc("server_now");const t1=Date.now();if(data)SKEW=new Date(data).getTime()-(t0+t1)/2}catch(e){}}
+setInterval(()=>{if(typeof world!=="undefined"&&world)syncClock()},10*60*1000);
+function fmtGame(){const w=world,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor((nowS()-new Date(w.started_at))/864e5*365/Number(w.year_real_days)));return d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}
 
 
 function toast(m,ok){ok===true?SND.ok():SND.err();const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",4000)}
@@ -227,7 +230,7 @@ function noticeBar(){if(!world||world.mode!=="server"||W.world!==world.id)return
   const nu=(W.notices||[]).filter(n=>new Date(n.created_at).getTime()>seen&&n.author_id!==user.id).slice(0,3);if(!nu.length)return "";
   return `<div class="ntc">${nu.map(n=>`<div><div class="nh"><span class="tag ${n.author_role==="Dono"?"":"b"}">${n.author_role==="Dono"?"👑 Dono":"🛡️ Moderador"}</span><b>${esc(n.author_name)}</b><span class="muted">· ${n.game_date?dshort(n.game_date):""}</span></div><p>${esc(n.body)}</p></div>`).join("")}<button class="sec" id="ntok">Entendi</button></div>`}
 const pageH=(t,sub,right="")=>`<div class="page-h"><div><h2 class="brand">${t}</h2><p class="muted">${sub}</p></div><div class="acts">${right}</div></div>`;
-const ivbText=ap=>{const left=ap.interview_at?Math.ceil((new Date(ap.interview_at)-Date.now())/1000):0,pn=esc(W.parties.find(x=>x.id===ap.party_id)?.acronym||"partido");return left>0?`⏳ Entrevista do ${pn} em ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} · abrir`:`🎙️ Entrevista do ${pn} pronta · responder`};
+const ivbText=ap=>{const left=ap.interview_at?Math.ceil((new Date(ap.interview_at)-nowS())/1000):0,pn=esc(W.parties.find(x=>x.id===ap.party_id)?.acronym||"partido");return left>0?`⏳ Entrevista do ${pn} em ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} · abrir`:`🎙️ Entrevista do ${pn} pronta · responder`};
 function bindIvb(){clearInterval(window._ib);const b=$("#ivb");if(!b)return;b.onclick=()=>{const ap=activeApp();if(ap)interviewView(ap.id)};window._ib=setInterval(()=>{const e=$("#ivb"),ap=activeApp();if(!e||!ap){clearInterval(window._ib);return}e.innerHTML=ivbText(ap)},1000)}
 function bindHeader(){bindSnd();bindIvb();if($("#livebtn"))$("#livebtn").onclick=openLiveDrawer;if($("#ntok"))$("#ntok").onclick=()=>{try{localStorage.setItem(seenKey(),String(Math.max(...W.notices.map(n=>new Date(n.created_at).getTime()))))}catch(e){}$(".ntc").remove()};document.querySelectorAll("[data-tab]").forEach(a=>a.onclick=()=>GO[a.dataset.tab]());if(_back&&$("#back"))$("#back").onclick=_back;$("#home").onclick=hub;$("#out").onclick=()=>SB.auth.signOut()}
 function hub(){
@@ -273,7 +276,7 @@ async function servers(){
 const profOn=()=>world?.profiles_enabled!==false;
 async function enter(w,t){
   world=w;view(loading("Entrando no mundo..."));
-  const [r]=await Promise.all([SB.rpc("settle_me",{p_world:w.id}),loadW(true)]);
+  const [r]=await Promise.all([SB.rpc("settle_me",{p_world:w.id}),loadW(true),syncClock()]);
   if(r.error){
     view(`<div class="card" style="max-width:520px;margin:60px auto;text-align:center;padding:44px 30px"><div style="font-size:2.6rem">⚠️</div><h2 style="margin:10px 0">Não foi possível carregar seu personagem</h2><p class="muted">${esc(r.error.message||"Erro desconhecido")}</p><p class="muted" style="margin-top:8px">Seu personagem continua salvo. Tente de novo em instantes.</p><div style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button id="rt">Tentar de novo</button><button class="sec" id="bh">Voltar ao início</button></div></div>`);
     $("#rt").onclick=()=>enter(w,t);$("#bh").onclick=()=>hub();return;
@@ -364,7 +367,7 @@ const RISK=[["g","🟢 Seguro"],["y","🟡 Moderado"],["r","🔴 Arriscado"]];
 const AGRP=[["c","Ações do cidadão",""],["m","Ações no movimento","Participe de um movimento para liberar."],["p","Ações no partido","Filie-se a um partido para liberar."]];
 const cdMs=d=>d*Number(world.year_real_days)/365*864e5,cdTxt=d=>{const m=Math.round(cdMs(d)/6e4);return m<60?m+" min":(m/60).toFixed(m<600?1:0).replace(".",",")+" h"};
 const PERL={1:"todo dia",2:"a cada 2 dias",3:"a cada 3 dias",7:"toda semana"};
-function lockBtn(b,v){const left=new Date(v.next_at)-Date.now();b.disabled=true;b.textContent=`Libera em ${fdt(v.next_date).slice(0,5)} (~${left>36e5?(left/36e5).toFixed(1).replace(".",",")+" h":Math.max(1,Math.ceil(left/6e4))+" min"})`}
+function lockBtn(b,v){const left=new Date(v.next_at)-nowS();b.disabled=true;b.textContent=`Libera em ${fdt(v.next_date).slice(0,5)} (~${left>36e5?(left/36e5).toFixed(1).replace(".",",")+" h":Math.max(1,Math.ceil(left/6e4))+" min"})`}
 const actCard=(k,a)=>`<div class="stat"><b>${a[0]} ${a[1]}</b><div style="margin:4px 0"><span class="tag ${RISK[a[5]][0]}" style="font-size:.75rem">${RISK[a[5]][1]}</span></div><span>${a[2]}</span><div class="muted" style="margin:6px 0 4px">${a[3]}</div><div class="muted" style="margin-bottom:10px">Libera ${PERL[a[4]]} no jogo</div><button data-act="${k}" style="width:100%">${a[7]?"Escolher valor":"Executar"}</button></div>`;
 const actPanel=()=>AGRP.map(([g,t,lock])=>`<div data-grp="${g}"><h3 style="margin:28px 0 12px">${t}</h3>${lock?`<p class="muted grp-lock" style="margin:-4px 0 12px;display:none">${lock}</p>`:""}<div class="grid">${Object.entries(ACT).filter(([,a])=>a[6]===g).map(([k,a])=>actCard(k,a)).join("")}</div></div>`).join("")+`<p class="muted" style="margin-top:14px">Reputação baixa se recupera devagar com o tempo. Ações seguras sobem pouco mas nunca prejudicam; as arriscadas rendem mais. Assessoria de imprensa, escritório político e outros serviços estão em Finanças.</p>`;
 async function bindActions(){
@@ -495,7 +498,9 @@ async function manage(sub){
 /* ---------- ETAPA 2: PARTIDOS, MOVIMENTOS, MANIFESTAÇÕES, ALIADOS ---------- */
 const CAUSES={saude:"Saúde",educacao:"Educação",seguranca:"Segurança",meio_ambiente:"Meio ambiente",economia:"Economia e emprego",direitos:"Direitos e igualdade",moradia:"Moradia",agro:"Agro e campo",religiao:"Fé e valores",outro:"Outra causa"};
 const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
-for(const k of Object.keys(GO)){const f=GO[k];GO[k]=(...a)=>{saveNav(k);return f(...a)}}
+const viewErr=(k,e)=>{console.error(e);view((typeof header==="function"&&world?header("",null,k):"")+`<div class="card" style="max-width:520px;margin:40px auto;text-align:center;padding:36px 26px"><div style="font-size:2.4rem">⚠️</div><h3 style="margin:10px 0">Não foi possível abrir esta tela</h3><p class="muted">${esc(e?.message||String(e))}</p><div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="verr">Tentar de novo</button><button class="sec" id="vback">Voltar ao perfil</button></div></div>`);try{bindHeader()}catch(_){}
+  if($("#verr"))$("#verr").onclick=()=>GO[k]();if($("#vback"))$("#vback").onclick=()=>me?profile(me):hub()};
+for(const k of Object.keys(GO)){const f=GO[k];GO[k]=(...a)=>{saveNav(k);let r;try{r=f(...a)}catch(e){viewErr(k,e);return}return r&&r.catch?r.catch(e=>viewErr(k,e)):r}}
 let PR={};
 let W={t:0,parties:[],pm:[],mv:[],mm:[],rel:[],ch:{},fr:[],npc:[],apps:[]};
 async function loadW(force){
@@ -504,6 +509,7 @@ async function loadW(force){
   const srv=world.mode==="server",none=Promise.resolve({data:[]});
   const [p,pm,mv,mm,rl,ch,pr,fr,np,ap,md,nt]=await Promise.all([q("parties"),q("party_members"),q("movements"),q("movement_members"),q("relations"),SB.from("characters").select("id,user_id,full_name,city_name,state_uf,ideology,supporters,reputation").eq("world_id",world.id).limit(500),SB.from("profiles").select("user_id,username,photo_url").limit(2000),SB.from("friendships").select("*"),q("party_npcs"),q("party_applications"),srv?q("world_moderators"):none,srv?SB.from("world_notices").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(30):none]);
   (pr.data||[]).forEach(x=>PR[x.user_id]=x);
+  try{const {data:wr}=await SB.from("worlds").select("started_at,year_real_days,start_game_date,profiles_enabled").eq("id",world.id).single();if(wr)Object.assign(world,wr)}catch(e){}
   W={t:Date.now(),world:world.id,parties:p.data||[],pm:pm.data||[],mv:mv.data||[],mm:mm.data||[],rel:rl.data||[],fr:fr.data||[],npc:np.data||[],apps:ap.data||[],mods:md.data||[],notices:nt.data||[],ch:Object.fromEntries((ch.data||[]).map(c=>[c.id,c]))};
   return W;
 }
@@ -898,6 +904,7 @@ async function electionsView(){
   const [r]=await Promise.all([SB.rpc("election_overview",{p_world:world.id}),loadW(true)]);
   if(r.error){toast(r.error.message);return profile(me)}
   const o=r.data,e=o.election,cal=o.calendar,C=o.candidates||[],mc=o.my_candidacy,ph=o.phase,gd=o.game_date;
+  if(!e){view(header("",null,"elec")+pageH("🗳️ Eleições","")+`<div class="card"><p class="muted">Nenhuma eleição presidencial agendada no momento. Volte mais tarde.</p></div>`);return bindHeader()}
   if(o.me&&me)me.money=o.me.money;
   const PH={pre:"Pré-campanha",convencoes:"Convenções partidárias",campanha:"Campanha do 1º turno",segundo_turno:"Campanha do 2º turno",apurada:"Eleito, aguardando a posse",encerrada:"Mandato iniciado",apuracao:"🔵 Apuração em andamento"};
   const steps=[["filiacao","Prazo de filiação"],["convencoes","Convenções"],["campanha","Campanha"],["turno1","1º turno"],["turno2","2º turno"],["posse","Posse"]];
@@ -1017,7 +1024,7 @@ async function presidentsView(){
   bindHeader();
   document.querySelectorAll("[data-pe]").forEach(x=>x.onclick=()=>pastElectionView(x.dataset.pe));
 }
-function gameISO(){const w=world,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor((Date.now()-new Date(w.started_at))/864e5*365/Number(w.year_real_days)));return d.toISOString().slice(0,10)}
+function gameISO(){const w=world,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor((nowS()-new Date(w.started_at))/864e5*365/Number(w.year_real_days)));return d.toISOString().slice(0,10)}
 
 /* ----- Trajetória política (partidos e movimentos) ----- */
 async function fillTraj(c){
@@ -1135,8 +1142,16 @@ async function scopeView(office,scope,g){
   const C=data||[],mine=muni?String(m.city_id)===String(scope):m.uf===scope;
   const vr=ph==="campanha"?1:ph==="segundo_turno"?2:null,canVote=vr&&mine,myVote=g.my_votes?g.my_votes[office+"_"+vr]:undefined;
   const seats=office==="deputado_federal"?null:office==="vereador"?city?.council_seats:office==="senador"?(g.year%8===2?2:1):null;
-  let partyBox="";
-  if(PROPO(office)&&f.pub1){const by={};C.filter(c=>c.status==="eleito").forEach(c=>by[c.party_acronym]=(by[c.party_acronym]||0)+1);
+  let partyBox="",partyBoxC="";
+  let compactNote="";
+  if(office==="vereador"&&f.pub1&&muni&&!C.some(c=>c.is_npc)){
+    const {data:cp}=await SB.from("election_city_party").select("votes,elected,parties(acronym)").eq("election_id",f.id).eq("city_id",+scope);
+    if(cp&&cp.length){const by={};cp.filter(x=>x.elected>0).forEach(x=>by[x.parties?.acronym||"?"]=x.elected);
+      const tot=Object.values(by).reduce((a,b)=>a+b,0);
+      partyBoxC=`<div class="card" style="margin-bottom:14px"><h3>Cadeiras por partido (${tot})</h3><div style="margin-top:10px">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<span class="tag b">${esc(p)} · ${n}</span>`).join("")}</div></div>`;
+      compactNote=`<p class="muted" style="margin-bottom:10px">Eleição antiga: para economizar espaço, ficam guardadas só as cadeiras de cada partido (e os candidatos que eram jogadores).</p>`}
+  }
+  if(PROPO(office)&&f.pub1&&!partyBoxC){const by={};C.filter(c=>c.status==="eleito").forEach(c=>by[c.party_acronym]=(by[c.party_acronym]||0)+1);
     const tot=Object.values(by).reduce((a,b)=>a+b,0);partyBox=`<div class="card" style="margin-bottom:14px"><h3>Cadeiras por partido (${tot})</h3><div style="margin-top:10px">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<span class="tag b">${esc(p)} · ${n}</span>`).join("")}</div></div>`}
   const pct=v=>v==null?"":String(v).replace(".",",")+"%";
   const rows=C.map((c,i)=>{const [st,sc]=ST2[c.status]||[c.status,"b"],voteOk=canVote&&c.status===(vr===1?"ativo":"segundo_turno"),isMine=myVote===c.id;
@@ -1144,7 +1159,7 @@ async function scopeView(office,scope,g){
     <div style="text-align:right;min-width:90px">${c.votes2!=null?`<b>${pct(c.pct2)}</b><div class="muted">${nfmt(c.votes2)} (2º t.)</div>`:c.votes1!=null?`<b>${pct(c.pct1)}</b><div class="muted">${nfmt(c.votes1)} votos</div>`:""}<span class="tag ${sc}" style="margin-top:4px">${st}</span></div>
     ${voteOk?`<button class="${isMine?"sec":""}" data-vote="${c.id}" style="flex:none">${isMine?"✔ Seu voto":"Votar"}</button>`:""}</div>`}).join("");
   view(header("",()=>officeView(office,g.year),"elec")+pageH(`${OFF_L[office]} · ${esc(name)}`,`Eleições ${g.year} · ${PH2[ph]}${seats?` · ${seats} vaga(s)`:""}`)+
-    (ph==="apuracao"?`<div class="card" id="livebox" style="margin-bottom:14px"></div>`:"")+(DEB_OFF.includes(office)&&g.year===g.cycle&&f.seeded?`<div class="card" id="debbox" style="margin-bottom:14px"></div>`:"")+partyBox+
+    (ph==="apuracao"?`<div class="card" id="livebox" style="margin-bottom:14px"></div>`:"")+(DEB_OFF.includes(office)&&g.year===g.cycle&&f.seeded?`<div class="card" id="debbox" style="margin-bottom:14px"></div>`:"")+(partyBoxC||partyBox)+compactNote+
     `<div class="card list scrollbox">${rows||empty(f.seeded?"Nenhum candidato.":"Os candidatos aparecem a partir das convenções ("+fdt(g.calendar.convencoes)+").")}</div>`+
     (canVote?`<div class="acts" style="margin-top:12px"><button class="sec" id="vb">Votar em branco</button></div>`:""));
   bindHeader();
