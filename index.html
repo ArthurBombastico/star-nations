@@ -215,7 +215,7 @@ function authView(signup=false){
 let _back=null,_open=false,ivMin=false,_ivHere=false;
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button><button class="sec" id="out">Sair</button></div></div>`}
 
-const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["pres","🎖️","Presidentes"]];
+const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["city","🏙️","Cidade"],["pres","🎖️","Presidentes"]];
 const HTABS=[["h_play","🎮","Jogar"],["h_servers","🌐","Meus servidores"],["h_friends","👥","Amigos"],["h_settings","⚙️","Configurações"]];
 function header(extra="",back=null,tab=null){
   _open=!!tab;
@@ -401,7 +401,7 @@ async function finance(){
     SB.from("role_salaries").select("*").order("sort"),SB.rpc("shop_info",{p_world:world.id})]);
   const EX=shop?.expense,IT=shop?.items||[];
   const pct=f=>{const v=Math.round((f-1)*100);return v===0?"0%":(v>0?"+":"")+v+"%"};
-  const exBox=EX?`<div class="card" style="margin-top:14px"><b>Por que seu custo de vida é esse?</b><div class="muted" style="margin-top:8px;line-height:1.7">Base: ${brl(900)} · Estado (${esc(me.state_uf)}): ${pct(EX.state)} · ${esc(EX.city_label)}: ${pct(EX.city)} ${profOn()?`· Perfil (${esc(PROF[me.political_profile]||"")}): ${pct(EX.profile)} `:""}· Cargo (${esc(CARGO[me.role]||me.role)}): ${pct(EX.role)}${EX.house<1?" · Casa própria: "+pct(EX.house):""}${EX.car>1?" · Carro: "+pct(EX.car):""}</div><div style="margin-top:10px">Média: <b>${brl(EX.base)}</b> · varia todo mês entre <b>${brl(Math.round(EX.base*0.85))}</b> e <b>${brl(Math.round(EX.base*1.15))}</b></div></div>`:"";
+  const exBox=EX?`<div class="card" style="margin-top:14px"><b>Por que seu custo de vida é esse?</b><div class="muted" style="margin-top:8px;line-height:1.7">Base: ${brl(900)} · Estado (${esc(me.state_uf)}): ${pct(EX.state)} · ${esc(EX.city_label)}: ${pct(EX.city)} ${profOn()?`· Perfil (${esc(PROF[me.political_profile]||"")}): ${pct(EX.profile)} `:""}· Cargo (${esc(CARGO[me.role]||me.role)}): ${pct(EX.role)}${EX.house<1?" · Casa própria: "+pct(EX.house):""}${EX.car>1?" · Carro: "+pct(EX.car):""}${EX.iptu&&Number(EX.iptu)!==1?" · IPTU da cidade: "+pct(Number(EX.iptu)):""}</div><div style="margin-top:10px">Média: <b>${brl(EX.base)}</b> · varia todo mês entre <b>${brl(Math.round(EX.base*0.85))}</b> e <b>${brl(Math.round(EX.base*1.15))}</b></div></div>`:"";
   const shopCard=i=>`<div class="stat"><b>${{imovel:"🏠",carro:"🚗",oratoria:"🎤",pos:"🎓",assessoria:"📺",redes:"📱",escritorio:"🏢"}[i.kind]||"🛒"} ${esc(i.label)}</b><span>${esc(i.info)}</span><div style="margin:10px 0"><b>${brl(i.price)}</b>${i.type==="service"?' <span class="muted">por mês</span>':""}</div>${i.owned?(i.type==="service"?`<button class="sec" data-sc="${i.kind}" style="width:100%">✔ Contratado · cancelar</button>`:["imovel","carro"].includes(i.kind)?`<button class="sec" data-sc="${i.kind}" style="width:100%">✔ Seu · vender</button>`:`<button class="sec" disabled style="width:100%">✔ Concluído</button>`):`<button data-sb="${i.kind}" style="width:100%">${i.type==="service"?"Contratar":"Comprar"}</button>`}</div>`;
   const shopHTML=IT.length?`<h3 style="margin:28px 0 12px">Bens</h3><div class="grid">${IT.filter(i=>i.type==="asset").map(shopCard).join("")}</div><h3 style="margin:28px 0 12px">Serviços mensais</h3><div class="grid">${IT.filter(i=>i.type==="service").map(shopCard).join("")}</div><p class="muted" style="margin-top:10px">A mensalidade é cobrada a cada mês do jogo. Se faltar dinheiro, o serviço é cancelado sozinho.</p>`:"";
   const pos=Object.fromEntries((inv||[]).map(i=>[i.kind,i]));
@@ -497,7 +497,7 @@ async function manage(sub){
 
 /* ---------- ETAPA 2: PARTIDOS, MOVIMENTOS, MANIFESTAÇÕES, ALIADOS ---------- */
 const CAUSES={saude:"Saúde",educacao:"Educação",seguranca:"Segurança",meio_ambiente:"Meio ambiente",economia:"Economia e emprego",direitos:"Direitos e igualdade",moradia:"Moradia",agro:"Agro e campo",religiao:"Fé e valores",outro:"Outra causa"};
-const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
+const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),city:()=>cityView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
 const viewErr=(k,e)=>{console.error(e);view((typeof header==="function"&&world?header("",null,k):"")+`<div class="card" style="max-width:520px;margin:40px auto;text-align:center;padding:36px 26px"><div style="font-size:2.4rem">⚠️</div><h3 style="margin:10px 0">Não foi possível abrir esta tela</h3><p class="muted">${esc(e?.message||String(e))}</p><div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="verr">Tentar de novo</button><button class="sec" id="vback">Voltar ao perfil</button></div></div>`);try{bindHeader()}catch(_){}
   if($("#verr"))$("#verr").onclick=()=>GO[k]();if($("#vback"))$("#vback").onclick=()=>me?profile(me):hub()};
 for(const k of Object.keys(GO)){const f=GO[k];GO[k]=(...a)=>{saveNav(k);let r;try{r=f(...a)}catch(e){viewErr(k,e);return}return r&&r.catch?r.catch(e=>viewErr(k,e)):r}}
@@ -802,6 +802,51 @@ async function govView(){
     if($("#gbill"))$("#gbill").onclick=()=>billPropose("gov_bill",govView);
   }
   if($("#gquit"))$("#gquit").onclick=()=>modal("Pedir demissão",`<p class="muted" style="margin-top:8px">Você deixa o cargo e volta a ser cidadão.</p>`,async()=>{const r=await SB.rpc("gov_dismiss",{p_world:world.id,p_target:me.id});if(r.error)throw r.error;toast(r.data.msg,true);govView()},"Sair do cargo","Voltar");
+}
+
+/* ----- Câmara Municipal ----- */
+const CBK={lei:"📜 Projeto de lei",homenagem:"🎗️ Homenagem",iptu:"🏠 IPTU"};
+function cityBillCard(b,d,active){
+  const SL={votacao:["Em votação","y"],sancao:["Aguardando o prefeito","b"],veto:["Veto em votação","r"],aprovado:["Virou lei","g"],rejeitado:["Rejeitado",""],vetado:["Vetado","r"]};
+  const [stg,tag]=SL[b.stage]||[b.stage,""];
+  let res="";
+  if(b.result)res+=`<div class="muted" style="margin-top:6px">Câmara: ${b.result.approved?"✅":"❌"} ${b.result.sim} sim · ${b.result.nao} não · ${b.result.abst} abst.</div>`;
+  if(b.veto_reason)res+=`<div style="margin-top:6px;color:var(--r)">🚫 Vetado por ${esc(b.mayor_name||"prefeito")}: ${esc(b.veto_reason)}</div>`;
+  if(b.res_veto)res+=`<div class="muted">Votação do veto (para derrubar: ${b.res_veto.needed} vereadores): ${b.res_veto.sim} pela derrubada</div>`;
+  if(b.note)res+=`<div style="margin-top:6px;color:var(--g)">✍️ ${esc(b.note)}</div>`;
+  const vereador=d.my_office==="vereador",canVote=active&&vereador&&(b.stage==="votacao"||b.stage==="veto");
+  const vb=(v,l)=>`<button class="${b.my_vote===v?"":"sec"}" data-cv="${b.id}" data-v="${v}">${b.my_vote===v?"✔ ":""}${l}</button>`;
+  const when=b.stage==="sancao"?`O prefeito${b.mayor_name?" ("+esc(b.mayor_name)+")":""} tem até ${fdt(b.vote_closes)} para sancionar ou vetar.`:b.stage==="veto"?`A câmara vota até ${fdt(b.vote_closes)} se mantém ou derruba o veto.`:`Votação na câmara até ${fdt(b.vote_closes)}.`;
+  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><span class="muted">${CBK[b.kind]||""} · PLM ${b.number}/${b.year}</span><span class="tag ${tag}">${stg}</span></div><h3 style="margin:8px 0 4px">${esc(b.title)}</h3><div class="muted">Autor: ${esc(b.author_name)}${b.party&&!String(b.author_name).includes("(")?" ("+esc(b.party)+")":""} · ${fdt(b.created_gd)}${b.kind==="lei"&&b.lean!=null?" · tendência: "+esc(LEANS[String(b.lean)]||""):""}</div>${b.summary?`<p style="margin-top:8px">${esc(b.summary)}</p>`:""}${res}${active?`<div class="muted" style="margin-top:8px">${when}</div>`:""}${canVote?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${b.stage==="veto"?vb("sim","Derrubar o veto")+vb("nao","Manter o veto"):vb("sim","👍 Sim")+vb("nao","👎 Não")}${vb("abst","Abster-se")}</div>`:""}${active&&b.stage==="sancao"&&d.mayor?.is_me?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button data-cs="${b.id}">✍️ Sancionar</button><button class="dng" data-cx="${b.id}">🚫 Vetar</button></div>`:""}</div>`;
+}
+async function cityView(){
+  view(loading("Abrindo a câmara municipal..."));
+  const {data:d,error}=await SB.rpc("city_overview",{p_world:world.id});
+  if(error){view(header("",null,"city")+`<div class="card"><p>${esc(error.message)}</p></div>`);return bindHeader()}
+  const B=d.bench||[],A=d.active||[],R=d.recent||[],M=d.members||[],off=d.my_office;
+  const iptuPct=Math.round((Number(d.iptu)-1)*100);
+  const legend=`<div style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;justify-content:center">${[...B].sort((a,b)=>IDO.indexOf(a.ideo)-IDO.indexOf(b.ideo)||b.seats-a.seats).map(b=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${IDC[b.ideo]};margin-right:5px"></i>${esc(b.acr)} <b>${b.seats}</b>${b.players?` <span class="muted">(${b.players} jogador${b.players>1?"es":""})</span>`:""}</span>`).join("")}</div>`;
+  const mine=off?`<div class="card" style="margin-bottom:18px;border-color:var(--g)"><b>Você é ${off==="prefeito"?"prefeito(a)":"vereador(a)"} de ${esc(d.city)}.</b> <span class="muted">${off==="prefeito"?"Sancione ou vete os projetos aprovados e envie projetos da prefeitura (sem sanção).":"Vote nos projetos e apresente até um por mês do jogo."}</span><div style="margin-top:12px"><button id="cbp" ${d.proposed_this_month?"disabled":""}>${d.proposed_this_month?"Você já apresentou um projeto este mês":"📝 Apresentar projeto"}</button></div></div>`
+    :`<p class="muted" style="margin-bottom:18px">Só vereadores e o prefeito agem na câmara. As demais cadeiras votam pela orientação das bancadas.</p>`;
+  view(header("",null,"city")+pageH(`🏙️ ${esc(d.city)} (${esc(d.uf)})`,`Data do jogo: ${fdt(d.game_date)} · Prefeito(a): ${esc(d.mayor?.name||"—")}${d.mayor?.party?" ("+esc(d.mayor.party)+")":""}${d.mayor?.is_me?" · você":""} · IPTU: ${iptuPct===0?"padrão":(iptuPct>0?"+":"")+iptuPct+"% no custo de vida"}`)+mine+
+    `<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:12px">Câmara Municipal · ${d.seats_total} vereadores</h3>${hemi(B)}${legend}${M.length?`<p class="muted" style="margin-top:14px;text-align:center">Vereadores jogadores: ${M.map(m=>esc(m.name)+(m.party?" ("+esc(m.party)+")":"")).join(", ")}</p>`:""}</div>`+
+    `<h3 style="margin:10px 0 14px">Em tramitação (${A.length})</h3>${A.length?A.map(b=>cityBillCard(b,d,true)).join(""):`<div class="card"><p class="muted">Nenhum projeto em tramitação agora.</p></div>`}`+
+    `<h3 style="margin:30px 0 14px">Votações recentes</h3>${R.length?R.map(b=>cityBillCard(b,d,false)).join(""):`<div class="card"><p class="muted">Nenhuma votação concluída ainda.</p></div>`}`+
+    `<p class="muted" style="margin-top:18px;font-size:.9rem">Cada projeto fica 7 dias do jogo em votação. Aprovado, vai ao prefeito, que tem 7 dias para sancionar ou vetar; a câmara derruba um veto com maioria absoluta. Mudanças no IPTU alteram o custo de vida de quem mora na cidade e a aprovação do prefeito. Projetos de NPCs só aparecem nas cidades onde há jogadores.</p>`);
+  bindHeader();
+  document.querySelectorAll("[data-cv]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await SB.rpc("city_bill_vote",{p_world:world.id,p_bill:b.dataset.cv,p_vote:b.dataset.v});if(r.error){b.disabled=false;return toast(r.error.message)}toast(r.data.msg,true);cityView()});
+  document.querySelectorAll("[data-cs]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await SB.rpc("city_bill_sanction",{p_world:world.id,p_bill:b.dataset.cs,p_veto:false,p_reason:null});if(r.error){b.disabled=false;return toast(r.error.message)}toast(r.data.msg,true);cityView()});
+  document.querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>modal("Vetar projeto",`<p class="muted" style="margin-top:8px">A câmara terá 7 dias do jogo para manter ou derrubar o veto (maioria absoluta).</p><label>Motivo do veto</label><textarea id="vr" maxlength="300"></textarea>`,async m=>{const r=await SB.rpc("city_bill_sanction",{p_world:world.id,p_bill:b.dataset.cx,p_veto:true,p_reason:m.querySelector("#vr").value});if(r.error)throw r.error;toast(r.data.msg,true);cityView()},"Vetar"));
+  if($("#cbp"))$("#cbp").onclick=()=>{
+    modal("Apresentar projeto na câmara",`<label>Tipo</label><select id="ck">${Object.entries(CBK).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><div id="cf"></div>`,async m=>{
+      const k=m.querySelector("#ck").value,g=id=>m.querySelector(id)?.value;
+      const r=await SB.rpc("city_bill_propose",{p_world:world.id,p_kind:k,p_title:g("#ct")||null,p_summary:g("#cs2")||null,p_param:g("#cpar")?+g("#cpar"):null,p_lean:g("#cl")!=null?+g("#cl"):null});
+      if(r.error)throw r.error;toast(r.data.msg,true);cityView()},"Apresentar");
+    const md=[...document.querySelectorAll(".modal")].pop(),box=md.querySelector("#cf"),sel=md.querySelector("#ck");
+    const draw=()=>{const k=sel.value;box.innerHTML=k==="iptu"?`<label>Mudança no IPTU (%) entre -20 e +20</label><input id="cpar" type="number" step="5" value="-10"><p class="muted" style="margin-top:8px">Muda o custo de vida de quem mora na cidade (cada 10% de IPTU ≈ 3% no custo de vida). Reduzir agrada a população e a direita; aumentar desagrada. O prefeito costuma vetar reduções.</p>`:
+      `<label>Título</label><input id="ct" maxlength="120"><label>Resumo (opcional)</label><textarea id="cs2" maxlength="600"></textarea>${k==="lei"?`<label>Tendência ideológica</label><select id="cl">${Object.entries(LEANS).map(([v,l])=>`<option value="${v}" ${v==="0"?"selected":""}>${l}</option>`).join("")}</select>`:`<p class="muted" style="margin-top:8px">Homenagens são simbólicas e costumam passar com folga.</p>`}`};
+    sel.onchange=draw;draw();
+  };
 }
 
 /* ----- Tela inicial: servidores, amigos, configurações ----- */
