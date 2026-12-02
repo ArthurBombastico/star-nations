@@ -215,7 +215,7 @@ function authView(signup=false){
 let _back=null,_open=false,ivMin=false,_ivHere=false;
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button><button class="sec" id="out">Sair</button></div></div>`}
 
-const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["city","🏙️","Cidade"],["pres","🎖️","Presidentes"]];
+const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["city","🏙️","Cidade"],["metrics","📊","Indicadores"],["pres","🎖️","Presidentes"]];
 const HTABS=[["h_play","🎮","Jogar"],["h_servers","🌐","Meus servidores"],["h_friends","👥","Amigos"],["h_settings","⚙️","Configurações"]];
 function header(extra="",back=null,tab=null){
   _open=!!tab;
@@ -497,7 +497,7 @@ async function manage(sub){
 
 /* ---------- ETAPA 2: PARTIDOS, MOVIMENTOS, MANIFESTAÇÕES, ALIADOS ---------- */
 const CAUSES={saude:"Saúde",educacao:"Educação",seguranca:"Segurança",meio_ambiente:"Meio ambiente",economia:"Economia e emprego",direitos:"Direitos e igualdade",moradia:"Moradia",agro:"Agro e campo",religiao:"Fé e valores",outro:"Outra causa"};
-const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),city:()=>cityView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
+const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),city:()=>cityView(),metrics:()=>metricsView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
 const viewErr=(k,e)=>{console.error(e);view((typeof header==="function"&&world?header("",null,k):"")+`<div class="card" style="max-width:520px;margin:40px auto;text-align:center;padding:36px 26px"><div style="font-size:2.4rem">⚠️</div><h3 style="margin:10px 0">Não foi possível abrir esta tela</h3><p class="muted">${esc(e?.message||String(e))}</p><div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="verr">Tentar de novo</button><button class="sec" id="vback">Voltar ao perfil</button></div></div>`);try{bindHeader()}catch(_){}
   if($("#verr"))$("#verr").onclick=()=>GO[k]();if($("#vback"))$("#vback").onclick=()=>me?profile(me):hub()};
 for(const k of Object.keys(GO)){const f=GO[k];GO[k]=(...a)=>{saveNav(k);let r;try{r=f(...a)}catch(e){viewErr(k,e);return}return r&&r.catch?r.catch(e=>viewErr(k,e)):r}}
@@ -708,6 +708,51 @@ function hemi(B){
   return `<svg viewBox="-1.08 -1.06 2.16 1.12" style="width:100%;max-width:560px;display:block;margin:0 auto">${pts.map((p,i)=>`<circle cx="${p.x.toFixed(3)}" cy="${(-p.y).toFixed(3)}" r="${dr}" fill="${cols[i]}"/>`).join("")}<text x="0" y="-0.08" text-anchor="middle" font-size="0.16" font-weight="700" fill="currentColor">${total}</text></svg>`;
 }
 const resTxt=r=>r?`${r.sim} sim · ${r.nao} não · ${r.abst} abst.`:"";
+const TEMAS={saude:"🏥 Saúde",educacao:"📚 Educação",seguranca:"🚓 Segurança",economia:"💰 Economia",meio_ambiente:"🌳 Meio ambiente",previdencia:"👴 Previdência",trabalho:"🛠️ Trabalho",cidades:"🏙️ Cidades",transporte:"🚌 Transporte",direitos:"⚖️ Direitos",cultura:"🎭 Cultura",infraestrutura:"🏗️ Infraestrutura",administracao:"🏛️ Administração",homenagem:"🎗️ Homenagem",outros:"📌 Outros"};
+function aiBox(b,muni){const a=b.ai;if(!a)return "";const ef=a.efeitos||{},n=a.noticias||{};
+  const done={sancionado:"aprovado",aprovado:"aprovado",rejeitado:"rejeitado",vetado:"vetado"}[b.stage];
+  const news=a.inadequado?"":(done?n[done]:n.apresentado)||"";
+  const sg=v=>(v>0?"+":"")+v,efs=[ef.aprovacao_governo?`aprovação do ${muni?"prefeito":"governo"} ${sg(ef.aprovacao_governo)}`:"",ef.reputacao_autor?`reputação do autor ${sg(ef.reputacao_autor)}`:"",muni&&ef.custo_de_vida?`custo de vida da cidade ${sg(ef.custo_de_vida)}%`:""].filter(Boolean);
+  const mt=Object.entries(a.metricas||{}).filter(([k,v])=>v&&MET[k]).map(([k,v])=>`<span style="color:${v>0?"#4ade80":"#f87171"}">${MET[k][0]} ${MET[k][1]} ${sg(v)}</span>`);
+  return `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#0a1126"><div><span class="tag b">${esc(TEMAS[a.tema]||a.tema||"")}</span>${a.ajustado?`<span class="tag y">🤖 Tendência analisada: ${esc(LEANS[String(a.tendencia)]||"")}</span>`:""}${a.inadequado?`<span class="tag r">Conteúdo inadequado</span>`:""}</div>${a.resumo?`<div class="muted" style="margin-top:6px">${esc(a.resumo)}</div>`:""}${news?`<div style="margin-top:8px">📰 ${esc(news)}</div>`:""}${!done&&efs.length?`<div class="muted" style="margin-top:6px;font-size:.88rem">Se virar lei: ${efs.join(" · ")}</div>`:""}${mt.length&&!a.inadequado&&done!=="rejeitado"&&done!=="vetado"?`<div style="margin-top:6px;font-size:.88rem"><span class="muted">${done==="aprovado"?"Efeito nos indicadores"+(muni?" da cidade":" do país"):"Indicadores, se virar lei"}:</span> ${mt.join(" · ")}</div>`:""}</div>`}
+const MET={saude:["🏥","Saúde"],educacao:["📚","Educação"],seguranca:["🚓","Segurança"],economia:["💰","Economia"],infraestrutura:["🏗️","Infraestrutura"],mobilidade:["🚌","Mobilidade"],meio_ambiente:["🌳","Meio ambiente"],social:["🤝","Assistência social"]};
+const metCol=v=>v>=70?"#4ade80":v>=55?"#a3e635":v>=40?"#facc15":v>=25?"#fb923c":"#f87171";
+const metLbl=v=>v>=70?"Muito bom":v>=55?"Bom":v>=40?"Regular":v>=25?"Ruim":"Crítico";
+function spark(vals,col){if(vals.length<2)return "";const mn=Math.min(...vals),mx=Math.max(...vals),r=Math.max(mx-mn,2),w=120,h=28;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-2-(v-mn)/r*(h-4)).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" style="display:block;margin-top:8px"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
+async function metricsView(){
+  view(loading("Levantando os indicadores..."));
+  const {data:d,error}=await SB.rpc("metrics_overview",{p_world:world.id});
+  if(error){view(header("",null,"metrics")+`<div class="card"><p>${esc(error.message)}</p></div>`);return bindHeader()}
+  const m=d.m||{},b=d.base||{},H=d.hist||[],E=d.events||[],N=d.national;
+  const keys=Object.keys(MET),avg=o=>keys.reduce((s,k)=>s+Number(o[k]||0),0)/keys.length;
+  const geral=avg(m),gb=avg(b),sg=v=>(v>0?"+":"")+v;
+  const lvlTxt={cidade:"da cidade",estado:"do estado",pais:"do país"}[d.level];
+  const who=d.readonly?`<p class="muted" style="margin-bottom:18px">Você ainda não tem mandato, então acompanha os indicadores da sua cidade como cidadão. Prefeitos e vereadores veem a cidade; governadores, secretários estaduais e deputados estaduais, o estado; deputados federais, senadores, ministros e o presidente, o país.</p>`
+    :`<div class="card" style="margin-bottom:18px;border-color:var(--g)"><b>Como ${esc((CARGO[d.office]||d.office).toLowerCase())}, estes são os indicadores ${lvlTxt} sob sua responsabilidade.</b> <span class="muted">Eles mudam com as leis aprovadas (a redação estima o efeito de cada uma), com as ações e as respostas a crises do Executivo e voltam devagar ao nível normal da região a cada mês. Para prefeitos, governadores e o presidente, indicadores acima do normal ajudam a aprovação; abaixo, atrapalham.</span></div>`;
+  const cards=keys.map(k=>{const v=Number(m[k]),bv=Number(b[k]),dv=Math.round((v-bv)*10)/10,c=metCol(v);
+    const hv=H.map(h=>Number(h.m?.[k])).filter(x=>!isNaN(x));if(!hv.length||hv[hv.length-1]!==v)hv.push(v);
+    const nat=N&&N[k]!=null?`<div class="muted" style="font-size:.8rem;margin-top:4px">Brasil: ${Number(N[k]).toFixed(1)}</div>`:"";
+    return `<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${MET[k][0]} ${MET[k][1]}</b><span style="font-size:1.4rem;font-weight:700;color:${c}">${v.toFixed(1)}</span></div>
+      <div style="height:8px;border-radius:6px;background:#1e293b;margin-top:8px;position:relative;overflow:hidden"><div style="height:100%;width:${Math.max(0,Math.min(100,v))}%;background:${c};border-radius:6px"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:.82rem"><span style="color:${c}">${metLbl(v)}</span><span class="muted">normal ${bv.toFixed(1)} · <span style="color:${dv>0?"#4ade80":dv<0?"#f87171":"inherit"}">${dv===0?"=":sg(dv.toFixed(1))}</span></span></div>${nat}${spark(hv,c)}</div>`}).join("");
+  const evs=E.length?E.map(e=>{const ds=Object.entries(e.d||{}).map(([k,v])=>`<span style="color:${v>0?"#4ade80":"#f87171"}">${MET[k]?MET[k][0]+" "+MET[k][1]:k} ${sg(v)}</span>`).join(" · ");
+      return `<div style="padding:8px 0;border-bottom:1px solid #1e293b"><span class="muted">${e.gd?dshort(e.gd):""}</span> ${esc(e.txt||"")}<div style="font-size:.86rem;margin-top:2px">${ds}</div></div>`}).join("")
+    :`<p class="muted">Nada mexeu nestes indicadores ainda. Leis aprovadas, ações do governo e crises aparecem aqui.</p>`;
+  const gd=Math.round((geral-gb)*10)/10;
+  view(header("",null,"metrics")+pageH(`📊 Indicadores · ${esc(d.name||"")}`,`Data do jogo: ${fdt(d.game_date)} · Índice geral: <b style="color:${metCol(geral)}">${geral.toFixed(1)}</b> (${gd===0?"no normal da região":(gd>0?"acima":"abaixo")+" do normal "+sg(gd.toFixed(1))})`)+who+
+    `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:22px">${cards}</div>`+
+    `<div class="card"><h3 style="margin-bottom:8px">O que mudou os indicadores</h3>${evs}</div>`);
+  bindHeader();
+}
+async function analyzeBill(scope,after){
+  try{toast("📰 A redação está analisando o projeto...",true);
+    const {data,error}=await SB.functions.invoke("analisar-projeto",{body:{world_id:world.id,scope}});
+    if(error||!data)return;
+    if(data.ok){const a=data.ai||{};toast(a.inadequado?"O projeto foi arquivado por conteúdo inadequado.":a.ajustado?`Análise pronta. A tendência do projeto foi ajustada para ${LEANS[String(a.tendencia)]||""}.`:"Análise pronta: veja a notícia no cartão do projeto.",!a.inadequado);after&&after()}
+  }catch(e){}
+}
 function billCard(b,d,active){
   const SL={camara:["Na Câmara","y"],senado:["No Senado","y"],sancao:["Aguardando sanção","b"],veto:["Veto em votação","r"],sancionado:["Virou lei","g"],rejeitado:["Rejeitado",""],vetado:["Vetado","r"]};
   const [stg,tag]=SL[b.stage]||[b.stage,""];
@@ -721,7 +766,7 @@ function billCard(b,d,active){
   const canVote=active&&((b.stage==="veto"&&d.house)||(d.house===b.stage));
   const vb=(v,l,c="sec")=>`<button class="${b.my_vote===v?"":c}" data-bv="${b.id}" data-v="${v}">${b.my_vote===v?"✔ ":""}${l}</button>`;
   const when=b.stage==="sancao"?`Prazo para o presidente${b.president_name?" ("+esc(b.president_name)+")":""} sancionar ou vetar: ${fdt(b.vote_closes)}. Sem resposta, vira lei (sanção tácita).`:b.stage==="veto"?`O Congresso vota até ${fdt(b.vote_closes)} se mantém ou derruba o veto.`:`Votação ${b.stage==="camara"?"na Câmara":"no Senado"} até ${fdt(b.vote_closes)}`;
-  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><span class="muted">${BK[b.kind]||""} · PL ${b.number}/${b.year}</span><span class="tag ${tag}">${stg}</span></div><h3 style="margin:8px 0 4px">${esc(b.title)}</h3><div class="muted">Autor: ${esc(b.author_name)}${b.party?" ("+esc(b.party)+")":""} · apresentado em ${fdt(b.created_gd)}${b.kind==="lei"&&b.lean!=null?" · tendência: "+esc(LEANS[String(b.lean)]||""):""}</div>${b.summary?`<p style="margin-top:8px">${esc(b.summary)}</p>`:""}${res}${active?`<div class="muted" style="margin-top:8px">${when}${b.player_votes&&(b.player_votes.sim+b.player_votes.nao+b.player_votes.abst)?` · jogadores: ${b.player_votes.sim} sim, ${b.player_votes.nao} não`:""}</div>`:""}${canVote?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${b.stage==="veto"?vb("sim","Derrubar o veto")+vb("nao","Manter o veto"):vb("sim","👍 Sim")+vb("nao","👎 Não")}${vb("abst","Abster-se")}</div>`:""}${active&&b.stage==="sancao"&&d.is_president?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button data-sanc="${b.id}">✍️ Sancionar</button><button class="dng" data-vet="${b.id}">🚫 Vetar</button></div>`:""}</div>`;
+  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><span class="muted">${BK[b.kind]||""} · PL ${b.number}/${b.year}</span><span class="tag ${tag}">${stg}</span></div><h3 style="margin:8px 0 4px">${esc(b.title)}</h3><div class="muted">Autor: ${esc(b.author_name)}${b.party?" ("+esc(b.party)+")":""} · apresentado em ${fdt(b.created_gd)}${b.kind==="lei"&&b.lean!=null?" · tendência: "+esc(LEANS[String(b.lean)]||""):""}</div>${b.summary?`<p style="margin-top:8px">${esc(b.summary)}</p>`:""}${aiBox(b,false)}${res}${active?`<div class="muted" style="margin-top:8px">${when}${b.player_votes&&(b.player_votes.sim+b.player_votes.nao+b.player_votes.abst)?` · jogadores: ${b.player_votes.sim} sim, ${b.player_votes.nao} não`:""}</div>`:""}${canVote?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${b.stage==="veto"?vb("sim","Derrubar o veto")+vb("nao","Manter o veto"):vb("sim","👍 Sim")+vb("nao","👎 Não")}${vb("abst","Abster-se")}</div>`:""}${active&&b.stage==="sancao"&&d.is_president?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button data-sanc="${b.id}">✍️ Sancionar</button><button class="dng" data-vet="${b.id}">🚫 Vetar</button></div>`:""}</div>`;
 }
 async function congressView(){
   view(loading("Abrindo o Congresso..."));
@@ -748,12 +793,12 @@ function billPropose(rpc="bill_propose",after=congressView){
   modal(rpc==="gov_bill"?"Enviar projeto ao Congresso":"Apresentar projeto",`<label>Tipo</label><select id="bk">${Object.entries(BK).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><div id="bf"></div>`,async m=>{
     const k=m.querySelector("#bk").value,g=id=>m.querySelector(id)?.value;
     const r=await SB.rpc(rpc,{p_world:world.id,p_kind:k,p_title:g("#bt")||null,p_summary:g("#bs")||null,p_param:g("#bp")?+g("#bp"):null,p_lean:g("#bl")!=null?+g("#bl"):null});
-    if(r.error)throw r.error;toast(r.data.msg,true);after()},rpc==="gov_bill"?"Enviar":"Apresentar");
+    if(r.error)throw r.error;toast(r.data.msg,true);after();analyzeBill("federal",after)},rpc==="gov_bill"?"Enviar":"Apresentar");
   const md=[...document.querySelectorAll(".modal")].pop(),box=md.querySelector("#bf"),sel=md.querySelector("#bk");
   const draw=()=>{const k=sel.value;
     box.innerHTML=k==="salario_minimo"?`<label>Reajuste (%) entre -10 e +30</label><input id="bp" type="number" step="0.5" value="5"><p class="muted" style="margin-top:8px">Muda o salário de todos os cidadãos sem cargo. Reajustes grandes agradam a esquerda e assustam a direita.</p>`:
       k==="fundo_partidario"?`<label>Mudança (%) entre -50 e +50</label><input id="bp" type="number" step="5" value="10"><p class="muted" style="margin-top:8px">Altera o valor do fundo partidário dividido todo mês entre os partidos.</p>`:
-      `<label>Título</label><input id="bt" maxlength="120"><label>Resumo (opcional)</label><textarea id="bs" maxlength="600"></textarea>${k==="lei"?`<label>Tendência ideológica do projeto</label><select id="bl">${Object.entries(LEANS).map(([v,l])=>`<option value="${v}" ${v==="0"?"selected":""}>${l}</option>`).join("")}</select><p class="muted" style="margin-top:8px">As bancadas votam conforme a distância entre a ideologia delas e a do projeto. Seu partido tende a apoiar.</p>`:`<p class="muted" style="margin-top:8px">Homenagens são simbólicas e costumam passar com folga.</p>`}`};
+      `<label>Título</label><input id="bt" maxlength="120"><label>Resumo (opcional)</label><textarea id="bs" maxlength="600"></textarea>${k==="lei"?`<label>Tendência ideológica do projeto</label><select id="bl">${Object.entries(LEANS).map(([v,l])=>`<option value="${v}" ${v==="0"?"selected":""}>${l}</option>`).join("")}</select><p class="muted" style="margin-top:8px">As bancadas votam conforme a distância entre a ideologia delas e a do projeto. Seu partido tende a apoiar. A redação do jogo analisa o título e o resumo e pode ajustar a tendência conforme o conteúdo real do projeto.</p>`:`<p class="muted" style="margin-top:8px">Homenagens são simbólicas e costumam passar com folga.</p>`}`};
   sel.onchange=draw;draw();
 }
 
@@ -817,7 +862,7 @@ function cityBillCard(b,d,active){
   const vereador=d.my_office==="vereador",canVote=active&&vereador&&(b.stage==="votacao"||b.stage==="veto");
   const vb=(v,l)=>`<button class="${b.my_vote===v?"":"sec"}" data-cv="${b.id}" data-v="${v}">${b.my_vote===v?"✔ ":""}${l}</button>`;
   const when=b.stage==="sancao"?`O prefeito${b.mayor_name?" ("+esc(b.mayor_name)+")":""} tem até ${fdt(b.vote_closes)} para sancionar ou vetar.`:b.stage==="veto"?`A câmara vota até ${fdt(b.vote_closes)} se mantém ou derruba o veto.`:`Votação na câmara até ${fdt(b.vote_closes)}.`;
-  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><span class="muted">${CBK[b.kind]||""} · PLM ${b.number}/${b.year}</span><span class="tag ${tag}">${stg}</span></div><h3 style="margin:8px 0 4px">${esc(b.title)}</h3><div class="muted">Autor: ${esc(b.author_name)}${b.party&&!String(b.author_name).includes("(")?" ("+esc(b.party)+")":""} · ${fdt(b.created_gd)}${b.kind==="lei"&&b.lean!=null?" · tendência: "+esc(LEANS[String(b.lean)]||""):""}</div>${b.summary?`<p style="margin-top:8px">${esc(b.summary)}</p>`:""}${res}${active?`<div class="muted" style="margin-top:8px">${when}</div>`:""}${canVote?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${b.stage==="veto"?vb("sim","Derrubar o veto")+vb("nao","Manter o veto"):vb("sim","👍 Sim")+vb("nao","👎 Não")}${vb("abst","Abster-se")}</div>`:""}${active&&b.stage==="sancao"&&d.mayor?.is_me?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button data-cs="${b.id}">✍️ Sancionar</button><button class="dng" data-cx="${b.id}">🚫 Vetar</button></div>`:""}</div>`;
+  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><span class="muted">${CBK[b.kind]||""} · PLM ${b.number}/${b.year}</span><span class="tag ${tag}">${stg}</span></div><h3 style="margin:8px 0 4px">${esc(b.title)}</h3><div class="muted">Autor: ${esc(b.author_name)}${b.party&&!String(b.author_name).includes("(")?" ("+esc(b.party)+")":""} · ${fdt(b.created_gd)}${b.kind==="lei"&&b.lean!=null?" · tendência: "+esc(LEANS[String(b.lean)]||""):""}</div>${b.summary?`<p style="margin-top:8px">${esc(b.summary)}</p>`:""}${aiBox(b,true)}${res}${active?`<div class="muted" style="margin-top:8px">${when}</div>`:""}${canVote?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${b.stage==="veto"?vb("sim","Derrubar o veto")+vb("nao","Manter o veto"):vb("sim","👍 Sim")+vb("nao","👎 Não")}${vb("abst","Abster-se")}</div>`:""}${active&&b.stage==="sancao"&&d.mayor?.is_me?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button data-cs="${b.id}">✍️ Sancionar</button><button class="dng" data-cx="${b.id}">🚫 Vetar</button></div>`:""}</div>`;
 }
 async function cityView(){
   view(loading("Abrindo a câmara municipal..."));
@@ -841,7 +886,7 @@ async function cityView(){
     modal("Apresentar projeto na câmara",`<label>Tipo</label><select id="ck">${Object.entries(CBK).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><div id="cf"></div>`,async m=>{
       const k=m.querySelector("#ck").value,g=id=>m.querySelector(id)?.value;
       const r=await SB.rpc("city_bill_propose",{p_world:world.id,p_kind:k,p_title:g("#ct")||null,p_summary:g("#cs2")||null,p_param:g("#cpar")?+g("#cpar"):null,p_lean:g("#cl")!=null?+g("#cl"):null});
-      if(r.error)throw r.error;toast(r.data.msg,true);cityView()},"Apresentar");
+      if(r.error)throw r.error;toast(r.data.msg,true);cityView();analyzeBill("municipal",cityView)},"Apresentar");
     const md=[...document.querySelectorAll(".modal")].pop(),box=md.querySelector("#cf"),sel=md.querySelector("#ck");
     const draw=()=>{const k=sel.value;box.innerHTML=k==="iptu"?`<label>Mudança no IPTU (%) entre -20 e +20</label><input id="cpar" type="number" step="5" value="-10"><p class="muted" style="margin-top:8px">Muda o custo de vida de quem mora na cidade (cada 10% de IPTU ≈ 3% no custo de vida). Reduzir agrada a população e a direita; aumentar desagrada. O prefeito costuma vetar reduções.</p>`:
       `<label>Título</label><input id="ct" maxlength="120"><label>Resumo (opcional)</label><textarea id="cs2" maxlength="600"></textarea>${k==="lei"?`<label>Tendência ideológica</label><select id="cl">${Object.entries(LEANS).map(([v,l])=>`<option value="${v}" ${v==="0"?"selected":""}>${l}</option>`).join("")}</select>`:`<p class="muted" style="margin-top:8px">Homenagens são simbólicas e costumam passar com folga.</p>`}`};
