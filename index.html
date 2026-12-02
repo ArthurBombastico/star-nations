@@ -107,7 +107,7 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .list>div{padding:16px 18px}.list .av{width:54px;height:54px;font-size:1.1rem}
 .grid.wide{grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
 .pcard{cursor:pointer;transition:.25s}.pcard:hover{transform:translateY(-4px);border-color:var(--g)}.pcard.me{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 10px 40px #0006}
-.tag.y{background:#f5c54222;color:var(--y);border-color:#f5c54255}
+.tag.y{background:#f5c54222;color:var(--y);border-color:#f5c54255}.tag.g{background:#22c55e22;color:#86efac;border-color:#22c55e55}
 @media(max-width:900px){#app{padding:18px 14px 70px}.shell{grid-template-columns:1fr;gap:16px}.nav{position:static;flex-direction:row;overflow-x:auto;padding:10px}.nav a{white-space:nowrap;padding:11px 14px}}
 
 .av.sm{width:44px;height:44px;font-size:.95rem;border-width:2px}
@@ -212,7 +212,7 @@ function authView(signup=false){
 let _back=null,_open=false,ivMin=false,_ivHere=false;
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button><button class="sec" id="out">Sair</button></div></div>`}
 
-const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["elec","🗳️","Eleições"],["pres","🎖️","Presidentes"]];
+const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["pres","🎖️","Presidentes"]];
 const HTABS=[["h_play","🎮","Jogar"],["h_servers","🌐","Meus servidores"],["h_friends","👥","Amigos"],["h_settings","⚙️","Configurações"]];
 function header(extra="",back=null,tab=null){
   _open=!!tab;
@@ -456,7 +456,7 @@ async function manage(sub){
 
 /* ---------- ETAPA 2: PARTIDOS, MOVIMENTOS, MANIFESTAÇÕES, ALIADOS ---------- */
 const CAUSES={saude:"Saúde",educacao:"Educação",seguranca:"Segurança",meio_ambiente:"Meio ambiente",economia:"Economia e emprego",direitos:"Direitos e igualdade",moradia:"Moradia",agro:"Agro e campo",religiao:"Fé e valores",outro:"Outra causa"};
-const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
+const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
 for(const k of Object.keys(GO)){const f=GO[k];GO[k]=(...a)=>{saveNav(k);return f(...a)}}
 let PR={};
 let W={t:0,parties:[],pm:[],mv:[],mm:[],rel:[],ch:{},fr:[],npc:[],apps:[]};
@@ -523,10 +523,14 @@ async function partiesView(){
   const list=[...W.parties].sort((a,b)=>a.is_real===b.is_real?a.acronym.localeCompare(b.acronym):a.is_real?1:-1);
   view(header("",null,"parties")+pageH("Partidos",`${W.parties.length} partidos neste mundo${mine?" · você é filiado ao "+esc(mine.acronym):""}`,`${ap&&ap.status!=="pendente_lider"?`<button class="ivb sm" id="ivb">${ivbText(ap)}</button>`:""}<button id="np">+ Fundar partido</button>`)+
    (ap&&ap.status==="pendente_lider"?`<div class="card" style="margin-bottom:20px;border-color:var(--y)"><b>Pedido de filiação em andamento: ${esc(W.parties.find(x=>x.id===ap.party_id)?.acronym||"")}</b> · ${ap.status==="pendente_lider"?"aguardando avaliação do partido":"entrevista"} <button class="sec" id="gp" style="margin-left:12px">${ap.status==="pendente_lider"?"Ver":"Continuar"}</button></div>`:"")+
-   `<div class="grid wide">${list.map(p=>`<div class="card pcard ${mine?.id===p.id?"me":""}" data-p="${p.id}"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="brand" style="font-size:1.7rem">${esc(p.acronym)}</div><span class="muted">${p.number?"nº "+p.number:"sem número"}</span></div><b>${esc(p.name)}</b><div style="margin:10px 0"><span class="tag b">${esc(IDEO[p.ideology])}</span>${p.status==="em_formacao"?`<span class="tag y">Em formação</span>`:""}${p.is_real?"":`<span class="tag">Criado por jogador</span>`}</div><div class="muted">👥 ${cnt(p.id)} integrante(s)${p.is_real?" · exige "+p.join_min_supporters.toLocaleString("pt-BR")+" apoiadores":""}</div></div>`).join("")}</div>`);
+   `<div id="pnews"></div><div class="grid wide">${list.map(p=>`<div class="card pcard ${mine?.id===p.id?"me":""}" data-p="${p.id}"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="brand" style="font-size:1.7rem">${esc(p.acronym)}</div><span class="muted">${p.number?"nº "+p.number:"sem número"}</span></div><b>${esc(p.name)}</b><div style="margin:10px 0"><span class="tag b">${esc(IDEO[p.ideology])}</span>${p.status==="em_formacao"?`<span class="tag y">Em formação</span>`:""}${p.is_real?"":`<span class="tag">Criado por jogador</span>`}<span class="tag g fedtag" data-fa="${esc(p.acronym)}" style="display:none"></span></div><div class="muted">👥 ${cnt(p.id)} integrante(s)${p.is_real?" · exige "+p.join_min_supporters.toLocaleString("pt-BR")+" apoiadores":""}</div></div>`).join("")}</div>`);
   bindHeader();
   document.querySelectorAll("[data-p]").forEach(el=>el.onclick=()=>partyDetail(el.dataset.p));
   if($("#gp"))$("#gp").onclick=()=>ap.status==="pendente_lider"?partyDetail(ap.party_id):interviewView(ap.id);
+  SB.rpc("party_news",{p_world:world.id}).then(({data})=>{const el=$("#pnews");if(!data||!el)return;
+    const F=data.federations||[],E=data.events||[];
+    F.forEach(f=>(f.parties||[]).forEach(a=>{const t=document.querySelector(`.fedtag[data-fa="${CSS.escape(a)}"]`);if(t){t.textContent="🤝 "+f.name;t.style.display=""}}));
+    el.innerHTML=`<div class="grid" style="margin-bottom:22px"><div class="card"><h3 style="margin-bottom:10px">📰 Notícias dos partidos</h3>${E.length?`<div class="list">${E.slice(0,6).map(e=>`<div style="cursor:default;display:block"><span class="muted">${fdt(e.game_date)}</span> · ${esc(e.text)}</div>`).join("")}</div>`:`<p class="muted">Nada de novo por enquanto.</p>`}</div><div class="card"><h3 style="margin-bottom:10px">🤝 Federações ativas</h3>${F.length?F.map(f=>`<div style="margin:10px 0"><b>${esc(f.name)}</b><div class="muted">${(f.parties||[]).map(esc).join(" · ")} · até ${fdt(f.end_date)}</div></div>`).join(""):`<p class="muted">Nenhuma federação ativa.</p>`}<p class="muted" style="margin-top:14px;font-size:.9rem">Partidos federados atuam como um só por 4 anos: lançam um único candidato a cargos majoritários e somam votos na divisão de vagas. Fundo partidário do mês: ${brl(data.fund_pool)}.</p></div></div>`});
   $("#np").onclick=()=>modal("Fundar partido",`<p class="muted" style="margin-top:8px">${rulesTxt("par")} O partido só é registrado, ganhando número eleitoral, com 5 filiados.</p><label>Nome do partido</label><input id="pn" maxlength="60"><label>Sigla (só letras)</label><input id="pa" maxlength="12"><label>Ideologia</label><select id="pid">${opts(IDEO,"centro")}</select><label>Descrição e propostas</label><textarea id="pd" maxlength="500"></textarea>`,async m=>{
     const r=await SB.rpc("create_party",{p_world:world.id,p_name:m.querySelector("#pn").value,p_acronym:m.querySelector("#pa").value,p_ideology:m.querySelector("#pid").value,p_desc:m.querySelector("#pd").value});
     if(r.error)throw r.error;me=(await SB.rpc("settle_me",{p_world:world.id})).data;toast("Partido fundado!",true);await loadW(true);myPartyView()},"Fundar");
@@ -541,8 +545,8 @@ function partyDetail(id){
   else if(ap)action=`<span class="muted">Você já tem um pedido em andamento em outro partido.</span>`;
   else action=`<button id="pj">${p.is_real?"Filiar-se":"Pedir filiação"}</button>`;
   const info=p.is_real?`Requisitos: ${p.join_min_supporters.toLocaleString("pt-BR")} apoiadores e afinidade com a ideologia do partido. A entrevista tem ${p.tier==="big"?5:p.tier==="medium"?4:3} perguntas.`:`Para entrar, é preciso enviar um pedido com justificativa. O presidente e os avaliadores do partido decidem.`;
-  view(header("",partiesView,"parties")+`<div class="card"><div class="prof"><div class="av" style="border-radius:22px;font-size:1.05rem">${esc(p.acronym.slice(0,5))}</div><div style="flex:1;min-width:230px"><h2>${esc(p.name)}</h2><div style="margin:10px 0"><span class="tag">${esc(p.acronym)}</span>${p.number?`<span class="tag">nº ${p.number}</span>`:""}<span class="tag b">${esc(IDEO[p.ideology])}</span>${p.status==="em_formacao"?`<span class="tag y">Em formação: precisa de 5 filiados</span>`:`<span class="tag">Registrado</span>`}</div><p>${esc(p.description||"Sem descrição.")}</p></div></div><p class="muted" style="margin-top:16px">${info}</p>${last?`<p style="margin-top:12px;color:var(--y)">Seu último pedido foi ${last.status==="recusada"?"recusado":"reprovado"}${last.decision_note?": "+esc(last.decision_note):"."}</p>`:""}<div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">${action}</div></div><h3 style="margin:30px 0 14px">Integrantes</h3>${mrows(id,false)}`);
-  bindHeader();bindRows();
+  view(header("",partiesView,"parties")+`<div class="card"><div class="prof"><div class="av" style="border-radius:22px;font-size:1.05rem">${esc(p.acronym.slice(0,5))}</div><div style="flex:1;min-width:230px"><h2>${esc(p.name)}</h2><div style="margin:10px 0"><span class="tag">${esc(p.acronym)}</span>${p.number?`<span class="tag">nº ${p.number}</span>`:""}<span class="tag b">${esc(IDEO[p.ideology])}</span>${p.status==="em_formacao"?`<span class="tag y">Em formação: precisa de 5 filiados</span>`:`<span class="tag">Registrado</span>`}</div><p>${esc(p.description||"Sem descrição.")}</p></div></div><p class="muted" style="margin-top:16px">${info}</p>${last?`<p style="margin-top:12px;color:var(--y)">Seu último pedido foi ${last.status==="recusada"?"recusado":"reprovado"}${last.decision_note?": "+esc(last.decision_note):"."}</p>`:""}<div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">${action}</div></div><div id="pext"></div><h3 style="margin:30px 0 14px">Integrantes</h3>${mrows(id,false)}`);
+  bindHeader();bindRows();partyExtras(id,false);
   if($("#pj"))$("#pj").onclick=()=>applyParty(id);
   if($("#pi2"))$("#pi2").onclick=()=>interviewView(ap.id);
   if($("#pgo"))$("#pgo").onclick=myPartyView;
@@ -588,6 +592,31 @@ async function interviewView(aid){
   }else partiesView();
 }
 
+/* ----- Caixa, federação e notícias do partido ----- */
+async function partyExtras(pid,mine){
+  const el=$("#pext");if(!el)return;
+  const {data:d,error}=await SB.rpc("party_info",{p_world:world.id,p_party:pid});
+  if(error||!d||!$("#pext"))return;
+  const p=W.parties.find(x=>x.id===pid)||{},fed=d.federation,L=d.ledger||[],E=d.events||[],I=d.invites||[],C=d.candidates||[];
+  const canFed=d.is_president&&!d.is_real&&!fed&&p.status==="registrado";
+  let h=`<div class="stats" style="margin-top:18px">${d.is_real?"":`<div class="stat"><b>${brl(d.funds)}</b><span>Caixa do partido</span></div>`}<div class="stat"><b>${fed?"🤝 "+esc(fed.name):"Sem federação"}</b><span>${fed?esc((fed.parties||[]).join(" · "))+" · até "+fdt(fed.end_date):"Federação"}</span></div></div>`;
+  if(I.length)h+=`<h3 style="margin:30px 0 14px">Convites de federação (${I.length})</h3><div class="card list">${I.map(i=>`<div style="cursor:default;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>${esc(i.from)}</b> · ${esc(i.from_name)} quer formar uma federação de 4 anos com seu partido.</div><button data-fy="${i.id}">Aceitar</button><button class="dng" data-fn="${i.id}">Recusar</button></div>`).join("")}</div>`;
+  if(mine&&d.is_president&&!d.is_real){
+    h+=`<div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">${canFed?`<button class="sec" id="fprop">🤝 Propor federação</button>`:""}${C.length?`<button class="sec" id="frep">💰 Repassar para campanha</button>`:""}</div>`;
+    if(!canFed&&!fed&&p.status!=="registrado")h+=`<p class="muted" style="margin-top:10px">O partido precisa estar registrado para formar federações.</p>`;
+  }
+  if(!d.is_real&&mine){
+    h+=`<h3 style="margin:30px 0 14px">Caixa do partido</h3><div class="card">${L.length?`<div class="list">${L.map(l=>`<div style="cursor:default;justify-content:space-between"><span><span class="muted">${fdt(l.game_date)}</span> · ${esc(l.label)}</span><b style="color:var(--${l.amount<0?"r":"g"})">${brl(l.amount)}</b></div>`).join("")}</div>`:`<p class="muted">Sem movimentações ainda.</p>`}<p class="muted" style="margin-top:12px;font-size:.9rem">O caixa recebe o fundo partidário todo mês (5% dividido igualmente entre os partidos e 95% pelos votos para deputado federal), além das contribuições e militância dos filiados. A manutenção de ${brl(800)} sai do caixa; se faltar dinheiro, o presidente paga a diferença.</p></div>`;
+  }
+  if(E.length)h+=`<h3 style="margin:30px 0 14px">Notícias</h3><div class="card list">${E.map(e=>`<div style="cursor:default;display:block"><span class="muted">${fdt(e.game_date)}</span> · ${esc(e.text)}</div>`).join("")}</div>`;
+  el.innerHTML=h;
+  const re=()=>mine?myPartyView():partyDetail(pid);
+  document.querySelectorAll("[data-fy],[data-fn]").forEach(b=>b.onclick=async()=>{const yes=!!b.dataset.fy;const r=await SB.rpc("fed_respond",{p_world:world.id,p_invite:b.dataset.fy||b.dataset.fn,p_accept:yes});if(r.error)return toast(r.error.message);toast(r.data.msg,true);re()});
+  if($("#fprop")){const others=W.parties.filter(x=>x.id!==pid&&(x.is_real||x.status==="registrado")).sort((a,b)=>a.acronym.localeCompare(b.acronym));
+    $("#fprop").onclick=()=>modal("Propor federação",`<p class="muted" style="margin-top:8px">A federação dura 4 anos. Os partidos lançam um único candidato a presidente, governador, senador e prefeito e somam votos na divisão das vagas de deputado e vereador. Partidos reais só aceitam se a ideologia for próxima; partidos de jogadores recebem um convite.</p><label>Partido</label><select id="fp">${others.map(x=>`<option value="${x.id}">${esc(x.acronym)} · ${esc(IDEO[x.ideology]||"")}</option>`).join("")}</select>`,async m=>{const r=await SB.rpc("fed_propose",{p_world:world.id,p_target:m.querySelector("#fp").value});if(r.error)throw r.error;toast(r.data.msg,true);re()},"Propor")}
+  if($("#frep"))$("#frep").onclick=()=>modal("Repassar para campanha",`<p class="muted" style="margin-top:8px">Caixa disponível: <b>${brl(d.funds)}</b>. O dinheiro vai para o fundo de campanha do candidato.</p><label>Candidato</label><select id="rc">${C.map(c=>`<option value="${c.id}">${esc(c.name)} · ${esc(OFF[c.office]||c.office)} (fundo ${brl(c.fund)})</option>`).join("")}</select><label>Valor (mín. R$ 100)</label><input id="rv" type="number" min="100" step="100">`,async m=>{const r=await SB.rpc("party_fund_transfer",{p_world:world.id,p_candidate:m.querySelector("#rc").value,p_amount:+m.querySelector("#rv").value});if(r.error)throw r.error;toast(r.data.msg,true);re()},"Repassar");
+}
+
 /* ----- Meu partido ----- */
 async function myPartyView(){
   view(loading("Abrindo seu partido..."));await loadW(true);
@@ -603,8 +632,8 @@ async function myPartyView(){
   `<div class="stats"><div class="stat"><b>${mem.collab}/100</b><span>Sua colaboração</span>${barv(mem.collab)}</div><div class="stat"><b>${total}</b><span>Integrantes</span></div><div class="stat"><b>${esc(p.status==="em_formacao"?"Em formação":"Registrado")}</b><span>Situação</span></div>${isPres&&!p.is_real?`<div class="stat"><b>${brl(800)}</b><span>Manutenção por mês</span></div>`:""}</div>
   ${mem.collab<30?`<div class="card" style="margin-top:18px;border-color:var(--r)">⚠️ Sua colaboração está baixa. Quem chega a zero é expulso do partido. Milite, contribua ou organize manifestações.</div>`:`<p class="muted" style="margin-top:12px">A colaboração cai com o tempo. Militar, contribuir e participar de manifestações mantêm você ativo no partido.</p>`}
   ${pend.length?`<h3 style="margin:30px 0 14px">Pedidos de filiação (${pend.length})</h3><div class="card list">${pend.map(a=>`<div style="cursor:default;flex-wrap:wrap" data-c="${a.character_id}">${avatar(W.ch[a.character_id]||{full_name:"?"})}<div style="flex:1;min-width:240px"><b>${esc(W.ch[a.character_id]?.full_name||"Jogador")}</b>${W.ch[a.character_id]?uname(W.ch[a.character_id]):""}<div style="margin-top:6px">${esc(a.justification||"")}</div></div><button data-ap="${a.id}">Aprovar</button><button class="dng" data-rf="${a.id}">Recusar</button></div>`).join("")}</div>`:""}
-  <h3 style="margin:30px 0 14px">Integrantes</h3>${mrows(p.id,isPres)}`);
-  bindHeader();bindRows();
+  <div id="pext"></div><h3 style="margin:30px 0 14px">Integrantes</h3>${mrows(p.id,isPres)}`);
+  bindHeader();bindRows();partyExtras(p.id,true);
   const pa=async k=>{const r=await SB.rpc("party_action",{p_world:world.id,p_kind:k});if(r.error)return toast(r.error.message);me=r.data.character;toast(r.data.msg,true);myPartyView()};
   $("#a1").onclick=()=>pa("militar");$("#a2").onclick=()=>pa("contribuir");
   SB.rpc("action_status",{p_world:world.id}).then(({data})=>{if(!data)return;if(data.p_militar&&!data.p_militar.available&&$("#a1"))lockBtn($("#a1"),data.p_militar);if(data.p_contribuir&&!data.p_contribuir.available&&$("#a2"))lockBtn($("#a2"),data.p_contribuir)});
@@ -614,6 +643,68 @@ async function myPartyView(){
   stop("[data-rf]",b=>modal("Recusar pedido",`<label>Justificativa (opcional)</label><textarea id="rn" maxlength="300"></textarea>`,async m=>{const r=await SB.rpc("party_review",{p_app:b.dataset.rf,p_approve:false,p_note:m.querySelector("#rn").value});if(r.error)throw r.error;await loadW(true);myPartyView()},"Recusar"));
   stop("[data-rv]",async b=>{if(await act("party_set_reviewer",{p_world:world.id,p_char:b.dataset.rv,p_on:b.dataset.on==="1"},"Cargo atualizado."))myPartyView()});
   stop("[data-ex]",b=>modal("Expulsar filiado",`<p class="muted" style="margin-top:8px">${esc(W.ch[b.dataset.ex]?.full_name||"Este jogador")} será removido do partido.</p>`,async()=>{const r=await SB.rpc("party_expel",{p_world:world.id,p_char:b.dataset.ex});if(r.error)throw r.error;await loadW(true);myPartyView()},"Expulsar"));
+}
+
+/* ----- Congresso Nacional ----- */
+const IDC={"extrema-esquerda":"#b91c1c","esquerda":"#ef4444","centro-esquerda":"#f97316","centro":"#eab308","centro-direita":"#60a5fa","direita":"#2563eb","extrema-direita":"#1e3a8a"};
+const IDO=["extrema-esquerda","esquerda","centro-esquerda","centro","centro-direita","direita","extrema-direita"];
+const BK={salario_minimo:"💵 Salário mínimo",fundo_partidario:"🏦 Fundo partidário",lei:"📜 Projeto de lei",homenagem:"🎗️ Homenagem"};
+const LEANS={"-3":"Extrema esquerda","-2":"Esquerda","-1":"Centro-esquerda","0":"Centro","1":"Centro-direita","2":"Direita","3":"Extrema direita"};
+let cgHouse="camara";
+function hemi(B){
+  const list=[...(B||[])].sort((a,b)=>IDO.indexOf(a.ideo)-IDO.indexOf(b.ideo)||b.seats-a.seats);
+  const total=list.reduce((t,b)=>t+b.seats,0);if(!total)return `<p class="muted">Sem bancadas.</p>`;
+  const rows=total>200?11:total>60?6:4,R0=0.38,R1=1,rad=[];let sum=0;
+  for(let i=0;i<rows;i++){const r=R0+(R1-R0)*i/(rows-1);rad.push(r);sum+=r}
+  const pts=[];let left=total;
+  rad.forEach((r,i)=>{const n=i===rows-1?left:Math.round(total*r/sum);left-=n;for(let k=0;k<n;k++){const a=Math.PI*(n===1?0.5:k/(n-1));pts.push({a,x:-Math.cos(a)*r,y:Math.sin(a)*r})}});
+  pts.sort((p,q)=>p.a-q.a);
+  const cols=[];list.forEach(b=>{for(let k=0;k<b.seats;k++)cols.push(IDC[b.ideo]||"#94a3b8")});
+  const dr=total>200?0.022:total>60?0.04:0.06;
+  return `<svg viewBox="-1.08 -1.06 2.16 1.12" style="width:100%;max-width:560px;display:block;margin:0 auto">${pts.map((p,i)=>`<circle cx="${p.x.toFixed(3)}" cy="${(-p.y).toFixed(3)}" r="${dr}" fill="${cols[i]}"/>`).join("")}<text x="0" y="-0.08" text-anchor="middle" font-size="0.16" font-weight="700" fill="currentColor">${total}</text></svg>`;
+}
+const resTxt=r=>r?`${r.sim} sim · ${r.nao} não · ${r.abst} abst.`:"";
+function billCard(b,d,active){
+  const stg=b.stage==="camara"?"Na Câmara":b.stage==="senado"?"No Senado":b.stage==="sancionado"?"Virou lei":"Rejeitado";
+  const tag=b.stage==="sancionado"?"g":b.stage==="rejeitado"?"":"y";
+  const first=b.origin==="camara"?b.res_camara:b.res_senado,second=b.origin==="camara"?b.res_senado:b.res_camara,on=n=>n==="camara"?"Câmara":"Senado",oth=b.origin==="camara"?"senado":"camara";
+  let res="";
+  if(first)res+=`<div class="muted" style="margin-top:6px">${on(b.origin)}: ${first.approved?"✅":"❌"} ${resTxt(first)}</div>`;
+  if(second)res+=`<div class="muted">${on(oth)}: ${second.approved?"✅":"❌"} ${resTxt(second)}</div>`;
+  const canVote=active&&d.house===b.stage;
+  const vb=(v,l,c="sec")=>`<button class="${b.my_vote===v?"":c}" data-bv="${b.id}" data-v="${v}">${b.my_vote===v?"✔ ":""}${l}</button>`;
+  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><span class="muted">${BK[b.kind]||""} · PL ${b.number}/${b.year}</span><span class="tag ${tag}">${stg}</span></div><h3 style="margin:8px 0 4px">${esc(b.title)}</h3><div class="muted">Autor: ${esc(b.author_name)}${b.party?" ("+esc(b.party)+")":""} · apresentado em ${fdt(b.created_gd)}${b.kind==="lei"?" · tendência: "+esc(LEANS[String(b.lean)]||""):""}</div>${b.summary?`<p style="margin-top:8px">${esc(b.summary)}</p>`:""}${res}${active?`<div class="muted" style="margin-top:8px">Votação ${b.stage==="camara"?"na Câmara":"no Senado"} até ${fdt(b.vote_closes)}${b.player_votes&&(b.player_votes.sim+b.player_votes.nao+b.player_votes.abst)?` · jogadores: ${b.player_votes.sim} sim, ${b.player_votes.nao} não`:""}</div>`:""}${canVote?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${vb("sim","👍 Sim")}${vb("nao","👎 Não")}${vb("abst","Abster-se")}</div>`:""}</div>`;
+}
+async function congressView(){
+  view(loading("Abrindo o Congresso..."));
+  const {data:d,error}=await SB.rpc("congress_overview",{p_world:world.id});
+  if(error){view(header("",null,"congress")+`<div class="card"><p>${esc(error.message)}</p></div>`);return bindHeader()}
+  const B=d.benches?.[cgHouse]||[],A=d.active||[],R=d.recent||[],M=(d.members||[]).filter(m=>m.house===cgHouse);
+  const hn=cgHouse==="camara"?"Câmara dos Deputados":"Senado Federal";
+  const me2=d.house?`<div class="card" style="margin-bottom:18px;border-color:var(--g)"><b>Você é ${d.house==="camara"?"deputado(a) federal":"senador(a)"}.</b> <span class="muted">Vote nos projetos em tramitação na sua casa e apresente até um projeto por mês do jogo.</span><div style="margin-top:12px"><button id="bprop" ${d.proposed_this_month?"disabled":""}>${d.proposed_this_month?"Você já apresentou um projeto este mês":"📝 Apresentar projeto"}</button></div></div>`:`<p class="muted" style="margin-bottom:18px">Só deputados federais e senadores eleitos votam e apresentam projetos. Os demais assentos votam pela orientação das bancadas.</p>`;
+  const legend=`<div style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;justify-content:center">${[...B].sort((a,b)=>IDO.indexOf(a.ideo)-IDO.indexOf(b.ideo)||b.seats-a.seats).map(b=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${IDC[b.ideo]};margin-right:5px"></i>${esc(b.acr)} <b>${b.seats}</b>${b.players?` <span class="muted">(${b.players} jogador${b.players>1?"es":""})</span>`:""}</span>`).join("")}</div>`;
+  view(header("",null,"congress")+pageH("⚖️ Congresso Nacional",`Data do jogo: ${fdt(d.game_date)} · salário mínimo: ${brl(d.min_wage)} · fundo partidário: ${brl(d.fund_pool)}/mês`)+
+   `<div style="display:flex;gap:10px;margin-bottom:18px"><button class="${cgHouse==="camara"?"":"sec"}" data-h="camara">Câmara (513)</button><button class="${cgHouse==="senado"?"":"sec"}" data-h="senado">Senado (81)</button></div>`+me2+
+   `<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:12px">${hn}</h3>${hemi(B)}${legend}${M.length?`<p class="muted" style="margin-top:14px;text-align:center">Jogadores nesta casa: ${M.map(m=>esc(m.name)+(m.party?" ("+esc(m.party)+")":"")).join(", ")}</p>`:""}</div>`+
+   `<h3 style="margin:10px 0 14px">Em votação (${A.length})</h3>${A.length?A.map(b=>billCard(b,d,true)).join(""):`<div class="card"><p class="muted">Nenhum projeto em votação agora.</p></div>`}`+
+   `<h3 style="margin:30px 0 14px">Votações recentes</h3>${R.length?R.map(b=>billCard(b,d,false)).join(""):`<div class="card"><p class="muted">Nenhuma votação concluída ainda.</p></div>`}`+
+   `<p class="muted" style="margin-top:18px;font-size:.9rem">Cada projeto fica 7 dias do jogo em votação na casa de origem; se aprovado, segue mais 7 dias para a outra casa. Aprovado nas duas, vira lei. Autores de projetos aprovados ganham reputação e apoiadores.</p>`);
+  bindHeader();
+  document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{cgHouse=b.dataset.h;congressView()});
+  document.querySelectorAll("[data-bv]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await SB.rpc("bill_vote",{p_world:world.id,p_bill:b.dataset.bv,p_vote:b.dataset.v});if(r.error){b.disabled=false;return toast(r.error.message)}toast(r.data.msg,true);congressView()});
+  if($("#bprop"))$("#bprop").onclick=()=>billPropose();
+}
+function billPropose(){
+  modal("Apresentar projeto",`<label>Tipo</label><select id="bk">${Object.entries(BK).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><div id="bf"></div>`,async m=>{
+    const k=m.querySelector("#bk").value,g=id=>m.querySelector(id)?.value;
+    const r=await SB.rpc("bill_propose",{p_world:world.id,p_kind:k,p_title:g("#bt")||null,p_summary:g("#bs")||null,p_param:g("#bp")?+g("#bp"):null,p_lean:g("#bl")!=null?+g("#bl"):null});
+    if(r.error)throw r.error;toast(r.data.msg,true);congressView()},"Apresentar");
+  const md=[...document.querySelectorAll(".modal")].pop(),box=md.querySelector("#bf"),sel=md.querySelector("#bk");
+  const draw=()=>{const k=sel.value;
+    box.innerHTML=k==="salario_minimo"?`<label>Reajuste (%) entre -10 e +30</label><input id="bp" type="number" step="0.5" value="5"><p class="muted" style="margin-top:8px">Muda o salário de todos os cidadãos sem cargo. Reajustes grandes agradam a esquerda e assustam a direita.</p>`:
+      k==="fundo_partidario"?`<label>Mudança (%) entre -50 e +50</label><input id="bp" type="number" step="5" value="10"><p class="muted" style="margin-top:8px">Altera o valor do fundo partidário dividido todo mês entre os partidos.</p>`:
+      `<label>Título</label><input id="bt" maxlength="120"><label>Resumo (opcional)</label><textarea id="bs" maxlength="600"></textarea>${k==="lei"?`<label>Tendência ideológica do projeto</label><select id="bl">${Object.entries(LEANS).map(([v,l])=>`<option value="${v}" ${v==="0"?"selected":""}>${l}</option>`).join("")}</select><p class="muted" style="margin-top:8px">As bancadas votam conforme a distância entre a ideologia delas e a do projeto. Seu partido tende a apoiar.</p>`:`<p class="muted" style="margin-top:8px">Homenagens são simbólicas e costumam passar com folga.</p>`}`};
+  sel.onchange=draw;draw();
 }
 
 /* ----- Tela inicial: servidores, amigos, configurações ----- */
