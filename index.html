@@ -273,6 +273,10 @@ async function servers(){
 async function enter(w,t){
   world=w;view(loading("Entrando no mundo..."));
   const [r]=await Promise.all([SB.rpc("settle_me",{p_world:w.id}),loadW(true)]);
+  if(r.error){
+    view(`<div class="card" style="max-width:520px;margin:60px auto;text-align:center;padding:44px 30px"><div style="font-size:2.6rem">⚠️</div><h2 style="margin:10px 0">Não foi possível carregar seu personagem</h2><p class="muted">${esc(r.error.message||"Erro desconhecido")}</p><p class="muted" style="margin-top:8px">Seu personagem continua salvo. Tente de novo em instantes.</p><div style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button id="rt">Tentar de novo</button><button class="sec" id="bh">Voltar ao início</button></div></div>`);
+    $("#rt").onclick=()=>enter(w,t);$("#bh").onclick=()=>hub();return;
+  }
   me=r.data?.id?r.data:null;
   if(!me)return creator();
   if(t&&t!=="home"&&GO[t])return GO[t]();
