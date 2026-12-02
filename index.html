@@ -212,7 +212,7 @@ function authView(signup=false){
 let _back=null,_open=false,ivMin=false,_ivHere=false;
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button><button class="sec" id="out">Sair</button></div></div>`}
 
-const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["pres","🎖️","Presidentes"]];
+const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["pres","🎖️","Presidentes"]];
 const HTABS=[["h_play","🎮","Jogar"],["h_servers","🌐","Meus servidores"],["h_friends","👥","Amigos"],["h_settings","⚙️","Configurações"]];
 function header(extra="",back=null,tab=null){
   _open=!!tab;
@@ -494,7 +494,7 @@ async function manage(sub){
 
 /* ---------- ETAPA 2: PARTIDOS, MOVIMENTOS, MANIFESTAÇÕES, ALIADOS ---------- */
 const CAUSES={saude:"Saúde",educacao:"Educação",seguranca:"Segurança",meio_ambiente:"Meio ambiente",economia:"Economia e emprego",direitos:"Direitos e igualdade",moradia:"Moradia",agro:"Agro e campo",religiao:"Fé e valores",outro:"Outra causa"};
-const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
+const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
 for(const k of Object.keys(GO)){const f=GO[k];GO[k]=(...a)=>{saveNav(k);return f(...a)}}
 let PR={};
 let W={t:0,parties:[],pm:[],mv:[],mm:[],rel:[],ch:{},fr:[],npc:[],apps:[]};
@@ -703,15 +703,19 @@ function hemi(B){
 }
 const resTxt=r=>r?`${r.sim} sim · ${r.nao} não · ${r.abst} abst.`:"";
 function billCard(b,d,active){
-  const stg=b.stage==="camara"?"Na Câmara":b.stage==="senado"?"No Senado":b.stage==="sancionado"?"Virou lei":"Rejeitado";
-  const tag=b.stage==="sancionado"?"g":b.stage==="rejeitado"?"":"y";
+  const SL={camara:["Na Câmara","y"],senado:["No Senado","y"],sancao:["Aguardando sanção","b"],veto:["Veto em votação","r"],sancionado:["Virou lei","g"],rejeitado:["Rejeitado",""],vetado:["Vetado","r"]};
+  const [stg,tag]=SL[b.stage]||[b.stage,""];
   const first=b.origin==="camara"?b.res_camara:b.res_senado,second=b.origin==="camara"?b.res_senado:b.res_camara,on=n=>n==="camara"?"Câmara":"Senado",oth=b.origin==="camara"?"senado":"camara";
   let res="";
   if(first)res+=`<div class="muted" style="margin-top:6px">${on(b.origin)}: ${first.approved?"✅":"❌"} ${resTxt(first)}</div>`;
   if(second)res+=`<div class="muted">${on(oth)}: ${second.approved?"✅":"❌"} ${resTxt(second)}</div>`;
-  const canVote=active&&d.house===b.stage;
+  if(b.veto_reason)res+=`<div style="margin-top:6px;color:var(--r)">🚫 Vetado por ${esc(b.president_name||"presidente")}: ${esc(b.veto_reason)}</div>`;
+  if(b.res_veto)res+=`<div class="muted">Votação do veto (para derrubar: 257 deputados e 41 senadores): Câmara ${b.res_veto.camara.sim} · Senado ${b.res_veto.senado.sim}</div>`;
+  if(b.sanction_note)res+=`<div style="margin-top:6px;color:var(--g)">✍️ ${esc(b.sanction_note)}</div>`;
+  const canVote=active&&((b.stage==="veto"&&d.house)||(d.house===b.stage));
   const vb=(v,l,c="sec")=>`<button class="${b.my_vote===v?"":c}" data-bv="${b.id}" data-v="${v}">${b.my_vote===v?"✔ ":""}${l}</button>`;
-  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><span class="muted">${BK[b.kind]||""} · PL ${b.number}/${b.year}</span><span class="tag ${tag}">${stg}</span></div><h3 style="margin:8px 0 4px">${esc(b.title)}</h3><div class="muted">Autor: ${esc(b.author_name)}${b.party?" ("+esc(b.party)+")":""} · apresentado em ${fdt(b.created_gd)}${b.kind==="lei"?" · tendência: "+esc(LEANS[String(b.lean)]||""):""}</div>${b.summary?`<p style="margin-top:8px">${esc(b.summary)}</p>`:""}${res}${active?`<div class="muted" style="margin-top:8px">Votação ${b.stage==="camara"?"na Câmara":"no Senado"} até ${fdt(b.vote_closes)}${b.player_votes&&(b.player_votes.sim+b.player_votes.nao+b.player_votes.abst)?` · jogadores: ${b.player_votes.sim} sim, ${b.player_votes.nao} não`:""}</div>`:""}${canVote?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${vb("sim","👍 Sim")}${vb("nao","👎 Não")}${vb("abst","Abster-se")}</div>`:""}</div>`;
+  const when=b.stage==="sancao"?`Prazo para o presidente${b.president_name?" ("+esc(b.president_name)+")":""} sancionar ou vetar: ${fdt(b.vote_closes)}. Sem resposta, vira lei (sanção tácita).`:b.stage==="veto"?`O Congresso vota até ${fdt(b.vote_closes)} se mantém ou derruba o veto.`:`Votação ${b.stage==="camara"?"na Câmara":"no Senado"} até ${fdt(b.vote_closes)}`;
+  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><span class="muted">${BK[b.kind]||""} · PL ${b.number}/${b.year}</span><span class="tag ${tag}">${stg}</span></div><h3 style="margin:8px 0 4px">${esc(b.title)}</h3><div class="muted">Autor: ${esc(b.author_name)}${b.party?" ("+esc(b.party)+")":""} · apresentado em ${fdt(b.created_gd)}${b.kind==="lei"&&b.lean!=null?" · tendência: "+esc(LEANS[String(b.lean)]||""):""}</div>${b.summary?`<p style="margin-top:8px">${esc(b.summary)}</p>`:""}${res}${active?`<div class="muted" style="margin-top:8px">${when}${b.player_votes&&(b.player_votes.sim+b.player_votes.nao+b.player_votes.abst)?` · jogadores: ${b.player_votes.sim} sim, ${b.player_votes.nao} não`:""}</div>`:""}${canVote?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${b.stage==="veto"?vb("sim","Derrubar o veto")+vb("nao","Manter o veto"):vb("sim","👍 Sim")+vb("nao","👎 Não")}${vb("abst","Abster-se")}</div>`:""}${active&&b.stage==="sancao"&&d.is_president?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button data-sanc="${b.id}">✍️ Sancionar</button><button class="dng" data-vet="${b.id}">🚫 Vetar</button></div>`:""}</div>`;
 }
 async function congressView(){
   view(loading("Abrindo o Congresso..."));
@@ -722,27 +726,76 @@ async function congressView(){
   const me2=d.house?`<div class="card" style="margin-bottom:18px;border-color:var(--g)"><b>Você é ${d.house==="camara"?"deputado(a) federal":"senador(a)"}.</b> <span class="muted">Vote nos projetos em tramitação na sua casa e apresente até um projeto por mês do jogo.</span><div style="margin-top:12px"><button id="bprop" ${d.proposed_this_month?"disabled":""}>${d.proposed_this_month?"Você já apresentou um projeto este mês":"📝 Apresentar projeto"}</button></div></div>`:`<p class="muted" style="margin-bottom:18px">Só deputados federais e senadores eleitos votam e apresentam projetos. Os demais assentos votam pela orientação das bancadas.</p>`;
   const legend=`<div style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;justify-content:center">${[...B].sort((a,b)=>IDO.indexOf(a.ideo)-IDO.indexOf(b.ideo)||b.seats-a.seats).map(b=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${IDC[b.ideo]};margin-right:5px"></i>${esc(b.acr)} <b>${b.seats}</b>${b.players?` <span class="muted">(${b.players} jogador${b.players>1?"es":""})</span>`:""}</span>`).join("")}</div>`;
   view(header("",null,"congress")+pageH("⚖️ Congresso Nacional",`Data do jogo: ${fdt(d.game_date)} · salário mínimo: ${brl(d.min_wage)} · fundo partidário: ${brl(d.fund_pool)}/mês`)+
-   `<div style="display:flex;gap:10px;margin-bottom:18px"><button class="${cgHouse==="camara"?"":"sec"}" data-h="camara">Câmara (513)</button><button class="${cgHouse==="senado"?"":"sec"}" data-h="senado">Senado (81)</button></div>`+me2+
+   `<p style="margin:-6px 0 14px">🇧🇷 Presidente: <b>${esc(d.president?.name||"—")}</b>${d.president?.party?" ("+esc(d.president.party)+")":""}${d.is_president?' · <span class="tag b">você</span>':""}</p><div style="display:flex;gap:10px;margin-bottom:18px"><button class="${cgHouse==="camara"?"":"sec"}" data-h="camara">Câmara (513)</button><button class="${cgHouse==="senado"?"":"sec"}" data-h="senado">Senado (81)</button></div>`+me2+
    `<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:12px">${hn}</h3>${hemi(B)}${legend}${M.length?`<p class="muted" style="margin-top:14px;text-align:center">Jogadores nesta casa: ${M.map(m=>esc(m.name)+(m.party?" ("+esc(m.party)+")":"")).join(", ")}</p>`:""}</div>`+
    `<h3 style="margin:10px 0 14px">Em votação (${A.length})</h3>${A.length?A.map(b=>billCard(b,d,true)).join(""):`<div class="card"><p class="muted">Nenhum projeto em votação agora.</p></div>`}`+
    `<h3 style="margin:30px 0 14px">Votações recentes</h3>${R.length?R.map(b=>billCard(b,d,false)).join(""):`<div class="card"><p class="muted">Nenhuma votação concluída ainda.</p></div>`}`+
-   `<p class="muted" style="margin-top:18px;font-size:.9rem">Cada projeto fica 7 dias do jogo em votação na casa de origem; se aprovado, segue mais 7 dias para a outra casa. Aprovado nas duas, vira lei. Autores de projetos aprovados ganham reputação e apoiadores.</p>`);
+   `<p class="muted" style="margin-top:18px;font-size:.9rem">Cada projeto fica 7 dias do jogo em votação na casa de origem; se aprovado, segue mais 7 dias para a outra casa. Aprovado nas duas, vai ao presidente, que tem 7 dias para sancionar ou vetar. Um veto pode ser derrubado com 257 deputados e 41 senadores. Autores de projetos aprovados ganham reputação e apoiadores.</p>`);
   bindHeader();
   document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{cgHouse=b.dataset.h;congressView()});
   document.querySelectorAll("[data-bv]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await SB.rpc("bill_vote",{p_world:world.id,p_bill:b.dataset.bv,p_vote:b.dataset.v});if(r.error){b.disabled=false;return toast(r.error.message)}toast(r.data.msg,true);congressView()});
   if($("#bprop"))$("#bprop").onclick=()=>billPropose();
+  document.querySelectorAll("[data-sanc]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await SB.rpc("bill_sanction",{p_world:world.id,p_bill:b.dataset.sanc,p_veto:false,p_reason:null});if(r.error){b.disabled=false;return toast(r.error.message)}toast(r.data.msg,true);congressView()});
+  document.querySelectorAll("[data-vet]").forEach(b=>b.onclick=()=>modal("Vetar projeto",`<p class="muted" style="margin-top:8px">O Congresso terá 7 dias do jogo para manter ou derrubar o veto. Para derrubar são necessários 257 deputados e 41 senadores.</p><label>Motivo do veto</label><textarea id="vr" maxlength="300"></textarea>`,async m=>{const r=await SB.rpc("bill_sanction",{p_world:world.id,p_bill:b.dataset.vet,p_veto:true,p_reason:m.querySelector("#vr").value});if(r.error)throw r.error;toast(r.data.msg,true);congressView()},"Vetar"));
 }
-function billPropose(){
-  modal("Apresentar projeto",`<label>Tipo</label><select id="bk">${Object.entries(BK).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><div id="bf"></div>`,async m=>{
+function billPropose(rpc="bill_propose",after=congressView){
+  modal(rpc==="gov_bill"?"Enviar projeto ao Congresso":"Apresentar projeto",`<label>Tipo</label><select id="bk">${Object.entries(BK).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><div id="bf"></div>`,async m=>{
     const k=m.querySelector("#bk").value,g=id=>m.querySelector(id)?.value;
-    const r=await SB.rpc("bill_propose",{p_world:world.id,p_kind:k,p_title:g("#bt")||null,p_summary:g("#bs")||null,p_param:g("#bp")?+g("#bp"):null,p_lean:g("#bl")!=null?+g("#bl"):null});
-    if(r.error)throw r.error;toast(r.data.msg,true);congressView()},"Apresentar");
+    const r=await SB.rpc(rpc,{p_world:world.id,p_kind:k,p_title:g("#bt")||null,p_summary:g("#bs")||null,p_param:g("#bp")?+g("#bp"):null,p_lean:g("#bl")!=null?+g("#bl"):null});
+    if(r.error)throw r.error;toast(r.data.msg,true);after()},rpc==="gov_bill"?"Enviar":"Apresentar");
   const md=[...document.querySelectorAll(".modal")].pop(),box=md.querySelector("#bf"),sel=md.querySelector("#bk");
   const draw=()=>{const k=sel.value;
     box.innerHTML=k==="salario_minimo"?`<label>Reajuste (%) entre -10 e +30</label><input id="bp" type="number" step="0.5" value="5"><p class="muted" style="margin-top:8px">Muda o salário de todos os cidadãos sem cargo. Reajustes grandes agradam a esquerda e assustam a direita.</p>`:
       k==="fundo_partidario"?`<label>Mudança (%) entre -50 e +50</label><input id="bp" type="number" step="5" value="10"><p class="muted" style="margin-top:8px">Altera o valor do fundo partidário dividido todo mês entre os partidos.</p>`:
       `<label>Título</label><input id="bt" maxlength="120"><label>Resumo (opcional)</label><textarea id="bs" maxlength="600"></textarea>${k==="lei"?`<label>Tendência ideológica do projeto</label><select id="bl">${Object.entries(LEANS).map(([v,l])=>`<option value="${v}" ${v==="0"?"selected":""}>${l}</option>`).join("")}</select><p class="muted" style="margin-top:8px">As bancadas votam conforme a distância entre a ideologia delas e a do projeto. Seu partido tende a apoiar.</p>`:`<p class="muted" style="margin-top:8px">Homenagens são simbólicas e costumam passar com folga.</p>`}`};
   sel.onchange=draw;draw();
+}
+
+/* ----- Governo (Executivo) ----- */
+const GACT={
+ obra:["🏗️","Inaugurar obra","Entregue uma obra à população.",8,"Aprovação +4 · muitos apoiadores",7,0],
+ social:["🤲","Ampliar programa social","Mais recursos para quem precisa. Agrada mais a governos de esquerda.",10,"Aprovação +5",7,0],
+ seguranca:["🚓","Operação de segurança","Combate ao crime. Agrada mais a governos de direita.",8,"70%: aprovação +4 · 30%: −3 (abuso policial)",7,2],
+ pronunciamento:["📺","Pronunciamento","Fale à população em rede.",0,"Aprovação +3, nada ou −4",7,1],
+ viagem:["✈️","Agenda de viagens","Visite regiões e converse com o povo.",3,"Aprovação +2 · apoiadores",3,0],
+ corte:["✂️","Corte de gastos","Ganhe verba, mas é impopular.",-12,"Verba +12 · aprovação −4",7,1]};
+const OFFN={presidente:"Presidente da República",governador:"Governador(a)",prefeito:"Prefeito(a)",ministro_estado:"Ministro(a) de Estado",secretario_estadual:"Secretário(a) estadual",secretario_municipal:"Secretário(a) municipal"};
+const apCol=a=>a>=60?"var(--g)":a<=35?"var(--r)":"var(--y)";
+const apBars=h=>(h&&h.length)?`<div style="display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:12px">${h.map(x=>`<div title="${fdt(x.gd)}: ${x.a}%" style="flex:1;max-width:26px;height:${Math.max(4,x.a*0.7)}px;background:${apCol(x.a)};border-radius:4px 4px 0 0;opacity:.85"></div>`).join("")}</div><div class="muted" style="font-size:.8rem;display:flex;justify-content:space-between"><span>${fdt(h[0].gd)}</span><span>${fdt(h[h.length-1].gd)}</span></div>`:`<p class="muted" style="margin-top:10px">A primeira pesquisa sai no próximo mês do jogo.</p>`;
+async function govView(){
+  view(loading("Abrindo o governo..."));
+  const {data:d,error}=await SB.rpc("gov_overview",{p_world:world.id});
+  if(error){view(header("",null,"gov")+`<div class="card"><p>${esc(error.message)}</p></div>`);return bindHeader()}
+  const P=d.president||{},M=d.me,mp=d.my_post;
+  let h=header("",null,"gov")+pageH("🇧🇷 Governo",`Data do jogo: ${fdt(d.game_date)} · a aprovação é medida todo mês`);
+  h+=`<div class="card" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><span class="muted">Presidente da República</span><h2 style="margin:4px 0">${esc(P.name||"—")}</h2><div class="muted">${P.party?esc(P.party)+" · ":""}${P.player?"jogador":"NPC"}${P.since?" · no cargo desde "+fdt(P.since):""}</div></div><div style="text-align:right"><span class="muted">Aprovação</span><div class="brand" style="font-size:2.6rem;color:${apCol(P.approval)}">${Number(P.approval).toFixed(0)}%</div></div></div>${apBars(P.hist)}
+   <h3 style="margin:18px 0 8px">Ministros</h3>${(d.ministers||[]).length?`<div class="muted">${d.ministers.map(m=>esc(m.name)+(m.party?" ("+esc(m.party)+")":"")).join(" · ")}</div>`:`<p class="muted">Nenhum ministro jogador nomeado.</p>`}
+   <p class="muted" style="margin-top:12px;font-size:.9rem">Um presidente popular aprova mais projetos e tem vetos mais difíceis de derrubar. Os partidos dos ministros formam a base do governo no Congresso.</p></div>`;
+  if(mp)h+=`<div class="card" style="margin-bottom:18px;border-color:var(--b)">Você é <b>${esc(OFFN[mp.office]||mp.office)}</b>, nomeado(a) por ${esc(mp.by||"")}. Seu salário segue o cargo. <button class="sec" id="gquit" style="margin-left:10px">Pedir demissão</button></div>`;
+  if(M){
+    const st=M.status||{},open=(M.crises||[]).filter(c=>!c.resolved),old=(M.crises||[]).filter(c=>c.resolved).slice(0,3);
+    h+=`<h3 style="margin:24px 0 12px">Meu governo: ${esc(OFFN[M.office]||M.office)} · ${esc(M.place||"")}</h3>
+    <div class="stats"><div class="stat"><b style="color:${apCol(M.approval)}">${Number(M.approval).toFixed(1)}%</b><span>Aprovação</span></div><div class="stat"><b>${M.budget} pts</b><span>Verba do governo (+10 por mês, até 30)</span></div><div class="stat"><b>${(M.team||[]).length}/${M.team_max}</b><span>${M.office==="presidente"?"Ministros":"Secretários"}</span></div></div>
+    <div class="card" style="margin-top:14px">${apBars(M.hist)}<p class="muted" style="margin-top:10px;font-size:.9rem">Aprovação de 60% ou mais dá +1 de reputação por mês; 30% ou menos tira 1. Ela também faz seus apoiadores crescerem ou encolherem.</p></div>`;
+    if(open.length)h+=`<h3 style="margin:24px 0 12px">⚠️ Crise em andamento</h3>${open.map(c=>`<div class="card" style="margin-bottom:12px;border-color:var(--r)"><b>${esc(c.title)}</b><p style="margin:6px 0">${esc(c.text)}</p><p class="muted">Responda até ${fdt(c.deadline)}. Sem resposta, vale a última opção.</p><div style="display:grid;gap:8px;margin-top:10px">${c.options.map((o,i)=>`<button class="sec" data-cr="${c.id}" data-o="${i}" style="text-align:left">${esc(o.label)} <span class="muted">· ${o.cost?o.cost+" pts · ":""}aprovação ${o.boost>=0?"+":""}${o.boost}${o.rep?" · reputação "+o.rep:""}</span></button>`).join("")}</div></div>`).join("")}`;
+    h+=`<h3 style="margin:24px 0 12px">Ações de governo</h3><div class="grid">${Object.entries(GACT).map(([k,a])=>`<div class="stat"><b>${a[0]} ${a[1]}</b><div style="margin:4px 0"><span class="tag ${RISK[a[6]][0]}" style="font-size:.75rem">${RISK[a[6]][1]}</span></div><span>${a[2]}</span><div class="muted" style="margin:6px 0 4px">${a[4]}</div><div class="muted" style="margin-bottom:10px">${a[3]>0?"Custa "+a[3]+" pts · ":""}Libera ${PERL[a[5]]} no jogo</div><button data-ga="${k}" style="width:100%" ${a[3]>0&&M.budget<a[3]?"disabled":""}>${a[3]>0&&M.budget<a[3]?"Verba insuficiente":"Executar"}</button></div>`).join("")}</div>`;
+    h+=`<h3 style="margin:24px 0 12px">${M.office==="presidente"?"Ministros":"Secretários"}</h3><div class="card">${(M.team||[]).length?`<div class="list">${M.team.map(t=>`<div style="cursor:default"><b style="flex:1">${esc(t.name)}</b><button class="dng" data-dis="${t.id}">Exonerar</button></div>`).join("")}</div>`:`<p class="muted">Ninguém nomeado ainda.</p>`}${(M.team||[]).length<M.team_max?`<div class="row" style="margin-top:12px"><select id="gcand">${(M.candidates||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")||"<option value=''>Nenhum jogador disponível</option>"}</select><button id="gapp" ${(M.candidates||[]).length?"":"disabled"}>Nomear</button></div><p class="muted" style="margin-top:8px;font-size:.9rem">Nomeados recebem o salário do cargo até o fim do seu mandato. ${M.office==="presidente"?"O partido de cada ministro passa a apoiar mais os seus projetos no Congresso.":""}</p>`:""}</div>`;
+    if(M.office==="presidente")h+=`<div class="card" style="margin-top:18px"><b>📜 Projetos do Executivo</b><p class="muted" style="margin:6px 0 12px">Envie um projeto por mês ao Congresso. Projetos do governo não passam por sanção: se o Congresso aprovar, viram lei.</p><button id="gbill" ${M.bill_this_month?"disabled":""}>${M.bill_this_month?"Você já enviou um projeto este mês":"Enviar projeto ao Congresso"}</button></div>`;
+    if(old.length)h+=`<h3 style="margin:24px 0 12px">Crises recentes</h3><div class="card list">${old.map(c=>`<div style="cursor:default;display:block"><b>${esc(c.title)}</b><div class="muted">${fdt(c.created)} · ${esc(c.result||"")}</div></div>`).join("")}</div>`;
+  }else if(!mp){
+    h+=`<p class="muted">Governadores e prefeitos jogadores também têm aprovação, verba, ações de governo e crises. Vença uma eleição para o Executivo para governar.</p>`;
+  }
+  if((d.executives||[]).length)h+=`<h3 style="margin:24px 0 12px">Governadores e prefeitos jogadores</h3><div class="card list">${d.executives.map(e=>`<div style="cursor:default"><div style="flex:1"><b>${esc(e.name)}</b><div class="muted">${esc(OFFN[e.office]||e.office)} · ${esc(e.place||"")}</div></div><b style="color:${apCol(e.approval)}">${Number(e.approval).toFixed(0)}%</b></div>`).join("")}</div>`;
+  view(h);bindHeader();
+  if(M){
+    Object.entries(M.status||{}).forEach(([k,v])=>{if(!k.startsWith("g_"))return;const b=document.querySelector(`[data-ga="${k.slice(2)}"]`);if(b&&!b.disabled&&!v.available)lockBtn(b,v)});
+    document.querySelectorAll("[data-ga]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await SB.rpc("gov_action",{p_world:world.id,p_kind:b.dataset.ga});if(r.error){b.disabled=false;return toast(r.error.message)}toast(r.data.msg,true);govView()});
+    document.querySelectorAll("[data-cr]").forEach(b=>b.onclick=async()=>{const r=await SB.rpc("gov_crisis_respond",{p_world:world.id,p_crisis:b.dataset.cr,p_opt:+b.dataset.o});if(r.error)return toast(r.error.message);toast(r.data.msg,true);govView()});
+    document.querySelectorAll("[data-dis]").forEach(b=>b.onclick=()=>modal("Exonerar",`<p class="muted" style="margin-top:8px">Tirar esta pessoa do cargo?</p>`,async()=>{const r=await SB.rpc("gov_dismiss",{p_world:world.id,p_target:b.dataset.dis});if(r.error)throw r.error;toast(r.data.msg,true);govView()},"Exonerar","Voltar"));
+    if($("#gapp"))$("#gapp").onclick=async()=>{const v=$("#gcand").value;if(!v)return;const r=await SB.rpc("gov_appoint",{p_world:world.id,p_target:v});if(r.error)return toast(r.error.message);toast(r.data.msg,true);govView()};
+    if($("#gbill"))$("#gbill").onclick=()=>billPropose("gov_bill",govView);
+  }
+  if($("#gquit"))$("#gquit").onclick=()=>modal("Pedir demissão",`<p class="muted" style="margin-top:8px">Você deixa o cargo e volta a ser cidadão.</p>`,async()=>{const r=await SB.rpc("gov_dismiss",{p_world:world.id,p_target:me.id});if(r.error)throw r.error;toast(r.data.msg,true);govView()},"Sair do cargo","Voltar");
 }
 
 /* ----- Tela inicial: servidores, amigos, configurações ----- */
@@ -836,7 +889,7 @@ function movDetail(id){
 }
 
 /* ----- Eleições (Etapa 3: Presidência) ----- */
-const CARGO={cidadao:"Cidadão",presidente:"Presidente da República",vice_presidente:"Vice-presidente",governador:"Governador",senador:"Senador",deputado_federal:"Deputado federal",deputado_estadual:"Deputado estadual",prefeito:"Prefeito",vereador:"Vereador"};
+const CARGO={cidadao:"Cidadão",ministro_estado:"Ministro de Estado",secretario_estadual:"Secretário estadual",secretario_municipal:"Secretário municipal",presidente:"Presidente da República",vice_presidente:"Vice-presidente",governador:"Governador",senador:"Senador",deputado_federal:"Deputado federal",deputado_estadual:"Deputado estadual",prefeito:"Prefeito",vereador:"Vereador"};
 const ST_C={ativo:["Candidato",""],segundo_turno:["2º turno",""],eleito:["🏆 Eleito",""],derrotado:["Derrotado","b"],eliminado:["Eliminado","b"]};
 const fdt=d=>new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});
 const nfmt=n=>Number(n||0).toLocaleString("pt-BR");
