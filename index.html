@@ -1008,6 +1008,7 @@ async function electionsView(){
   if($("#cr"))$("#cr").onclick=()=>run("cand_register",{p_char:$("#cc")?$("#cc").value:null},$("#cr"));
   if($("#cw"))$("#cw").onclick=()=>modal("Desistir da candidatura",`<p class="muted" style="margin-top:8px">A candidatura será retirada e os votos já dados nela serão anulados.</p>`,async()=>{const r=await SB.rpc("cand_withdraw",{p_world:world.id});if(r.error)throw r.error;toast(r.data.msg,true);electionsView()},"Desistir");
   if($("#cm"))$("#cm").onclick=()=>run("campaign_act",{p_kind:"comicio",p_uf:$("#cu").value},$("#cm"));
+  SB.rpc("action_status",{p_world:world.id}).then(({data})=>{[["#cm","e_comicio"],["#ce","e_entrevista"]].forEach(([q,k])=>{const b=$(q),v=data&&data[k];if(b&&v&&!v.available)lockBtn(b,v)})});
   if($("#ce"))$("#ce").onclick=()=>run("campaign_act",{p_kind:"entrevista"},$("#ce"));
   if($("#cp"))$("#cp").onclick=()=>modal("Propaganda na TV e na internet",`<p class="muted" style="margin-top:8px">Cada R$ 100 rende 1 ponto de presença nacional. Mínimo de R$ 1.000.</p><label>Valor (R$)</label><input id="pa" type="number" min="1000" step="500" value="5000">`,async m=>{const r=await SB.rpc("campaign_act",{p_world:world.id,p_kind:"propaganda",p_amount:Number(m.querySelector("#pa").value)});if(r.error)throw r.error;toast(r.data.msg,true);electionsView()},"Veicular");
   document.querySelectorAll("[data-vote]").forEach(b=>b.onclick=e=>{e.stopPropagation();run("cast_vote",{p_candidate:b.dataset.vote},b)});
@@ -1164,6 +1165,7 @@ async function officeView(office,year){
   if($("#cr"))$("#cr").onclick=()=>run("cand_register_office",{p_office:office,p_char:$("#cc")?$("#cc").value:null},$("#cr"));
   if($("#cw"))$("#cw").onclick=()=>modal("Desistir da candidatura",`<p class="muted" style="margin-top:8px">A candidatura será retirada e os votos dados nela serão anulados.</p>`,async()=>{const x=await SB.rpc("cand_withdraw_office",{p_world:world.id,p_candidate:$("#cw").dataset.cid});if(x.error)throw x.error;toast(x.data.msg,true);officeView(office,year)},"Desistir");
   if($("#cm"))$("#cm").onclick=()=>run("campaign_act",{p_kind:"comicio"},$("#cm"));
+  SB.rpc("action_status",{p_world:world.id}).then(({data})=>{[["#cm","e_comicio"],["#ce","e_entrevista"]].forEach(([q,k])=>{const b=$(q),v=data&&data[k];if(b&&v&&!v.available)lockBtn(b,v)})});
   if($("#ce"))$("#ce").onclick=()=>run("campaign_act",{p_kind:"entrevista"},$("#ce"));
   if($("#cp"))$("#cp").onclick=()=>modal("Propaganda",`<p class="muted" style="margin-top:8px">Cada R$ 100 rende 1 ponto de presença. Mínimo de R$ 1.000.</p><label>Valor (R$)</label><input id="pa" type="number" min="1000" step="500" value="5000">`,async md=>{const x=await SB.rpc("campaign_act",{p_world:world.id,p_kind:"propaganda",p_amount:Number(md.querySelector("#pa").value)});if(x.error)throw x.error;toast(x.data.msg,true);officeView(office,year)},"Veicular");
   if($("#vb"))$("#vb").onclick=()=>run("cast_vote_office",{p_office:office,p_candidate:null},$("#vb"));
