@@ -112,6 +112,8 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 #app{max-width:1360px;padding:26px 30px 80px}
 .shell{display:grid;grid-template-columns:260px minmax(0,1fr);gap:30px;align-items:start}
 .nav{position:sticky;top:18px;display:flex;flex-direction:column;gap:6px;padding:16px;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 40px #0006}
+.nav{max-height:calc(100vh - 36px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#334155 transparent}
+.nav::-webkit-scrollbar{width:6px}.nav::-webkit-scrollbar-thumb{background:#334155;border-radius:6px}
 .nav a{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:12px;color:var(--mu);cursor:pointer;font-weight:600;font-size:1.02rem;transition:.2s}
 .nav a span{font-size:1.25rem}
 .nav a:hover{background:#ffffff0d;color:var(--tx);transform:translateX(3px)}
@@ -124,7 +126,7 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .grid.wide{grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
 .pcard{cursor:pointer;transition:.25s}.pcard:hover{transform:translateY(-4px);border-color:var(--g)}.pcard.me{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 10px 40px #0006}
 .tag.y{background:#f5c54222;color:var(--y);border-color:#f5c54255}.tag.g{background:#22c55e22;color:#86efac;border-color:#22c55e55}.tag.r{background:#ef444422;color:#fca5a5;border-color:#ef444455}
-@media(max-width:900px){#app{padding:18px 14px 70px}.shell{grid-template-columns:1fr;gap:16px}.nav{position:static;flex-direction:row;overflow-x:auto;padding:10px}.nav a{white-space:nowrap;padding:11px 14px}}
+@media(max-width:900px){#app{padding:18px 14px 70px}.shell{grid-template-columns:1fr;gap:16px}.nav{position:static;flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;padding:10px}.nav a{white-space:nowrap;padding:11px 14px}}
 
 .av.sm{width:44px;height:44px;font-size:.95rem;border-width:2px}
 .sm2{padding:5px 10px;font-size:.78rem}
@@ -231,7 +233,7 @@ function authView(signup=false){
 let _back=null,_open=false,ivMin=false,_ivHere=false;
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button><button class="sec" id="out">Sair</button></div></div>`}
 
-const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["chat","💬","Conversas"],["rede","📣","Palanque"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["city","🏙️","Cidade"],["metrics","📊","Indicadores"],["pres","🎖️","Presidentes"]];
+const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["chat","💬","Conversas"],["rede","📣","Palanque"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["city","🏙️","Cidade"],["state","🏢","Assembleia"],["metrics","📊","Indicadores"],["pres","🎖️","Presidentes"]];
 const HTABS=[["h_play","🎮","Jogar"],["h_servers","🌐","Meus servidores"],["h_friends","👥","Amigos"],["h_settings","⚙️","Configurações"]];
 function header(extra="",back=null,tab=null){
   _open=!!tab;
@@ -251,7 +253,7 @@ function bindIvb(){clearInterval(window._ib);const b=$("#ivb");if(!b)return;b.on
 let NB={chat:0,rede:0};
 async function refreshBadges(){if(!world||!me||!document.querySelector("[data-nb]"))return;try{const {data}=await SB.rpc("badges",{p_world:world.id});if(!data)return;NB=data;
   document.querySelectorAll("[data-nb]").forEach(b=>{const v=NB[b.dataset.nb]||0;b.textContent=v>98?"99+":v;b.style.display=v?"":"none"});if($("#ntfb"))$("#ntfb").textContent=`🔔 Avisos${NB.rede?" ("+NB.rede+")":""}`}catch(e){}}
-function bindHeader(){setTimeout(refreshBadges,300);if(!window._nbT)window._nbT=setInterval(refreshBadges,30000);bindSnd();bindIvb();if($("#livebtn"))$("#livebtn").onclick=openLiveDrawer;if($("#ntok"))$("#ntok").onclick=()=>{try{localStorage.setItem(seenKey(),String(Math.max(...W.notices.map(n=>new Date(n.created_at).getTime()))))}catch(e){}$(".ntc").remove()};document.querySelectorAll("[data-tab]").forEach(a=>a.onclick=()=>GO[a.dataset.tab]());if(_back&&$("#back"))$("#back").onclick=_back;$("#home").onclick=hub;$("#out").onclick=()=>SB.auth.signOut()}
+function bindHeader(){{const nv=document.querySelector(".nav");if(nv){nv.scrollTop=window._navST||0;nv.scrollLeft=window._navSL||0;nv.addEventListener("scroll",()=>{window._navST=nv.scrollTop;window._navSL=nv.scrollLeft},{passive:true});const on=nv.querySelector("a.on");if(on){const a=on.offsetTop,bt=a+on.offsetHeight;if(a<nv.scrollTop||bt>nv.scrollTop+nv.clientHeight)nv.scrollTop=Math.max(0,a-nv.clientHeight/2)}}}setTimeout(refreshBadges,300);if(!window._nbT)window._nbT=setInterval(refreshBadges,30000);bindSnd();bindIvb();if($("#livebtn"))$("#livebtn").onclick=openLiveDrawer;if($("#ntok"))$("#ntok").onclick=()=>{try{localStorage.setItem(seenKey(),String(Math.max(...W.notices.map(n=>new Date(n.created_at).getTime()))))}catch(e){}$(".ntc").remove()};document.querySelectorAll("[data-tab]").forEach(a=>a.onclick=()=>GO[a.dataset.tab]());if(_back&&$("#back"))$("#back").onclick=_back;$("#home").onclick=hub;$("#out").onclick=()=>SB.auth.signOut()}
 function hub(){
   world=null;me=null;saveNav("h_play");
   SB.from("profiles").select("*").eq("user_id",user.id).single().then(r=>{if(r.data)PR[user.id]=r.data});
@@ -451,9 +453,9 @@ async function ledgerView(){
   const L=data||[],by={};L.forEach(l=>{const k=l.game_date.slice(0,7);(by[k]=by[k]||[]).push(l)});
   const ent=L.filter(l=>l.amount>0).reduce((t,l)=>t+Number(l.amount),0),sai=L.filter(l=>l.amount<0).reduce((t,l)=>t+Number(l.amount),0);
   const mes=k=>new Date(k+"-15T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
-  view(header("",finance,"fin")+pageH("Extrato completo","Movimentações do ano corrente do jogo. O extrato recomeça a cada 1º de janeiro.")+
-   `<div class="stats" style="margin-bottom:18px"><div class="stat"><b style="color:var(--g)">${brl(ent)}</b><span>Entradas no ano</span></div><div class="stat"><b style="color:var(--r)">${brl(sai)}</b><span>Saídas no ano</span></div><div class="stat"><b>${brl(ent+sai)}</b><span>Resultado</span></div><div class="stat"><b>${L.length}</b><span>Movimentações</span></div></div>`+
-   (Object.keys(by).map(k=>`<h3 style="margin:24px 0 10px;text-transform:capitalize">${mes(k)}</h3><div class="card list">${by[k].map(ledRow).join("")}</div>`).join("")||empty("Ainda sem movimentações neste ano.")));
+  view(header("",finance,"fin")+pageH("Extrato completo","Movimentações dos 2 últimos meses do jogo. As mais antigas são apagadas automaticamente para economizar espaço.")+
+   `<div class="stats" style="margin-bottom:18px"><div class="stat"><b style="color:var(--g)">${brl(ent)}</b><span>Entradas (2 meses)</span></div><div class="stat"><b style="color:var(--r)">${brl(sai)}</b><span>Saídas (2 meses)</span></div><div class="stat"><b>${brl(ent+sai)}</b><span>Resultado</span></div><div class="stat"><b>${L.length}</b><span>Movimentações</span></div></div>`+
+   (Object.keys(by).map(k=>`<h3 style="margin:24px 0 10px;text-transform:capitalize">${mes(k)}</h3><div class="card list">${by[k].map(ledRow).join("")}</div>`).join("")||empty("Ainda sem movimentações nos últimos 2 meses.")));
   bindHeader();
 }
 
@@ -520,7 +522,7 @@ async function manage(sub){
 
 /* ---------- ETAPA 2: PARTIDOS, MOVIMENTOS, MANIFESTAÇÕES, ALIADOS ---------- */
 const CAUSES={saude:"Saúde",educacao:"Educação",seguranca:"Segurança",meio_ambiente:"Meio ambiente",economia:"Economia e emprego",direitos:"Direitos e igualdade",moradia:"Moradia",agro:"Agro e campo",religiao:"Fé e valores",outro:"Outra causa"};
-const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),city:()=>cityView(),metrics:()=>metricsView(),chat:()=>chatView(),rede:()=>redeView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
+const GO={home:()=>profile(me),fin:()=>finance(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),city:()=>cityView(),state:()=>stateView(),metrics:()=>metricsView(),chat:()=>chatView(),rede:()=>redeView(),manage:()=>manage(),h_play:()=>hub(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
 const viewErr=(k,e)=>{console.error(e);view((typeof header==="function"&&world?header("",null,k):"")+`<div class="card" style="max-width:520px;margin:40px auto;text-align:center;padding:36px 26px"><div style="font-size:2.4rem">⚠️</div><h3 style="margin:10px 0">Não foi possível abrir esta tela</h3><p class="muted">${esc(e?.message||String(e))}</p><div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="verr">Tentar de novo</button><button class="sec" id="vback">Voltar ao perfil</button></div></div>`);try{bindHeader()}catch(_){}
   if($("#verr"))$("#verr").onclick=()=>GO[k]();if($("#vback"))$("#vback").onclick=()=>me?profile(me):hub()};
 for(const k of Object.keys(GO)){const f=GO[k];GO[k]=(...a)=>{saveNav(k);let r;try{r=f(...a)}catch(e){viewErr(k,e);return}return r&&r.catch?r.catch(e=>viewErr(k,e)):r}}
@@ -587,8 +589,8 @@ async function partiesView(){
   const mine=partyOf(me.id),ap=activeApp();
   if(ap&&ap.status!=="pendente_lider"&&!ivMin)return interviewView(ap.id);
   const cnt=id=>W.pm.filter(x=>x.party_id===id).length+W.npc.filter(x=>x.party_id===id).length;
-  const list=[...W.parties].sort((a,b)=>a.is_real===b.is_real?a.acronym.localeCompare(b.acronym):a.is_real?1:-1);
-  view(header("",null,"parties")+pageH("Partidos",`${W.parties.length} partidos neste mundo${mine?" · você é filiado ao "+esc(mine.acronym):""}`,`${ap&&ap.status!=="pendente_lider"?`<button class="ivb sm" id="ivb">${ivbText(ap)}</button>`:""}<button id="np">+ Fundar partido</button>`)+
+  const list=W.parties.filter(p=>p.status!=="extinto").sort((a,b)=>a.is_real===b.is_real?a.acronym.localeCompare(b.acronym):a.is_real?1:-1);
+  view(header("",null,"parties")+pageH("Partidos",`${W.parties.filter(p=>p.status!=="extinto").length} partidos neste mundo${mine?" · você é filiado ao "+esc(mine.acronym):""}`,`${ap&&ap.status!=="pendente_lider"?`<button class="ivb sm" id="ivb">${ivbText(ap)}</button>`:""}<button id="np">+ Fundar partido</button>`)+
    (ap&&ap.status==="pendente_lider"?`<div class="card" style="margin-bottom:20px;border-color:var(--y)"><b>Pedido de filiação em andamento: ${esc(W.parties.find(x=>x.id===ap.party_id)?.acronym||"")}</b> · ${ap.status==="pendente_lider"?"aguardando avaliação do partido":"entrevista"} <button class="sec" id="gp" style="margin-left:12px">${ap.status==="pendente_lider"?"Ver":"Continuar"}</button></div>`:"")+
    `<div id="pnews"></div><div class="grid wide">${list.map(p=>`<div class="card pcard ${mine?.id===p.id?"me":""}" data-p="${p.id}"><div style="display:flex;justify-content:space-between;align-items:baseline"><div class="brand" style="font-size:1.7rem">${esc(p.acronym)}</div><span class="muted">${p.number?"nº "+p.number:"sem número"}</span></div><b>${esc(p.name)}</b><div style="margin:10px 0"><span class="tag b">${esc(IDEO[p.ideology])}</span>${p.status==="em_formacao"?`<span class="tag y">Em formação</span>`:""}${p.is_real?"":`<span class="tag">Criado por jogador</span>`}<span class="tag g fedtag" data-fa="${esc(p.acronym)}" style="display:none"></span></div><div class="muted">👥 ${cnt(p.id)} integrante(s)${p.is_real?" · exige "+p.join_min_supporters.toLocaleString("pt-BR")+" apoiadores":""}</div></div>`).join("")}</div>`);
   bindHeader();
@@ -732,12 +734,12 @@ function hemi(B){
 }
 const resTxt=r=>r?`${r.sim} sim · ${r.nao} não · ${r.abst} abst.`:"";
 const TEMAS={saude:"🏥 Saúde",educacao:"📚 Educação",seguranca:"🚓 Segurança",economia:"💰 Economia",meio_ambiente:"🌳 Meio ambiente",previdencia:"👴 Previdência",trabalho:"🛠️ Trabalho",cidades:"🏙️ Cidades",transporte:"🚌 Transporte",direitos:"⚖️ Direitos",cultura:"🎭 Cultura",infraestrutura:"🏗️ Infraestrutura",administracao:"🏛️ Administração",homenagem:"🎗️ Homenagem",outros:"📌 Outros"};
-function aiBox(b,muni){const a=b.ai;if(!a)return "";const ef=a.efeitos||{},n=a.noticias||{};
+function aiBox(b,muni,lv){const a=b.ai;if(!a)return "";const st=lv==="estado";const ef=a.efeitos||{},n=a.noticias||{};
   const done={sancionado:"aprovado",aprovado:"aprovado",rejeitado:"rejeitado",vetado:"vetado"}[b.stage];
   const news=a.inadequado?"":(done?n[done]:n.apresentado)||"";
-  const sg=v=>(v>0?"+":"")+v,efs=[ef.aprovacao_governo?`aprovação do ${muni?"prefeito":"governo"} ${sg(ef.aprovacao_governo)}`:"",ef.reputacao_autor?`reputação do autor ${sg(ef.reputacao_autor)}`:"",muni&&ef.custo_de_vida?`custo de vida da cidade ${sg(ef.custo_de_vida)}%`:""].filter(Boolean);
+  const sg=v=>(v>0?"+":"")+v,efs=[ef.aprovacao_governo?`aprovação do ${muni?"prefeito":st?"governador":"governo"} ${sg(ef.aprovacao_governo)}`:"",ef.reputacao_autor?`reputação do autor ${sg(ef.reputacao_autor)}`:"",muni&&ef.custo_de_vida?`custo de vida da cidade ${sg(ef.custo_de_vida)}%`:""].filter(Boolean);
   const mt=Object.entries(a.metricas||{}).filter(([k,v])=>v&&MET[k]).map(([k,v])=>`<span style="color:${v>0?"#4ade80":"#f87171"}">${MET[k][0]} ${MET[k][1]} ${sg(v)}</span>`);
-  return `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#0a1126"><div><span class="tag b">${esc(TEMAS[a.tema]||a.tema||"")}</span>${a.ajustado?`<span class="tag y">🤖 Tendência analisada: ${esc(LEANS[String(a.tendencia)]||"")}</span>`:""}${a.inadequado?`<span class="tag r">Conteúdo inadequado</span>`:""}</div>${a.resumo?`<div class="muted" style="margin-top:6px">${esc(a.resumo)}</div>`:""}${news?`<div style="margin-top:8px">📰 ${esc(news)}</div>`:""}${!done&&efs.length?`<div class="muted" style="margin-top:6px;font-size:.88rem">Se virar lei: ${efs.join(" · ")}</div>`:""}${mt.length&&!a.inadequado&&done!=="rejeitado"&&done!=="vetado"?`<div style="margin-top:6px;font-size:.88rem"><span class="muted">${done==="aprovado"?"Efeito nos indicadores"+(muni?" da cidade":" do país"):"Indicadores, se virar lei"}:</span> ${mt.join(" · ")}</div>`:""}</div>`}
+  return `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#0a1126"><div><span class="tag b">${esc(TEMAS[a.tema]||a.tema||"")}</span>${a.ajustado?`<span class="tag y">🤖 Tendência analisada: ${esc(LEANS[String(a.tendencia)]||"")}</span>`:""}${a.inadequado?`<span class="tag r">Conteúdo inadequado</span>`:""}</div>${a.resumo?`<div class="muted" style="margin-top:6px">${esc(a.resumo)}</div>`:""}${news?`<div style="margin-top:8px">📰 ${esc(news)}</div>`:""}${!done&&efs.length?`<div class="muted" style="margin-top:6px;font-size:.88rem">Se virar lei: ${efs.join(" · ")}</div>`:""}${mt.length&&!a.inadequado&&done!=="rejeitado"&&done!=="vetado"?`<div style="margin-top:6px;font-size:.88rem"><span class="muted">${done==="aprovado"?"Efeito nos indicadores"+(muni?" da cidade":st?" do estado":" do país"):"Indicadores, se virar lei"}:</span> ${mt.join(" · ")}</div>`:""}</div>`}
 const MET={saude:["🏥","Saúde"],educacao:["📚","Educação"],seguranca:["🚓","Segurança"],economia:["💰","Economia"],infraestrutura:["🏗️","Infraestrutura"],mobilidade:["🚌","Mobilidade"],meio_ambiente:["🌳","Meio ambiente"],social:["🤝","Assistência social"]};
 const metCol=v=>v>=70?"#4ade80":v>=55?"#a3e635":v>=40?"#facc15":v>=25?"#fb923c":"#f87171";
 const metLbl=v=>v>=70?"Muito bom":v>=55?"Bom":v>=40?"Regular":v>=25?"Ruim":"Crítico";
@@ -766,9 +768,32 @@ async function metricsView(){
   const gd=Math.round((geral-gb)*10)/10;
   view(header("",null,"metrics")+pageH(`📊 Indicadores · ${esc(d.name||"")}`,`Data do jogo: ${fdt(d.game_date)} · Índice geral: <b style="color:${metCol(geral)}">${geral.toFixed(1)}</b> (${gd===0?"no normal da região":(gd>0?"acima":"abaixo")+" do normal "+sg(gd.toFixed(1))})`)+who+
     `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:22px">${cards}</div>`+
-    `<div class="card"><h3 style="margin-bottom:8px">O que mudou os indicadores</h3>${evs}</div>`);
+    finCard(d)+`<div class="card"><h3 style="margin-bottom:8px">O que mudou os indicadores</h3>${evs}</div>`);
   bindHeader();
+  if($("#budb"))$("#budb").onclick=()=>budgetModal(d);
 }
+const FINK=[...Object.keys(MET),"outros"],FINL=k=>k==="outros"?["🏛️","Pessoal, previdência e dívida"]:MET[k];
+const big=v=>{v=Number(v)||0;const a=Math.abs(v),f=(x,u)=>(v<0?"-":"")+"R$ "+x.toFixed(x>=100?0:1).replace(".",",")+" "+u;return a>=1e12?f(a/1e12,"tri"):a>=1e9?f(a/1e9,"bi"):a>=1e6?f(a/1e6,"mi"):a>=1e3?f(a/1e3,"mil"):brl(v)};
+function finCard(d){const f=d.fin;if(!f)return "";const df=d.fin_default||{},V=f.verba||df,ra=Number(f.receita_anual),U=f.ultimo,H=f.hist||[],cx=Number(f.caixa);
+  const res=U?Number(U.receita)-Number(U.despesa):0,who={cidade:"Prefeitura",estado:"Governo do Estado",pais:"União (governo federal)"}[d.level];
+  const hv=H.map(h=>Number(h.caixa));
+  const rows=FINK.map(k=>{const p=Number(V[k]||0),dp=p-Number(df[k]||0),[ic,l]=FINL(k);return `<div style="display:grid;grid-template-columns:minmax(150px,1.4fr) 2fr 70px 110px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #1e293b">
+    <span>${ic} ${l}</span><div style="height:8px;border-radius:6px;background:#1e293b;overflow:hidden"><div style="height:100%;width:${Math.min(p*2,100)}%;background:${dp>0?"#4ade80":dp<0?"#f87171":"var(--g)"}"></div></div>
+    <b style="text-align:right">${p}%${dp?` <span style="font-size:.75rem;color:${dp>0?"#4ade80":"#f87171"}">(${dp>0?"+":""}${dp})</span>`:""}</b><span class="muted" style="text-align:right;font-size:.85rem">${big(ra*p/100)}/ano</span></div>`}).join("");
+  return `<div class="card" style="margin-bottom:22px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3>💰 Caixa e orçamento · ${who}</h3>${d.can_budget?`<button id="budb" ${d.budget_locked?"disabled":""}>${d.budget_locked?"Orçamento já remanejado este mês":"✏️ Remanejar verbas"}</button>`:""}</div>
+    <div class="stats" style="margin-top:12px"><div class="stat"><b style="color:${cx<0?"#f87171":"inherit"}">${big(cx)}</b><span>Caixa</span></div><div class="stat"><b>${big(ra)}</b><span>Receita prevista no ano</span></div>
+    <div class="stat"><b>${U?big(U.receita):"—"}</b><span>Receita do último mês</span></div><div class="stat"><b>${U?big(U.despesa):"—"}</b><span>Despesa do último mês</span></div>
+    <div class="stat"><b style="color:${res<0?"#f87171":"#4ade80"}">${U?(res>=0?"+":"")+big(res):"—"}</b><span>Resultado do mês</span></div></div>
+    ${hv.length>1?`<div class="muted" style="margin-top:10px;font-size:.85rem">Caixa nos últimos meses</div>${spark(hv,cx<0?"#f87171":"#18c78b")}`:""}
+    <h3 style="margin:18px 0 6px">Verba por área</h3><p class="muted" style="font-size:.85rem;margin-bottom:6px">Entre parênteses, a diferença para a divisão padrão. Áreas com mais verba que o padrão melhoram aos poucos; com menos, pioram. Caixa negativo derruba todos os indicadores.</p>${rows}
+    <p class="muted" style="margin-top:12px;font-size:.85rem">A receita acompanha a economia da região. Obras, programas sociais e operações de segurança do governo gastam do caixa; cortes de gastos economizam.${d.can_budget?" Você pode remanejar as verbas uma vez por mês do jogo, até 10 pontos por área, respeitando os pisos de saúde e educação.":" Só o chefe do Executivo (prefeito, governador ou presidente) remaneja as verbas."}</p></div>`}
+function budgetModal(d){const f=d.fin,df=d.fin_default||{},mins=d.fin_min||{},V=f.verba||df;
+  modal("✏️ Remanejar verbas",`<p class="muted" style="margin-top:6px">A soma precisa dar 100%. Mude no máximo 10 pontos por área.${Object.keys(mins).length?" Pisos: "+Object.entries(mins).map(([k,v])=>FINL(k)[1]+" ≥ "+v+"%").join(", ")+".":""}</p>
+    <div style="display:grid;grid-template-columns:1fr 90px;gap:8px 12px;align-items:center;margin-top:12px">${FINK.map(k=>`<label style="margin:0">${FINL(k)[0]} ${FINL(k)[1]}</label><input type="number" min="1" max="100" step="1" data-bv="${k}" value="${V[k]}">`).join("")}</div>
+    <p style="margin-top:12px">Total: <b id="btot">100%</b></p>`,async m=>{const nv={};m.querySelectorAll("[data-bv]").forEach(i=>nv[i.dataset.bv]=+i.value);
+      const {data,error}=await SB.rpc("region_budget_set",{p_world:world.id,p_verba:nv});if(error)throw error;toast(data.msg,true);metricsView()},"Salvar orçamento");
+  const md=[...document.querySelectorAll(".modal")].pop(),upd=()=>{let t=0;md.querySelectorAll("[data-bv]").forEach(i=>t+=+i.value||0);const e=md.querySelector("#btot");e.textContent=t+"%";e.style.color=t===100?"var(--g)":"#f87171"};
+  md.querySelectorAll("[data-bv]").forEach(i=>i.oninput=upd);upd();}
 // ===== Conversas =====
 let CHAT={ch:null,last:0,inbox:null};
 const CHK={partido:"🏛️ Partido",movimento:"✊ Movimentos",camara:"⚖️ Câmaras",privado:"✉️ Privadas"};
@@ -1115,6 +1140,48 @@ async function cityView(){
     const md=[...document.querySelectorAll(".modal")].pop(),box=md.querySelector("#cf"),sel=md.querySelector("#ck");
     const draw=()=>{const k=sel.value;box.innerHTML=k==="iptu"?`<label>Mudança no IPTU (%) entre -20 e +20</label><input id="cpar" type="number" step="5" value="-10"><p class="muted" style="margin-top:8px">Muda o custo de vida de quem mora na cidade (cada 10% de IPTU ≈ 3% no custo de vida). Reduzir agrada a população e a direita; aumentar desagrada. O prefeito costuma vetar reduções.</p>`:
       `<label>Título</label><input id="ct" maxlength="120"><label>Resumo (opcional)</label><textarea id="cs2" maxlength="600"></textarea>${k==="lei"?`<label>Tendência ideológica</label><select id="cl">${Object.entries(LEANS).map(([v,l])=>`<option value="${v}" ${v==="0"?"selected":""}>${l}</option>`).join("")}</select>`:`<p class="muted" style="margin-top:8px">Homenagens são simbólicas e costumam passar com folga.</p>`}`};
+    sel.onchange=draw;draw();
+  };
+}
+
+const SBK={lei:"📜 Projeto de lei",homenagem:"🎗️ Homenagem"};
+function stateBillCard(b,d,active){
+  const SL={votacao:["Em votação","y"],sancao:["Aguardando o governador","b"],veto:["Veto em votação","r"],aprovado:["Virou lei","g"],rejeitado:["Rejeitado",""],vetado:["Vetado","r"]};
+  const [stg,tag]=SL[b.stage]||[b.stage,""];
+  let res="";
+  if(b.result)res+=`<div class="muted" style="margin-top:6px">Assembleia: ${b.result.approved?"✅":"❌"} ${b.result.sim} sim · ${b.result.nao} não · ${b.result.abst} abst.</div>`;
+  if(b.veto_reason)res+=`<div style="margin-top:6px;color:var(--r)">🚫 Vetado por ${esc(b.gov_name||"governador")}: ${esc(b.veto_reason)}</div>`;
+  if(b.res_veto)res+=`<div class="muted">Votação do veto (para derrubar: ${b.res_veto.needed} deputados): ${b.res_veto.sim} pela derrubada</div>`;
+  if(b.note)res+=`<div style="margin-top:6px;color:var(--g)">✍️ ${esc(b.note)}</div>`;
+  const dep=d.my_office==="deputado_estadual",canVote=active&&dep&&(b.stage==="votacao"||b.stage==="veto");
+  const vb=(v,l)=>`<button class="${b.my_vote===v?"":"sec"}" data-sv="${b.id}" data-v="${v}">${b.my_vote===v?"✔ ":""}${l}</button>`;
+  const when=b.stage==="sancao"?`O governador${b.gov_name?" ("+esc(b.gov_name)+")":""} tem até ${fdt(b.vote_closes)} para sancionar ou vetar.`:b.stage==="veto"?`A Assembleia vota até ${fdt(b.vote_closes)} se mantém ou derruba o veto.`:`Votação na Assembleia até ${fdt(b.vote_closes)}.`;
+  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><span class="muted">${SBK[b.kind]||""} · PLE ${b.number}/${b.year}</span><span class="tag ${tag}">${stg}</span></div><h3 style="margin:8px 0 4px">${esc(b.title)}</h3><div class="muted">Autor: ${esc(b.author_name)}${b.party&&!String(b.author_name).includes("(")?" ("+esc(b.party)+")":""} · ${fdt(b.created_gd)}${b.kind==="lei"&&b.lean!=null?" · tendência: "+esc(LEANS[String(b.lean)]||""):""}</div>${b.summary?`<p style="margin-top:8px">${esc(b.summary)}</p>`:""}${aiBox(b,false,"estado")}${res}${active?`<div class="muted" style="margin-top:8px">${when}</div>`:""}${canVote?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">${b.stage==="veto"?vb("sim","Derrubar o veto")+vb("nao","Manter o veto"):vb("sim","👍 Sim")+vb("nao","👎 Não")}${vb("abst","Abster-se")}</div>`:""}${active&&b.stage==="sancao"&&d.gov?.is_me?`<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button data-ss="${b.id}">✍️ Sancionar</button><button class="dng" data-sx="${b.id}">🚫 Vetar</button></div>`:""}</div>`;
+}
+async function stateView(){
+  view(loading("Abrindo a Assembleia Legislativa..."));
+  const {data:d,error}=await SB.rpc("state_overview",{p_world:world.id});
+  if(error){view(header("",null,"state")+`<div class="card"><p>${esc(error.message)}</p></div>`);return bindHeader()}
+  const B=d.bench||[],A=d.active||[],R=d.recent||[],M=d.members||[],off=d.my_office;
+  const legend=`<div style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;justify-content:center">${[...B].sort((a,b)=>IDO.indexOf(a.ideo)-IDO.indexOf(b.ideo)||b.seats-a.seats).map(b=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${IDC[b.ideo]};margin-right:5px"></i>${esc(b.acr)} <b>${b.seats}</b>${b.players?` <span class="muted">(${b.players} jogador${b.players>1?"es":""})</span>`:""}</span>`).join("")}</div>`;
+  const mine=off?`<div class="card" style="margin-bottom:18px;border-color:var(--g)"><b>Você é ${off==="governador"?"governador(a)":"deputado(a) estadual"} de ${esc(d.state||d.uf)}.</b> <span class="muted">${off==="governador"?"Sancione ou vete os projetos aprovados e envie projetos do governo (sem sanção).":"Vote nos projetos e apresente até dois por mês do jogo."}</span><div style="margin-top:12px"><button id="sbp" ${d.proposed_this_month?"disabled":""}>${d.proposed_this_month?"Você já apresentou 2 projetos este mês":`📝 Apresentar projeto (${d.proposed_count||0}/2 este mês)`}</button></div></div>`
+    :`<p class="muted" style="margin-bottom:18px">Só deputados estaduais e o governador agem na Assembleia. As demais cadeiras votam pela orientação das bancadas.</p>`;
+  view(header("",null,"state")+pageH(`🏢 Assembleia Legislativa · ${esc(d.state||d.uf)}`,`Data do jogo: ${fdt(d.game_date)} · Governador(a): ${esc(d.gov?.name||"—")}${d.gov?.party?" ("+esc(d.gov.party)+")":""}${d.gov?.is_me?" · você":""}`)+mine+
+    `<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:12px">Plenário · ${d.seats_total} deputados estaduais</h3>${hemi(B)}${legend}${M.length?`<p class="muted" style="margin-top:14px;text-align:center">Deputados jogadores: ${M.map(m=>esc(m.name)+(m.party?" ("+esc(m.party)+")":"")).join(", ")}</p>`:""}</div>`+
+    `<h3 style="margin:10px 0 14px">Em tramitação (${A.length})</h3>${A.length?A.map(b=>stateBillCard(b,d,true)).join(""):`<div class="card"><p class="muted">Nenhum projeto em tramitação agora.</p></div>`}`+
+    `<h3 style="margin:30px 0 14px">Votações recentes</h3>${R.length?R.map(b=>stateBillCard(b,d,false)).join(""):`<div class="card"><p class="muted">Nenhuma votação concluída ainda.</p></div>`}`+
+    `<p class="muted" style="margin-top:18px;font-size:.9rem">Cada projeto fica 7 dias do jogo em votação. Aprovado, vai ao governador, que tem 7 dias para sancionar ou vetar; a Assembleia derruba um veto com maioria absoluta. Leis estaduais mexem nos indicadores do estado. Projetos de NPCs aparecem nos estados onde há jogadores.</p>`);
+  bindHeader();
+  document.querySelectorAll("[data-sv]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await SB.rpc("state_bill_vote",{p_world:world.id,p_bill:b.dataset.sv,p_vote:b.dataset.v});if(r.error){b.disabled=false;return toast(r.error.message)}toast(r.data.msg,true);stateView()});
+  document.querySelectorAll("[data-ss]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await SB.rpc("state_bill_sanction",{p_world:world.id,p_bill:b.dataset.ss,p_veto:false,p_reason:null});if(r.error){b.disabled=false;return toast(r.error.message)}toast(r.data.msg,true);stateView()});
+  document.querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>modal("Vetar projeto",`<p class="muted" style="margin-top:8px">A Assembleia terá 7 dias do jogo para manter ou derrubar o veto (maioria absoluta).</p><label>Motivo do veto</label><textarea id="vr" maxlength="300"></textarea>`,async m=>{const r=await SB.rpc("state_bill_sanction",{p_world:world.id,p_bill:b.dataset.sx,p_veto:true,p_reason:m.querySelector("#vr").value});if(r.error)throw r.error;toast(r.data.msg,true);stateView()},"Vetar"));
+  if($("#sbp"))$("#sbp").onclick=()=>{
+    modal("Apresentar projeto na Assembleia",`<label>Tipo</label><select id="sk">${Object.entries(SBK).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><div id="sf"></div>`,async m=>{
+      const k=m.querySelector("#sk").value,g=id=>m.querySelector(id)?.value;
+      const r=await SB.rpc("state_bill_propose",{p_world:world.id,p_kind:k,p_title:g("#st")||null,p_summary:g("#ss2")||null,p_lean:g("#sl")!=null?+g("#sl"):null});
+      if(r.error)throw r.error;toast(r.data.msg,true);stateView();analyzeBill("estadual",stateView)},"Apresentar");
+    const md=[...document.querySelectorAll(".modal")].pop(),box=md.querySelector("#sf"),sel=md.querySelector("#sk");
+    const draw=()=>{const k=sel.value;box.innerHTML=`<label>Título</label><input id="st" maxlength="120"><label>Resumo (opcional)</label><textarea id="ss2" maxlength="600"></textarea>${k==="lei"?`<label>Tendência ideológica</label><select id="sl">${Object.entries(LEANS).map(([v,l])=>`<option value="${v}" ${v==="0"?"selected":""}>${l}</option>`).join("")}</select>`:`<p class="muted" style="margin-top:8px">Homenagens são simbólicas e costumam passar com folga.</p>`}`};
     sel.onchange=draw;draw();
   };
 }
