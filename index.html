@@ -91,6 +91,7 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .pwr{display:flex;gap:8px}.pwr button{padding:0 14px}
 .snd{position:fixed;top:14px;right:14px;z-index:5;padding:8px 12px}
 @media(max-width:800px){.auth{grid-template-columns:1fr;gap:24px;min-height:auto;padding-top:30px}}
+.nb{background:#ef4444;color:#fff;border-radius:99px;font-size:.7rem;font-weight:700;padding:1px 7px;margin-left:auto}
 .chatwrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
 .chatlist{padding:12px;max-height:72vh;overflow:auto}.chatlist .grp{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mu,#8a94ad);margin:12px 6px 6px}
 .chi{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer}.chi:hover{background:#ffffff0d}.chi.on{background:#18c78b1f;border:1px solid #18c78b55}
@@ -237,7 +238,7 @@ function header(extra="",back=null,tab=null){
   if(tab&&world&&!tab.startsWith("h_")&&!_ivHere&&tab!=="parties"&&me){const ap=activeApp();if(ap&&ap.status!=="pendente_lider")extra=`<button class="ivb" id="ivb">${ivbText(ap)}</button>`+extra}
   if(tab&&world&&!tab.startsWith("h_")&&!extra.includes('id="clk"'))extra=`<span class="clock" id="clk">📅 ${esc(fmtGame())}</span>`+extra;
   const owner=!!staffLv();
-  return header0(extra,back)+(tab?`<div class="shell"><aside class="nav">${(tab.startsWith("h_")?HTABS:TABS.concat(owner?[["manage","⚙️","Gerenciar"]]:[])).map(([k,i,l])=>`<a data-tab="${k}" class="${k===tab?"on":""}"><span>${i}</span>${l}</a>`).join("")}</aside><main>${tab.startsWith("h_")?"":noticeBar()+liveBtn()}`:"");
+  return header0(extra,back)+(tab?`<div class="shell"><aside class="nav">${(tab.startsWith("h_")?HTABS:TABS.concat(owner?[["manage","⚙️","Gerenciar"]]:[])).map(([k,i,l])=>`<a data-tab="${k}" class="${k===tab?"on":""}"><span>${i}</span>${l}${k==="chat"||k==="rede"?`<b class="nb" data-nb="${k}" style="${NB[k]?"":"display:none"}">${NB[k]>98?"99+":NB[k]||""}</b>`:""}</a>`).join("")}</aside><main>${tab.startsWith("h_")?"":noticeBar()+liveBtn()}`:"");
 }
 function staffLv(){if(!world||world.mode!=="server")return null;if(world.owner_id===user.id)return "dono";const m=W.world===world.id&&(W.mods||[]).find(x=>x.user_id===user.id);return m?m.level:null}
 const seenKey=()=>"sn_seen_"+world.id;
@@ -247,7 +248,10 @@ function noticeBar(){if(!world||world.mode!=="server"||W.world!==world.id)return
 const pageH=(t,sub,right="")=>`<div class="page-h"><div><h2 class="brand">${t}</h2><p class="muted">${sub}</p></div><div class="acts">${right}</div></div>`;
 const ivbText=ap=>{const left=ap.interview_at?Math.ceil((new Date(ap.interview_at)-nowS())/1000):0,pn=esc(W.parties.find(x=>x.id===ap.party_id)?.acronym||"partido");return left>0?`⏳ Entrevista do ${pn} em ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} · abrir`:`🎙️ Entrevista do ${pn} pronta · responder`};
 function bindIvb(){clearInterval(window._ib);const b=$("#ivb");if(!b)return;b.onclick=()=>{const ap=activeApp();if(ap)interviewView(ap.id)};window._ib=setInterval(()=>{const e=$("#ivb"),ap=activeApp();if(!e||!ap){clearInterval(window._ib);return}e.innerHTML=ivbText(ap)},1000)}
-function bindHeader(){bindSnd();bindIvb();if($("#livebtn"))$("#livebtn").onclick=openLiveDrawer;if($("#ntok"))$("#ntok").onclick=()=>{try{localStorage.setItem(seenKey(),String(Math.max(...W.notices.map(n=>new Date(n.created_at).getTime()))))}catch(e){}$(".ntc").remove()};document.querySelectorAll("[data-tab]").forEach(a=>a.onclick=()=>GO[a.dataset.tab]());if(_back&&$("#back"))$("#back").onclick=_back;$("#home").onclick=hub;$("#out").onclick=()=>SB.auth.signOut()}
+let NB={chat:0,rede:0};
+async function refreshBadges(){if(!world||!me||!document.querySelector("[data-nb]"))return;try{const {data}=await SB.rpc("badges",{p_world:world.id});if(!data)return;NB=data;
+  document.querySelectorAll("[data-nb]").forEach(b=>{const v=NB[b.dataset.nb]||0;b.textContent=v>98?"99+":v;b.style.display=v?"":"none"});if($("#ntfb"))$("#ntfb").textContent=`🔔 Avisos${NB.rede?" ("+NB.rede+")":""}`}catch(e){}}
+function bindHeader(){setTimeout(refreshBadges,300);if(!window._nbT)window._nbT=setInterval(refreshBadges,30000);bindSnd();bindIvb();if($("#livebtn"))$("#livebtn").onclick=openLiveDrawer;if($("#ntok"))$("#ntok").onclick=()=>{try{localStorage.setItem(seenKey(),String(Math.max(...W.notices.map(n=>new Date(n.created_at).getTime()))))}catch(e){}$(".ntc").remove()};document.querySelectorAll("[data-tab]").forEach(a=>a.onclick=()=>GO[a.dataset.tab]());if(_back&&$("#back"))$("#back").onclick=_back;$("#home").onclick=hub;$("#out").onclick=()=>SB.auth.signOut()}
 function hub(){
   world=null;me=null;saveNav("h_play");
   SB.from("profiles").select("*").eq("user_id",user.id).single().then(r=>{if(r.data)PR[user.id]=r.data});
@@ -340,11 +344,12 @@ function profile(c){
    <div class="muted">📍 ${esc(c.city_name)} — ${esc(c.state_uf)}</div><div id="aff" style="margin-top:12px"></div></div></div>
    <p style="margin-top:16px">${esc(c.description||"Sem descrição.")}</p>
    <div class="stats"><div class="stat"><b>${brl(c.salary)}</b><span>Salário mensal</span></div><div class="stat"><b>${brl(c.money)}</b><span>Dinheiro</span></div><div class="stat"><b>${c.supporters.toLocaleString("pt-BR")}</b><span>Apoiadores</span></div><div class="stat"><b>${c.reputation}/100</b><span>Reputação</span></div><div class="stat"><b>${brl(c.expenses)}</b><span>Custo de vida (último mês)</span></div><div class="stat"><b>${brl(c.salary-c.expenses)}</b><span>Saldo por mês de jogo</span></div></div>
-   <div class="row" style="margin-top:20px">${mine?"":`<button class="dng" id="rp">Denunciar perfil</button>`}${owner?`<button class="sec" id="mg">⚙️ Gerenciar servidor</button>`:""}${mine?"":`<button id="bk">Meu perfil</button>`}</div>${mine?actPanel():""}</div><div id="traj"></div>
+   <div class="row" style="margin-top:20px">${mine?"":`<button class="dng" id="rp">Denunciar perfil</button>`}${owner?`<button class="sec" id="mg">⚙️ Gerenciar servidor</button>`:""}${mine?"":`<button id="bk">Meu perfil</button>`}</div>${mine?`<div id="scbox"></div><div id="tutbox"></div>`+actPanel():""}</div><div id="traj"></div>
    <p class="muted" style="margin-top:14px;text-align:center">Mundo: ${esc(world.name)}</p>`);
   bindHeader();
   if($("#mg"))$("#mg").onclick=manage;if(mine)bindActions();fillAffil(c);fillTraj(c);clearInterval(window._ck);window._ck=setInterval(()=>{const e=$("#clk");if(e)e.textContent="📅 "+fmtGame()},30000);
   if($("#bk"))$("#bk").onclick=()=>profile(me);
+  if(mine){scandalBox();tutorialBox();welcomeOnce()}
   if($("#rp"))$("#rp").onclick=()=>modal("Denunciar perfil",`<label>Motivo</label><textarea id="rs" maxlength="500"></textarea>`,async m=>{
     const r=await SB.from("reports").insert({reporter_id:user.id,character_id:c.id,reason:m.querySelector("#rs").value.trim()});
     if(r.error)throw new Error("Descreva o motivo (mín. 5 caracteres).");toast("Denúncia enviada. Obrigado!",true)},"Enviar");
@@ -460,7 +465,7 @@ async function manage(sub){
   const [{data:mem},{data:chars}]=await Promise.all([SB.from("world_members").select("*").eq("world_id",world.id).order("joined_at"),SB.from("characters").select("user_id,full_name,city_name,state_uf").eq("world_id",world.id),loadW(true)]);
   const cm=Object.fromEntries((chars||[]).map(c=>[c.user_id,c])),mods=W.mods||[],modOf=u=>mods.find(m=>m.user_id===u);
   const nm=u=>esc(cm[u]?.full_name||(PR[u]?"@"+PR[u].username:"Jogador"));
-  const tabs=[["membros","👥 Membros",lv==="dono"],["mods","🛡️ Moderadores",lv==="dono"],["avisos","📢 Avisos",true],["tempo","⏱️ Tempo",lv==="dono"||lv==="lider"]].filter(t=>t[2]);
+  const tabs=[["membros","👥 Membros",lv==="dono"],["mods","🛡️ Moderadores",lv==="dono"],["avisos","📢 Avisos",true],["tempo","⏱️ Tempo",lv==="dono"||lv==="lider"],["espaco","💾 Espaço",true]].filter(t=>t[2]);
   if(!tabs.find(t=>t[0]===sub))sub=tabs[0][0];
   const LV={dono:"Dono",lider:"Moderador líder",assistente:"Moderador assistente"};
   let body="";
@@ -476,6 +481,8 @@ async function manage(sub){
   }else if(sub==="avisos"){
     body=`<div class="card"><h3>Enviar aviso a todos</h3><p class="muted" style="margin-top:4px">Aparece no topo da tela de cada jogador, com seu nome, seu cargo e a data do jogo.</p><textarea id="nb" maxlength="300" style="margin-top:10px" placeholder="Ex.: Eleições chegando! Filiem-se até 02/04."></textarea><div class="row" style="align-items:center;margin-top:10px"><span class="muted" id="nc">0/300</span><button id="nsend" style="flex:none">📢 Enviar aviso</button></div></div>
     <h3 style="margin:26px 0 12px">Avisos enviados</h3><div class="card list">${(W.notices||[]).map(n=>`<div style="cursor:default;align-items:flex-start"><div style="flex:1"><div><span class="tag ${n.author_role==="Dono"?"":"b"}">${n.author_role==="Dono"?"👑 Dono":"🛡️ Moderador"}</span><b>${esc(n.author_name)}</b> <span class="muted">· ${n.game_date?dshort(n.game_date):""}</span></div><p style="margin-top:4px">${esc(n.body)}</p></div>${lv==="dono"||n.author_id===user.id?`<button class="sec" data-ndel="${n.id}">Apagar</button>`:""}</div>`).join("")||empty("Nenhum aviso ainda.")}</div>`;
+  }else if(sub==="espaco"){
+    body=`<div class="card" id="usebox"><p class="muted">Medindo o espaço...</p></div>`;
   }else{
     const sp=Number(world.year_real_days);
     body=`<div class="card"><h3>Velocidade do tempo</h3><p class="muted" style="margin-top:4px">Hoje: 1 ano de jogo = <b>${sp} dias reais</b> (1 mês ≈ ${(sp*24/12).toFixed(0)} h). A data atual do jogo é mantida.</p><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>1 ano de jogo dura</label><select id="tsp">${[4,6,7,12,14].map(d=>`<option value="${d}" ${d===sp?"selected":""}>${d} dias reais</option>`).join("")}</select></div><button id="tspb" style="flex:none">Aplicar velocidade</button></div></div>
@@ -484,6 +491,7 @@ async function manage(sub){
   view(header("",me?null:servers,me?"manage":null)+pageH(`Gerenciar: ${esc(world.name)}`,`Seu cargo: ${LV[lv]}`)+`<div class="subt">${tabs.map(([k,l])=>`<button class="${k===sub?"":"sec"}" data-sub="${k}">${l}</button>`).join("")}</div>`+body);
   bindHeader();
   document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>manage(b.dataset.sub));
+  if(sub==="espaco")usageBox();
   const rpc=async(fn,args,after)=>{const r=await SB.rpc(fn,args);if(r.error){toast(r.error.message);return null}if(r.data?.msg)toast(r.data.msg,true);after&&after(r.data);return r.data};
   if(sub==="membros"){
     const rm=(uid,ban)=>{const c=cm[uid];modal(ban?"Banir jogador":"Expulsar jogador",`<p class="muted" style="margin-top:8px">${esc(c?c.full_name:"Este jogador")} perderá o personagem neste servidor${ban?" e não poderá voltar":", mas poderá entrar de novo"}.</p>`,async()=>{const r=await SB.rpc("kick_member",{p_world:world.id,p_user:uid,p_ban:ban});if(r.error)throw r.error;if(modOf(uid))await SB.rpc("mod_set",{p_world:world.id,p_user:uid,p_level:null});toast("Jogador removido.",true);manage("membros")},ban?"Banir":"Expulsar")};
@@ -794,7 +802,7 @@ async function refreshInbox(){const {data}=await SB.rpc("chat_inbox",{p_world:wo
 function chatLabel(ch){const c=(CHAT.inbox.channels||[]).find(x=>x.ch===ch);if(c)return c.label;const p=(CHAT.inbox.people||[]).find(x=>x.ch===ch);return p?p.name:"Conversa"}
 async function openChat(ch){CHAT.ch=ch;CHAT.last=0;$("#chatform").style.display="";
   $("#chathead").innerHTML=`<b>${esc(chatLabel(ch))}</b> <span class="muted" style="font-size:.85rem">${ch.startsWith("dm:")?"· conversa privada":""}</span>`;
-  $("#chatlog").innerHTML=`<p class="muted">Carregando...</p>`;await chatPull(true);
+  $("#chatlog").innerHTML=`<p class="muted">Carregando...</p>`;await chatPull(true);refreshBadges();
   const c=(CHAT.inbox.channels||[]).find(x=>x.ch===ch);if(c)c.unread=0;renderChatList();$("#chatin").focus()}
 async function chatPull(first){const ch=CHAT.ch;const {data,error}=await SB.rpc("chat_list",{p_world:world.id,p_ch:ch,p_after:CHAT.last});
   if(ch!==CHAT.ch||!$("#chatlog"))return;if(error){if(first)$("#chatlog").innerHTML=`<p class="muted">${esc(error.message)}</p>`;return}
@@ -808,7 +816,7 @@ async function chatPull(first){const ch=CHAT.ch;const {data,error}=await SB.rpc(
 }
 // ===== Palanque (rede social) =====
 let REDE={mode:"todos"};
-const NPCB={jornalista:"📰",especialista:"🎓",influenciador:"⭐",opositor:"🗣️",apoiador:"💚",eleitor:"🙋"};
+const NPCB={imprensa:"📰",pesquisa:"📊",jornalista:"📰",especialista:"🎓",influenciador:"⭐",opositor:"🗣️",apoiador:"💚",eleitor:"🙋"};
 const fmtK=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1).replace(".",",")+" mil":String(n);
 const richTxt=t=>esc(t).replace(/(^|\s)([@#][\wÀ-ú]+)/g,'$1<span class="hl">$2</span>');
 function pav(p){return p.photo?`<img class="pav" src="${esc(p.photo)}" alt="">`:`<div class="pav">${p.npc?(NPCB[p.npc]||"🙋"):esc((p.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</div>`}
@@ -845,7 +853,7 @@ async function redeView(more){
   const P=d.posts||[];
   if(more){$("#feedmore")?.remove();$("#feed").insertAdjacentHTML("beforeend",P.map(p=>postCard(p)).join("")+(P.length===25?`<button class="sec" id="feedmore" style="width:100%">Carregar mais</button>`:""));bindPosts(()=>redeView());bindMore(P);return}
   const S=d.suggest||[];
-  view(header("",null,"rede")+pageH("📣 Palanque","A rede social do jogo. A repercussão de cada post é avaliada pela redação (IA) e pode mexer nos seus apoiadores e na sua reputação.",`<button class="sec" id="myprof">👤 Meu perfil</button>`)+
+  view(header("",null,"rede")+pageH("📣 Palanque","A rede social do jogo. A repercussão de cada post é avaliada pela redação (IA) e pode mexer nos seus apoiadores e na sua reputação.",`<button class="sec" id="ntfb">🔔 Avisos${NB.rede?" ("+NB.rede+")":""}</button><button class="sec" id="myprof">👤 Meu perfil</button>`)+
     `<div style="max-width:680px">`+composer("pc","O que está acontecendo na política?","📣 Postar")+
     `<div style="display:flex;gap:8px;margin-bottom:14px"><button class="${REDE.mode==="todos"?"":"sec"}" data-mode="todos">Para você</button><button class="${REDE.mode==="seguindo"?"":"sec"}" data-mode="seguindo">Seguindo</button></div>`+
     (S.length?`<div class="card" style="margin-bottom:14px;padding:14px"><b>Quem seguir</b>${S.map(u=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="pn" data-prof="${u.id}" style="cursor:pointer">${esc(u.name)}${u.tag?` <span class="muted">(${esc(u.tag)})</span>`:""}</span><button class="sec" data-fol="${u.id}">Seguir</button></div>`).join("")}</div>`:"")+
@@ -854,6 +862,7 @@ async function redeView(more){
   document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{REDE.mode=b.dataset.mode;redeView()});
   document.querySelectorAll("[data-fol]").forEach(b=>b.onclick=async()=>{const {error}=await SB.rpc("follow_toggle",{p_world:world.id,p_char:b.dataset.fol});if(error)return toast(error.message);b.textContent="Seguindo ✔";b.disabled=true});
   $("#myprof").onclick=()=>redeProfile(d.me);
+  $("#ntfb").onclick=()=>redeNotifs();
 }
 function bindMore(P){if($("#feedmore"))$("#feedmore").onclick=()=>redeView(P[P.length-1].id)}
 async function postThread(id){
@@ -877,6 +886,90 @@ async function redeProfile(cid){
   bindHeader();bindPosts(()=>redeProfile(cid));
   if($("#folb"))$("#folb").onclick=async()=>{const {data,error}=await SB.rpc("follow_toggle",{p_world:world.id,p_char:u.id});if(error)return toast(error.message);
     $("#folb").textContent=data.i_follow?"Seguindo ✔":"Seguir";$("#folb").className=data.i_follow?"sec":"";$("#folc").textContent=data.followers};
+}
+const NTK={resposta:["💬","respondeu seu post"],mencao:["📣","mencionou você"],curtida:["❤️","curtiu seu post"],seguidor:["👤","começou a seguir você"],repercussao:["📈","Repercussão do seu post"],removido:["⛔","Post removido"],imprensa:["📰","falou de você"]};
+async function redeNotifs(){
+  view(loading("Abrindo os avisos..."));
+  const {data:L,error}=await SB.rpc("notif_list",{p_world:world.id});
+  if(error){toast(error.message);return redeView()}
+  NB.rede=0;
+  view(header("",()=>redeView(),"rede")+pageH("🔔 Avisos","Respostas, menções, curtidas, novos seguidores, repercussão dos seus posts e notícias sobre você. Ficam os 60 mais recentes, por até 30 dias.")+
+    `<div style="max-width:680px">${(L||[]).length?L.map(n=>{const [ic,tx]=NTK[n.kind]||["🔔",""];const sys=["repercussao","removido"].includes(n.kind);
+      return `<div class="card" style="padding:14px 16px;margin-bottom:10px;cursor:${n.post||n.actor_char?"pointer":"default"};${n.seen?"":"border-color:var(--g)"}" data-np="${n.post||""}" data-na="${n.actor_char||""}">
+        <div>${ic} ${sys?`<b>${tx}</b>`:`<b>${esc(n.actor||"")}</b> ${tx}`} <span class="muted" style="font-size:.8rem">· ${new Date(n.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span></div>
+        ${n.txt?`<div class="muted" style="margin-top:4px">${esc(n.txt)}</div>`:""}</div>`}).join(""):`<div class="card"><p class="muted">Nenhum aviso por enquanto.</p></div>`}</div>`);
+  bindHeader();
+  document.querySelectorAll("[data-np]").forEach(x=>x.onclick=()=>{if(x.dataset.np)postThread(+x.dataset.np);else if(x.dataset.na)redeProfile(x.dataset.na)});
+}
+// ===== Pesquisas eleitorais =====
+const POLL_OFF=["presidente","governador","senador","prefeito"];
+const PCOL=["#18c78b","#60a5fa","#f472b6","#facc15","#a78bfa","#fb923c"];
+async function pollsCard(el,office,scope){
+  el.innerHTML=`<h3>📊 Pesquisas eleitorais</h3><p class="muted" style="margin-top:6px">Carregando...</p>`;
+  const {data:d,error}=await SB.rpc("poll_list",{p_world:world.id,p_office:office,p_scope:scope});
+  if(error){el.innerHTML=`<h3>📊 Pesquisas eleitorais</h3><p class="muted">${esc(error.message)}</p>`;return}
+  const P=d.polls||[];
+  if(!P.length){el.innerHTML=`<h3>📊 Pesquisas eleitorais</h3><p class="muted" style="margin-top:6px">${d.start&&d.game_date<d.start?`As pesquisas começam com a campanha, em ${fdt(d.start)}, e saem toda semana do jogo.`:"Nenhuma pesquisa registrada para esta disputa."}</p>`;return}
+  const last=P[P.length-1],R=P.filter(p=>p.round===last.round),top=last.data.slice(0,6);
+  const bars=top.map((c,i)=>`<div class="hb" style="margin-top:6px"><span style="min-width:150px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)} <span class="muted">${esc(c.party||"")}</span>${c.jog?" 🎮":""}</span><i style="width:${Math.min(c.pct*2,100)}%;background:${PCOL[i]}"></i><b>${String(c.pct).replace(".",",")}%</b></div>`).join("")
+    +`<div class="hb" style="margin-top:6px"><span style="min-width:150px">Indecisos, brancos e nulos</span><i style="width:${Math.min(last.undecided*2,100)}%;background:#64748b"></i><b>${String(last.undecided).replace(".",",")}%</b></div>`;
+  let chart="";
+  if(R.length>1){const W=560,H=150,ids=top.slice(0,4).map(c=>c.id),mx=Math.max(10,...R.flatMap(p=>p.data.filter(c=>ids.includes(c.id)).map(c=>+c.pct)))*1.1;
+    const X=i=>20+i*(W-40)/(R.length-1),Y=v=>H-20-(v/mx)*(H-35);
+    chart=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="margin-top:14px;display:block">${[0.25,0.5,0.75].map(f=>`<line x1="20" x2="${W-20}" y1="${Y(mx*f)}" y2="${Y(mx*f)}" stroke="#ffffff14"/>`).join("")}
+      ${ids.map((id,k)=>`<polyline fill="none" stroke="${PCOL[k]}" stroke-width="2.5" points="${R.map((p,i)=>{const c=p.data.find(x=>x.id===id);return c?`${X(i)},${Y(+c.pct)}`:""}).filter(Boolean).join(" ")}"/>`).join("")}
+      ${R.map((p,i)=>`<text x="${X(i)}" y="${H-4}" fill="#8a94ad" font-size="10" text-anchor="middle">${p.gd.slice(8,10)}/${p.gd.slice(5,7)}</text>`).join("")}</svg>`}
+  el.innerHTML=`<h3>📊 Pesquisas eleitorais${last.round===2?" · 2º turno":""}</h3><p class="muted" style="margin-top:6px">Mais recente: <b>${esc(last.institute)}</b>, ${fdt(last.gd)} · ${nfmt(last.sample)} entrevistas · margem de erro de ${String(last.margin).replace(".",",")} p.p. para mais ou para menos.</p>
+    <div style="margin-top:10px">${bars}</div>${chart}<p class="muted" style="margin-top:10px;font-size:.82rem">As pesquisas refletem apoiadores, reputação, partido e campanha de cada candidato naquele momento. O resultado pode mudar até a eleição.</p>`;
+}
+// ===== Escândalos =====
+async function reloadMe(){const {data}=await SB.from("characters").select("*").eq("id",me.id).single();if(data)me=data;return me}
+async function scandalBox(){const el=$("#scbox");if(!el)return;
+  const {data:d,error}=await SB.rpc("scandal_mine",{p_world:world.id});if(error||!d||!$("#scbox"))return;
+  const O=d.open||[],P=d.past||[],inel=d.inelegivel_ate&&d.inelegivel_ate>d.game_date;
+  let h="";
+  if(inel)h+=`<div class="card" style="margin-top:16px;border-color:#7f1d1d"><b>⛔ Inelegível até ${fdt(d.inelegivel_ate)}</b><p class="muted" style="margin-top:4px">Condenado(a) pela Lei da Ficha Limpa: você não pode se candidatar até essa data, mas pode continuar atuando no partido, nos movimentos e nas redes.</p></div>`;
+  O.forEach(s=>{const inv=s.stage==="investigacao",H=s.history||[];
+    h+=`<div class="card" style="margin-top:16px;border-color:#b91c1c"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${inv?"⚖️ Investigação do Ministério Público":"🔎 Denúncia na imprensa"} · ${esc(s.title)}</b><span class="tag r">${"●".repeat(s.severity)}${"○".repeat(3-s.severity)} gravidade</span></div>
+      <p style="margin-top:8px">${esc(s.text)}</p>${H.length?`<div class="muted" style="margin-top:8px;font-size:.88rem">${H.map(x=>`${fdt(x.gd)}: ${esc(x.choice||"")} → ${esc(x.txt||"")}`).join("<br>")}</div>`:""}
+      <p class="muted" style="margin-top:10px">Responda até <b>${fdt(s.deadline)}</b> (data do jogo). Sem resposta, vale a última opção.${inv?` Seu dinheiro: ${brl(d.money)}.`:""}</p>
+      <div style="display:grid;gap:8px;margin-top:10px">${(s.options||[]).map((o,i)=>`<button class="sec" data-sc="${s.id}" data-op="${i}" style="text-align:left;white-space:normal"><b>${esc(o.l)}</b><div class="muted" style="font-size:.85rem;margin-top:2px">${esc(o.d)}</div></button>`).join("")}</div></div>`});
+  if(P.length&&!O.length)h+=`<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Escândalos anteriores (${P.length})</summary>${P.map(x=>`<div class="muted" style="margin-top:6px;font-size:.88rem">${fdt(x.gd)} · <b>${esc(x.title)}</b>: ${esc(x.result||"")}</div>`).join("")}</details>`;
+  el.innerHTML=h;
+  el.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{const s=O.find(x=>x.id===b.dataset.sc),o=s.options[+b.dataset.op];
+    modal("Confirmar resposta",`<p style="margin-top:8px"><b>${esc(o.l)}</b></p><p class="muted" style="margin-top:6px">${esc(o.d)}</p>`,async()=>{
+      const {data:r,error}=await SB.rpc("scandal_respond",{p_world:world.id,p_id:s.id,p_opt:+b.dataset.op});if(error)throw error;
+      const sg=v=>(v>0?"+":"")+v;
+      toast(`${r.txt}${r.rep?` Reputação ${sg(r.rep)}.`:""}${r.money?` Custo: ${brl(r.money)}.`:""}`,r.rep>=0);
+      await reloadMe();profile(me)},"Responder")});
+}
+// ===== Tutorial =====
+const TUT=[["acao","Faça uma ação na aba Início (panfletagem, voluntariado...)","home"],["partido","Filie-se a um partido","parties"],["movimento","Entre em um movimento social","moves"],["post","Publique algo no Palanque","rede"],["segue","Siga outro jogador no Palanque","rede"],["chat","Mande uma mensagem em Conversas","chat"],["candidatura","Registre uma candidatura na próxima eleição","elec"],["mandato","Vença uma eleição e assuma um mandato","elec"]];
+async function tutorialBox(){const el=$("#tutbox");if(!el)return;let hid=false;try{hid=localStorage.getItem("sn_tut_"+world.id)==="1"}catch(e){}if(hid)return;
+  const {data:t}=await SB.rpc("tutorial_status",{p_world:world.id});if(!t||!$("#tutbox"))return;
+  const done=TUT.filter(x=>t[x[0]]).length;if(done===TUT.length)return;
+  el.innerHTML=`<div class="card" style="margin-top:16px;border-color:var(--g)"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>🧭 Primeiros passos · ${done}/${TUT.length}</b><button class="sec" id="tuthide" style="padding:4px 10px;font-size:.8rem">Esconder</button></div>
+    <div style="height:6px;border-radius:6px;background:#1e293b;margin:10px 0;overflow:hidden"><div style="height:100%;width:${done/TUT.length*100}%;background:var(--g)"></div></div>
+    ${TUT.map(([k,l,tab])=>`<div ${t[k]?"":`data-tut="${tab}"`} style="padding:6px 4px;${t[k]?"opacity:.55;text-decoration:line-through":"cursor:pointer"}">${t[k]?"✅":"⬜"} ${l}${t[k]?"":" →"}</div>`).join("")}</div>`;
+  el.querySelectorAll("[data-tut]").forEach(x=>x.onclick=()=>{const k=x.dataset.tut;if(k==="home")document.querySelector("[data-grp]")?.scrollIntoView({behavior:"smooth"});else GO[k]()});
+  $("#tuthide").onclick=()=>{try{localStorage.setItem("sn_tut_"+world.id,"1")}catch(e){}el.innerHTML=""};
+}
+function welcomeOnce(){let seen=false;try{seen=localStorage.getItem("sn_welcome_"+world.id)==="1";localStorage.setItem("sn_welcome_"+world.id,"1")}catch(e){seen=true}if(seen)return;
+  modal("👋 Bem-vindo(a) ao Star Nations",`<div class="muted" style="margin-top:8px;line-height:1.6">Você começa como cidadão comum. O objetivo é construir sua carreira política: ganhar <b>apoiadores</b>, cuidar da <b>reputação</b> e chegar ao poder.<br><br>
+    🏠 <b>Início</b>: suas ações do dia a dia (cada uma tem um tempo de espera no calendário do jogo).<br>🏛️ <b>Partidos</b> e ✊ <b>Movimentos</b>: filie-se para poder se candidatar.<br>🗳️ <b>Eleições</b>: candidaturas, campanha, pesquisas e votação.<br>📣 <b>Palanque</b> e 💬 <b>Conversas</b>: rede social e chats com os outros jogadores.<br>⚖️ <b>Congresso</b>, 🏙️ <b>Cidade</b> e 🇧🇷 <b>Governo</b>: para quem tem mandato.<br><br>
+    Cuidado: atitudes arriscadas e reputação baixa atraem a imprensa, e escândalos podem acabar em Ficha Limpa. Siga o quadro <b>🧭 Primeiros passos</b> para começar.</div>`,async()=>{},"Começar","Fechar")}
+// ===== Espaço =====
+const mb=b=>b<1048576?Math.max(1,Math.round(b/1024))+" KB":(b/1048576).toFixed(b<10485760?1:0).replace(".",",")+" MB";
+async function usageBox(){const el=$("#usebox");const {data:u,error}=await SB.rpc("db_usage",{p_world:world.id});if(!$("#usebox"))return;
+  if(error){el.innerHTML=`<p class="muted">${esc(error.message)}</p>`;return}
+  const pc=u.db/u.limit*100,col=pc<60?"var(--g)":pc<85?"#facc15":"#ef4444",T=(u.tables||[]).slice(0,10),mx=Math.max(1,...T.map(x=>+x.b));
+  el.innerHTML=`<h3>💾 Espaço do banco de dados</h3><p class="muted" style="margin-top:4px">Plano grátis do Supabase: até 500 MB para todo o jogo (todos os servidores juntos).</p>
+    <div style="display:flex;justify-content:space-between;margin-top:14px"><b>${mb(u.db)} de ${mb(u.limit)}</b><b style="color:${col}">${pc.toFixed(1).replace(".",",")}%</b></div>
+    <div style="height:14px;border-radius:8px;background:#1e293b;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.max(pc,1)}%;background:${col}"></div></div>
+    <p class="muted" style="margin-top:8px">${u.worlds} mundo(s) no jogo · uns 15 MB são do próprio sistema e não crescem.</p>
+    <h3 style="margin-top:22px">Este servidor: ~${mb(u.world)}</h3><p class="muted" style="margin-top:4px">Estimativa, incluindo índices.</p>
+    <div style="margin-top:10px">${T.map(x=>`<div class="hb" style="margin-top:6px"><span style="min-width:170px">${esc(x.t)}</span><i style="width:${Math.max(+x.b/mx*100,1)}%"></i><b>${mb(+x.b)}</b></div>`).join("")}</div>
+    <p class="muted" style="margin-top:16px;font-size:.88rem;line-height:1.6">Limpeza automática: eleições de vereador antigas são compactadas; conversas guardam 300 mensagens por canal (90 dias); o Palanque guarda até 3.000 posts; avisos, pesquisas e escândalos antigos também são apagados. Se o banco passar de 500 MB, o Supabase bloqueia novas gravações até liberar espaço ou mudar de plano.</p>`;
 }
 async function analyzeBill(scope,after){
   try{toast("📰 A redação está analisando o projeto...",true);
@@ -1176,8 +1269,8 @@ async function electionsView(){
   // resultado por estado
   const mRounds=[1,2].filter(r=>(o.results||[]).some(x=>x.round===r));
   const byState=mRounds.length?`<div style="margin-top:30px">${mapHTML(mRounds)}</div>`:"";
-  view(header("",null,"elec")+pageH(`Eleições ${e.year} · Presidência`,`${PH[ph]} · data do jogo: ${fdt(gd)}`)+elecTabs("presidente")+pres+timeline+(ph==="apuracao"?`<div class="card" id="livebox" style="margin-bottom:18px"></div>`:"")+panel+votePanel+(e.npcs_seeded&&!e.inaugurated?`<div class="card" id="debbox" style="margin-top:18px"></div>`:"")+candBlock+byState);
-  bindHeader();bindElecTabs();if($("#livebox"))liveBlock($("#livebox"),"presidente","BR","Brasil");if($("#debbox"))debatesCard($("#debbox"),"presidente","BR",electionsView);
+  view(header("",null,"elec")+pageH(`Eleições ${e.year} · Presidência`,`${PH[ph]} · data do jogo: ${fdt(gd)}`)+elecTabs("presidente")+pres+timeline+(ph==="apuracao"?`<div class="card" id="livebox" style="margin-bottom:18px"></div>`:"")+panel+votePanel+(e.npcs_seeded&&!e.inaugurated?`<div class="card" id="debbox" style="margin-top:18px"></div>`:"")+(e.npcs_seeded&&!e.pub2&&!(e.pub1&&!e.needs_round2)?`<div class="card" id="pollbox" style="margin-top:18px"></div>`:"")+candBlock+byState);
+  bindHeader();bindElecTabs();if($("#livebox"))liveBlock($("#livebox"),"presidente","BR","Brasil");if($("#debbox"))debatesCard($("#debbox"),"presidente","BR",electionsView);if($("#pollbox"))pollsCard($("#pollbox"),"presidente","BR");
   if(mRounds.length)bindMap(o.results,C,mRounds);
   if($("#vp"))$("#vp").onclick=()=>openChar(o.president.character_id);
   document.querySelectorAll("[data-cc]").forEach(x=>x.onclick=()=>openChar(x.dataset.cc));
@@ -1384,12 +1477,13 @@ async function scopeView(office,scope,g){
     <div style="text-align:right;min-width:90px">${c.votes2!=null?`<b>${pct(c.pct2)}</b><div class="muted">${nfmt(c.votes2)} (2º t.)</div>`:c.votes1!=null?`<b>${pct(c.pct1)}</b><div class="muted">${nfmt(c.votes1)} votos</div>`:""}<span class="tag ${sc}" style="margin-top:4px">${st}</span></div>
     ${voteOk?`<button class="${isMine?"sec":""}" data-vote="${c.id}" style="flex:none">${isMine?"✔ Seu voto":"Votar"}</button>`:""}</div>`}).join("");
   view(header("",()=>officeView(office,g.year),"elec")+pageH(`${OFF_L[office]} · ${esc(name)}`,`Eleições ${g.year} · ${PH2[ph]}${seats?` · ${seats} vaga(s)`:""}`)+
-    (ph==="apuracao"?`<div class="card" id="livebox" style="margin-bottom:14px"></div>`:"")+(DEB_OFF.includes(office)&&g.year===g.cycle&&f.seeded?`<div class="card" id="debbox" style="margin-bottom:14px"></div>`:"")+(partyBoxC||partyBox)+compactNote+
+    (ph==="apuracao"?`<div class="card" id="livebox" style="margin-bottom:14px"></div>`:"")+(DEB_OFF.includes(office)&&g.year===g.cycle&&f.seeded?`<div class="card" id="debbox" style="margin-bottom:14px"></div>`:"")+(POLL_OFF.includes(office)&&g.year===g.cycle&&f.seeded&&!f.pub2&&ph!=="apurada"&&ph!=="encerrada"?`<div class="card" id="pollbox" style="margin-bottom:14px"></div>`:"")+(partyBoxC||partyBox)+compactNote+
     `<div class="card list scrollbox">${rows||empty(f.seeded?"Nenhum candidato.":"Os candidatos aparecem a partir das convenções ("+fdt(g.calendar.convencoes)+").")}</div>`+
     (canVote?`<div class="acts" style="margin-top:12px"><button class="sec" id="vb">Votar em branco</button></div>`:""));
   bindHeader();
   if($("#livebox"))liveBlock($("#livebox"),office,scope,name);
   if($("#debbox"))debatesCard($("#debbox"),office,scope,()=>scopeView(office,scope,g));
+  if($("#pollbox"))pollsCard($("#pollbox"),office,scope);
   document.querySelectorAll("[data-cc]").forEach(x=>x.onclick=()=>openChar(x.dataset.cc));
   const vote=async(cid,b)=>{if(b)b.disabled=true;const x=await SB.rpc("cast_vote_office",{p_world:world.id,p_office:office,p_candidate:cid});if(x.error){if(b)b.disabled=false;return toast(x.error.message)}toast(x.data.msg,true);
     const r=await SB.rpc("elections_general",{p_world:world.id,p_year:g.year});scopeView(office,scope,r.data||g)};
