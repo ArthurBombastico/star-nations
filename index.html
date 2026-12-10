@@ -736,7 +736,7 @@ function hemi(B){
 }
 const resTxt=r=>r?`${r.sim} sim · ${r.nao} não · ${r.abst} abst.`:"";
 const TEMAS={saude:"🏥 Saúde",educacao:"📚 Educação",seguranca:"🚓 Segurança",economia:"💰 Economia",meio_ambiente:"🌳 Meio ambiente",previdencia:"👴 Previdência",trabalho:"🛠️ Trabalho",cidades:"🏙️ Cidades",transporte:"🚌 Transporte",direitos:"⚖️ Direitos",cultura:"🎭 Cultura",infraestrutura:"🏗️ Infraestrutura",administracao:"🏛️ Administração",homenagem:"🎗️ Homenagem",outros:"📌 Outros"};
-function aiBox(b,muni,lv){const a=b.ai;if(!a)return "";const st=lv==="estado";const ef=a.efeitos||{},n=a.noticias||{};
+function aiBox(b,muni,lv){const a=b.ai;if(!a){const sc=muni?"municipal":lv==="estado"?"estadual":"federal";return ["votacao","camara","senado","sancao","veto"].includes(b.stage)&&me&&b.author_name===me.full_name?`<div style="margin-top:10px"><span class="muted">A análise da redação ainda não saiu. </span><button class="sec" data-reai="${b.id}" data-rsc="${sc}">📰 Analisar de novo</button></div>`:""}const st=lv==="estado";const ef=a.efeitos||{},n=a.noticias||{};
   const done={sancionado:"aprovado",aprovado:"aprovado",rejeitado:"rejeitado",vetado:"vetado"}[b.stage];
   const news=a.inadequado?"":(done?n[done]:n.apresentado)||"";
   const sg=v=>(v>0?"+":"")+v,efs=[ef.aprovacao_governo?`aprovação do ${muni?"prefeito":st?"governador":"governo"} ${sg(ef.aprovacao_governo)}`:"",ef.reputacao_autor?`reputação do autor ${sg(ef.reputacao_autor)}`:"",muni&&ef.custo_de_vida?`custo de vida da cidade ${sg(ef.custo_de_vida)}%`:""].filter(Boolean);
@@ -998,10 +998,12 @@ async function usageBox(){const el=$("#usebox");const {data:u,error}=await SB.rp
     <div style="margin-top:10px">${T.map(x=>`<div class="hb" style="margin-top:6px"><span style="min-width:170px">${esc(x.t)}</span><i style="width:${Math.max(+x.b/mx*100,1)}%"></i><b>${mb(+x.b)}</b></div>`).join("")}</div>
     <p class="muted" style="margin-top:16px;font-size:.88rem;line-height:1.6">Limpeza automática: eleições de vereador antigas são compactadas; conversas guardam 300 mensagens por canal (90 dias); o Palanque guarda até 3.000 posts; avisos, pesquisas e escândalos antigos também são apagados. Se o banco passar de 500 MB, o Supabase bloqueia novas gravações até liberar espaço ou mudar de plano.</p>`;
 }
-async function analyzeBill(scope,after){
+const AIRL={municipal:()=>cityView(),estadual:()=>stateView(),federal:()=>congressView()};
+document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-reai]");if(!x)return;x.disabled=true;x.textContent="Analisando...";const sc=x.dataset.rsc;analyzeBill(sc,AIRL[sc],x.dataset.reai)});
+async function analyzeBill(scope,after,billId){
   try{toast("📰 A redação está analisando o projeto...",true);
-    const {data,error}=await SB.functions.invoke("analisar-projeto",{body:{world_id:world.id,scope}});
-    if(error||!data)return;
+    const {data,error}=await SB.functions.invoke("analisar-projeto",{body:{world_id:world.id,scope,bill_id:billId||null}});
+    if(error||!data||!data.ok){toast(data?.reason==="nada_para_analisar"?"Esse projeto já foi analisado.":"A redação não conseguiu analisar agora. Use o botão 📰 Analisar de novo no cartão do projeto.");after&&after();return}
     if(data.ok){const a=data.ai||{};toast(a.inadequado?"O projeto foi arquivado por conteúdo inadequado.":a.ajustado?`Análise pronta. A tendência do projeto foi ajustada para ${LEANS[String(a.tendencia)]||""}.`:"Análise pronta: veja a notícia no cartão do projeto.",!a.inadequado);after&&after()}
   }catch(e){}
 }
