@@ -235,6 +235,18 @@ button.dng{background:linear-gradient(160deg,#3b1520,#2c0f18);border:1px solid #
 .stat.staff{position:relative;padding-top:18px}.stat.staff .sav{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:#4f8cff1f;border:1px solid #4f8cff44;margin-bottom:8px}
 .stat.staff b{font-size:1.05rem}
 @media(max-width:700px){.top .row{flex-wrap:wrap;justify-content:flex-start;width:100%}.top .row>*{flex:0 1 auto;min-width:0}.top button{padding:8px 12px;font-size:.85rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:12px;gap:10px;flex-direction:column;align-items:flex-start}.kpi .ki{width:36px;height:36px}.kpi .kt{width:100%}.card{padding:20px}.regchip{min-width:90px}}
+.gclock{display:flex;align-items:center;gap:12px;padding:6px 14px 6px 6px;border-radius:16px;background:linear-gradient(135deg,#0f1c3a,#0a1328);border:1px solid #2a3d70;box-shadow:0 1px 0 #ffffff12 inset,0 8px 24px -10px #4f8cff66;min-width:250px;position:relative;overflow:hidden}
+.gclock::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff0d 50%,transparent 70%);background-size:250% 100%;animation:shine 7s linear infinite;pointer-events:none}
+.gc-cal{width:50px;height:54px;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:#f7f9ff;box-shadow:0 4px 14px #0008;flex:none}
+.gc-cal span{width:100%;text-align:center;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.12em;padding:2px 0}
+.gc-cal b{flex:1;display:flex;align-items:center;font-family:"Space Grotesk",Inter,sans-serif;font-size:1.55rem;color:#0b1326;line-height:1}
+.gc-tx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.gc-wd{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:#8fb4ff;font-weight:700}
+.gc-tx b{font-family:"Space Grotesk",Inter,sans-serif;font-size:1rem;white-space:nowrap}
+.gc-bar{height:4px;border-radius:99px;background:#ffffff14;margin:4px 0 2px;overflow:hidden}.gc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g),var(--b));transition:width 1s}
+.gc-tx small{font-size:.7rem;color:var(--mu);white-space:nowrap}.gc-tx small em{font-style:normal;color:var(--y);font-weight:600}
+.row>.gclock,.top .gclock{flex:none;min-width:270px}
+@media(max-width:700px){.row>.gclock,.top .gclock{min-width:0;width:100%}}
 .gver{background:#0b1326cc;border:1px solid var(--line2);padding:3px 10px;border-radius:99px;opacity:.9}
 </style>
 </head>
@@ -268,6 +280,12 @@ const loading=t=>`<div class="ld"><i></i><span>${esc(t||"Carregando...")}</span>
 let SKEW=0;const nowS=()=>Date.now()+SKEW;
 async function syncClock(){try{const t0=Date.now();const {data}=await SB.rpc("server_now");const t1=Date.now();if(data)SKEW=new Date(data).getTime()-(t0+t1)/2}catch(e){}}
 setInterval(()=>{if(typeof world!=="undefined"&&world)syncClock()},10*60*1000);
+function gameNow(){const w=world,yd=Number(w.year_real_days),days=(nowS()-new Date(w.started_at))/864e5*365/yd,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor(days));return {d,frac:days-Math.floor(days),minDay:yd*1440/365}}
+function clockHTML(){if(!world)return "";const {d,frac,minDay}=gameNow(),left=Math.max(1,Math.ceil((1-frac)*minDay));
+  const y=d.getFullYear(),t1=(yy=>{const o=new Date(yy,9,1,12);o.setDate(1+((7-o.getDay())%7));return o})(y);
+  const ev=y%2===0&&d<t1?Math.ceil((t1-d)/864e5):null;
+  const mon=d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","").toUpperCase(),wd=d.toLocaleDateString("pt-BR",{weekday:"long"});
+  return `<div class="gclock" id="clk" title="1 dia do jogo ≈ ${Math.round(minDay)} min reais"><div class="gc-cal"><span>${mon}</span><b>${d.getDate()}</b></div><div class="gc-tx"><span class="gc-wd">${wd}</span><b>${d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b><div class="gc-bar"><i style="width:${(frac*100).toFixed(1)}%"></i></div><small>Próximo dia em ${left<60?left+" min":(left/60).toFixed(1).replace(".",",")+" h"}${ev!=null?` · <em>🗳️ eleição em ${ev} dia${ev>1?"s":""}</em>`:""}</small></div></div>`}
 function fmtGame(){const w=world,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor((nowS()-new Date(w.started_at))/864e5*365/Number(w.year_real_days)));return d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}
 
 
@@ -307,7 +325,7 @@ function authView(signup=false){
 
 /* ---------- HUB ---------- */
 let _back=null,_open=false,ivMin=false,_ivHere=false;
-const GAME_VERSION="1.16.0";
+const GAME_VERSION="1.17.0";
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button>${world?`<button class="sec" id="leave" title="Voltar ao menu inicial sem sair da conta">🏠 Menu inicial</button>`:""}<button class="sec" id="out">Sair</button></div></div>`}
 
 const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["chat","💬","Conversas"],["rede","📣","Palanque"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["intl","🌐","Relações Exteriores"],["city","🏙️","Câmara Municipal"],["state","🏢","Assembleia"],["metrics","📊","Indicadores"],["pres","🎖️","Presidentes"]];
@@ -343,7 +361,7 @@ const HTABS=[["h_play","🎮","Jogar"],["h_servers","🌐","Meus servidores"],["
 function header(extra="",back=null,tab=null){
   _open=!!tab;
   if(tab&&world&&!tab.startsWith("h_")&&!_ivHere&&tab!=="parties"&&me){const ap=activeApp();if(ap&&ap.status!=="pendente_lider")extra=`<button class="ivb" id="ivb">${ivbText(ap)}</button>`+extra}
-  if(tab&&world&&!tab.startsWith("h_")&&!extra.includes('id="clk"'))extra=`<span class="clock" id="clk">📅 ${esc(fmtGame())}</span>`+extra;
+  if(tab&&world&&!tab.startsWith("h_")&&!extra.includes('id="clk"'))extra=clockHTML()+extra;
   const owner=!!staffLv();
   return header0(extra,back)+(tab?`<div class="shell"><aside class="nav">${(tab.startsWith("h_")?HTABS:TABS.concat(owner?[["manage","⚙️","Gerenciar"]]:[])).map(([k,i,l])=>`<a data-tab="${k}" class="${k===tab?"on":""}"><span class="ni">${ICO[k]?svgI(k):i}</span>${l}${k==="chat"||k==="rede"?`<b class="nb" data-nb="${k}" style="${NB[k]?"":"display:none"}">${NB[k]>98?"99+":NB[k]||""}</b>`:""}</a>`).join("")}</aside><main>${tab.startsWith("h_")?"":noticeBar()+liveBtn()}`:"");
 }
@@ -358,7 +376,7 @@ function bindIvb(){clearInterval(window._ib);const b=$("#ivb");if(!b)return;b.on
 let NB={chat:0,rede:0};
 async function refreshBadges(){if(!world||!me||!document.querySelector("[data-nb]"))return;try{const {data}=await SB.rpc("badges",{p_world:world.id});if(!data)return;NB=data;
   document.querySelectorAll("[data-nb]").forEach(b=>{const v=NB[b.dataset.nb]||0;b.textContent=v>98?"99+":v;b.style.display=v?"":"none"});if($("#ntfb"))$("#ntfb").textContent=`🔔 Avisos${NB.rede?" ("+NB.rede+")":""}`}catch(e){}}
-function bindHeader(){{const nv=document.querySelector(".nav");if(nv){nv.scrollTop=window._navST||0;nv.scrollLeft=window._navSL||0;nv.addEventListener("scroll",()=>{window._navST=nv.scrollTop;window._navSL=nv.scrollLeft},{passive:true});const on=nv.querySelector("a.on");if(on){const a=on.offsetTop,bt=a+on.offsetHeight;if(a<nv.scrollTop||bt>nv.scrollTop+nv.clientHeight)nv.scrollTop=Math.max(0,a-nv.clientHeight/2)}}}setTimeout(refreshBadges,300);if(!window._nbT)window._nbT=setInterval(refreshBadges,30000);bindSnd();bindIvb();if($("#livebtn"))$("#livebtn").onclick=openLiveDrawer;if($("#ntok"))$("#ntok").onclick=()=>{try{localStorage.setItem(seenKey(),String(Math.max(...W.notices.map(n=>new Date(n.created_at).getTime()))))}catch(e){}$(".ntc").remove()};document.querySelectorAll("[data-tab]").forEach(a=>a.onclick=()=>GO[a.dataset.tab]());if(_back&&$("#back"))$("#back").onclick=_back;$("#home").onclick=hub;if($("#leave"))$("#leave").onclick=hub;$("#out").onclick=()=>SB.auth.signOut()}
+function bindHeader(){clearInterval(window._gck);window._gck=setInterval(()=>{const e=$("#clk");if(e&&world)e.outerHTML=clockHTML()},15000);{const nv=document.querySelector(".nav");if(nv){nv.scrollTop=window._navST||0;nv.scrollLeft=window._navSL||0;nv.addEventListener("scroll",()=>{window._navST=nv.scrollTop;window._navSL=nv.scrollLeft},{passive:true});const on=nv.querySelector("a.on");if(on){const a=on.offsetTop,bt=a+on.offsetHeight;if(a<nv.scrollTop||bt>nv.scrollTop+nv.clientHeight)nv.scrollTop=Math.max(0,a-nv.clientHeight/2)}}}setTimeout(refreshBadges,300);if(!window._nbT)window._nbT=setInterval(refreshBadges,30000);bindSnd();bindIvb();if($("#livebtn"))$("#livebtn").onclick=openLiveDrawer;if($("#ntok"))$("#ntok").onclick=()=>{try{localStorage.setItem(seenKey(),String(Math.max(...W.notices.map(n=>new Date(n.created_at).getTime()))))}catch(e){}$(".ntc").remove()};document.querySelectorAll("[data-tab]").forEach(a=>a.onclick=()=>GO[a.dataset.tab]());if(_back&&$("#back"))$("#back").onclick=_back;$("#home").onclick=hub;if($("#leave"))$("#leave").onclick=hub;$("#out").onclick=()=>SB.auth.signOut()}
 function hub(){
   world=null;me=null;saveNav("h_play");
   SB.from("profiles").select("*").eq("user_id",user.id).single().then(r=>{if(r.data)PR[user.id]=r.data});
@@ -446,11 +464,14 @@ async function creator(){
 function kpi(ic,col,label,val,full,sub,bar){return `<div class="kpi" style="--kc:${col}"><div class="ki">${svgI(ic)}</div><div class="kt"><span>${label}</span><b title="${esc(full)}">${val}</b>${bar!=null?`<div class="kbar"><i style="width:${Math.max(0,Math.min(100,bar))}%"></i></div>`:""}${sub?`<small title="${esc(sub)}">${sub}</small>`:""}</div></div>`}
 function kpis(c){const bal=c.salary-c.expenses,sp=Number(c.supporters)||0,rp=Number(c.reputation)||0;
   return `<div class="kpis">${kpi("coins","#1fd197","Dinheiro",brlc(c.money),brl(c.money),brl(c.money))}${kpi("wallet","#4f8cff","Salário mensal",brlc(c.salary),brl(c.salary),"por mês de jogo")}${kpi("people","#a78bfa","Apoiadores",cmpN(sp),sp.toLocaleString("pt-BR"),sp.toLocaleString("pt-BR")+" pessoas")}
-  ${kpi("myparty",rp>=60?"#1fd197":rp>=30?"#f7c948":"#f05252","Reputação",rp+"/100",rp+"/100","",rp)}${kpi("receipt","#f59e0b","Custo de vida",brlc(c.expenses),brl(c.expenses),"último mês")}${kpi("trend",bal>=0?"#1fd197":"#f05252","Saldo por mês",(bal>=0?"+":"")+brlc(bal),brl(bal),"salário − custo de vida")}</div>`}
+  ${kpi("myparty",rp>=60?"#1fd197":rp>=30?"#f7c948":"#f05252","Reputação",rp+"/100",rp+"/100","",rp)}${kpi("receipt","#f59e0b","Custo de vida",brlc(c.expenses),brl(c.expenses),"último mês")}<div id="kbal" style="display:contents">${kpi("trend",bal>=0?"#1fd197":"#f05252","Saldo mensal estimado",(bal>=0?"+":"")+brlc(bal),brl(bal),"salário − custo de vida")}</div></div>`}
+async function fillBalance(c){try{const {data:d}=await SB.rpc("shop_info",{p_world:world.id});const el=$("#kbal");if(!d||!el)return;
+  const fx=Number(d.fixed_total)||0,farm=Number(d.farm_income)||0,bal=c.salary-c.expenses-fx+farm;
+  el.innerHTML=kpi("trend",bal>=0?"#1fd197":"#f05252","Saldo mensal estimado",(bal>=0?"+":"")+brlc(bal),brl(bal),fx||farm?`salário − custos${fx?" − fixos "+brlc(fx):""}${farm?" + fazenda":""}`:"salário − custo de vida")}catch(e){}}
 function profile(c){
   const mine=c.user_id===user.id,owner=!!staffLv();
   const date=fmtGame();
-  view(header(`<span class="clock" id="clk">📅 ${esc(date)}</span>`,mine?null:()=>people(),mine?"home":"people")+`<div class="card"><div class="prof">${avatar(c)}<div style="flex:1;min-width:200px">
+  view(header(clockHTML(),mine?null:()=>people(),mine?"home":"people")+`<div class="card"><div class="prof">${avatar(c)}<div style="flex:1;min-width:200px">
    <h2>${esc(c.full_name)}</h2>${uname(c)}<div style="margin:6px 0"><span class="tag">${esc(CARGO[c.role]||c.role)}</span><span class="tag b">${esc(IDEO[c.ideology])}</span>${profOn()?`<span class="tag b">${esc(PROF[c.political_profile])}</span>`:""}</div>
    <div class="muted">📍 ${esc(c.city_name)} — ${esc(c.state_uf)}</div><div id="aff" style="margin-top:12px"></div></div></div>
    <p style="margin-top:16px">${esc(c.description||"Sem descrição.")}</p>
@@ -458,12 +479,12 @@ function profile(c){
    <div class="row" style="margin-top:20px">${mine?"":`<button class="dng" id="rp">Denunciar perfil</button>`}${!mine&&c.user_id&&me?`<button class="sec" id="pix">💸 Enviar dinheiro</button>`:""}${owner?`<button class="sec" id="mg">⚙️ Gerenciar servidor</button>`:""}${mine?"":`<button id="bk">Meu perfil</button>`}</div>${mine?`<div id="scbox"></div><div id="tutbox"></div>`+actPanel():""}</div><div id="traj"></div>
    <p class="muted" style="margin-top:14px;text-align:center">Mundo: ${esc(world.name)}</p>`);
   bindHeader();
-  if($("#mg"))$("#mg").onclick=manage;if(mine)bindActions();fillAffil(c);fillTraj(c);clearInterval(window._ck);window._ck=setInterval(()=>{const e=$("#clk");if(e)e.textContent="📅 "+fmtGame()},30000);
+  if($("#mg"))$("#mg").onclick=manage;if(mine)bindActions();fillAffil(c);fillTraj(c);
   if($("#bk"))$("#bk").onclick=()=>profile(me);
   if($("#pix"))$("#pix").onclick=()=>modal(`Enviar dinheiro para ${esc(c.full_name)}`,`<p class="muted" style="margin-top:8px">Você tem <b>${brl(me.money)}</b>. A transferência é imediata e não pode ser desfeita.</p><label>Valor (R$)</label><input id="pxv" type="number" min="1" step="0.01" value="1000"><label>Mensagem (opcional)</label><input id="pxn" maxlength="120" placeholder="ex.: ajuda para a campanha">`,async m=>{
     const r=await SB.rpc("send_money",{p_world:world.id,p_to:c.id,p_amount:+m.querySelector("#pxv").value,p_note:m.querySelector("#pxn").value});if(r.error)throw r.error;toast(r.data.msg,true);
     const {data:mm}=await SB.from("characters").select("*").eq("id",me.id).single();if(mm)me=mm},"Enviar");
-  if(mine){scandalBox();tutorialBox();welcomeOnce()}
+  if(mine){scandalBox();tutorialBox();welcomeOnce();fillBalance(c)}
   if($("#rp"))$("#rp").onclick=()=>modal("Denunciar perfil",`<label>Motivo</label><textarea id="rs" maxlength="500"></textarea>`,async m=>{
     const r=await SB.from("reports").insert({reporter_id:user.id,character_id:c.id,reason:m.querySelector("#rs").value.trim()});
     if(r.error)throw new Error("Descreva o motivo (mín. 5 caracteres).");toast("Denúncia enviada. Obrigado!",true)},"Enviar");
@@ -1253,14 +1274,42 @@ const GACT={
  seguranca:["🚓","Operação de segurança","Combate ao crime. Agrada mais a governos de direita.",8,"70%: aprovação +4 · 30%: −3 (abuso policial)",7,2],
  pronunciamento:["📺","Pronunciamento","Fale à população em rede.",0,"Aprovação +3, nada ou −4",7,1],
  viagem:["✈️","Agenda de viagens","Visite regiões e converse com o povo.",3,"Aprovação +2 · apoiadores",3,0],
- corte:["✂️","Corte de gastos","Ganhe verba, mas é impopular.",-12,"Verba +12 · aprovação −4",7,1]};
+ corte:["✂️","Corte de gastos","Economize no custeio da máquina. Engorda o caixa, mas é impopular.",-12,"Caixa +1,2% da receita anual · aprovação −4",7,1]};
+const EXA=[["saude","🏥","Saúde"],["educacao","📚","Educação"],["seguranca","🚓","Segurança"],["economia","💼","Economia"],["infraestrutura","🏗️","Infraestrutura"],["mobilidade","🚌","Mobilidade"],["meio_ambiente","🌳","Meio ambiente"],["social","🤲","Assistência social"]];
+const invGain=p=>Math.min(4,Math.max(1,Math.round(Math.log(1+p/0.25)/Math.log(2))));
+function execBudget(M){const F=M.fin||{},rec=Number(F.receita_anual)||0,st=M.status||{},inv=M.inv_status||{},G=F.gastos||[];
+  const lock=k=>st[k]&&st[k].available===false;
+  return `<h3 style="margin:28px 0 6px">💰 Orçamento do governo</h3><p class="muted" style="margin-bottom:14px">O dinheiro sai do caixa ${M.office==="presidente"?"da União":M.office==="governador"?"do estado":"da prefeitura"}, o mesmo que os ${M.office==="presidente"?"deputados federais e senadores":M.office==="governador"?"deputados estaduais":"vereadores"} acompanham em Indicadores. Cada área aceita um investimento por mês do jogo.</p>
+  <div class="grid">
+   <div class="stat"><b>📈 Investir numa área</b><span>De 0,1% a 3% da receita anual. Quanto maior, mais o indicador sobe (até +4) e mais a aprovação melhora.</span>
+    <label>Área</label><select id="xa">${EXA.map(([k,i,l])=>`<option value="${k}" ${inv[k]==="false"?"disabled":""}>${i} ${l}${inv[k]==="false"?" (já investido este mês)":""}</option>`).join("")}</select>
+    <label>Valor: <b id="xav"></b></label><input type="range" id="xp" min="0.1" max="3" step="0.1" value="0.5"><div class="muted" id="xae" style="font-size:.85rem"></div>
+    <button id="xgo" style="width:100%;margin-top:10px">Investir</button></div>
+   <div class="stat"><b>🧾 Impostos</b><span>Muda a arrecadação daqui em diante. Subir engorda o caixa e pesa na economia e na aprovação; baixar faz o contrário.</span>
+    <label>Ajuste: <b id="xtv"></b></label><input type="range" id="xt" min="-5" max="5" step="0.5" value="1"><div class="muted" id="xte" style="font-size:.85rem"></div>
+    <button id="xtgo" class="sec" style="width:100%;margin-top:10px" ${lock("g_imposto")?"disabled":""}>${lock("g_imposto")?"Libera no próximo mês":"Aplicar ajuste"}</button></div>
+   ${M.targets?`<div class="stat"><b>🤝 Repasse ${M.office==="presidente"?"para um estado":"para uma cidade"}</b><span>Transfere dinheiro do seu caixa para o caixa ${M.office==="presidente"?"do governo estadual":"da prefeitura"}. Um por mês do jogo.</span>
+    <label>Destino</label><select id="xr">${M.targets.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
+    <label>Valor (R$)</label><input id="xrv" type="number" min="1000000" step="1000000" value="${Math.max(1e6,Math.round(rec*0.001/1e6)*1e6)}">
+    <button id="xrgo" class="sec" style="width:100%;margin-top:10px" ${lock("g_repasse")?"disabled":""}>${lock("g_repasse")?"Libera no próximo mês":"Enviar repasse"}</button></div>`:""}
+  </div>
+  ${G.length?`<h3 style="margin:22px 0 10px">Gastos recentes do governo</h3><div class="card list">${G.map(g=>`<div style="cursor:default;justify-content:space-between"><span><span class="muted">${fdt(g.gd)}</span> · ${esc(g.label)}</span><b style="color:${g.v<0?"var(--r)":"var(--g)"}" title="${brl(g.v)}">${g.v>=0?"+":""}${brlc(g.v)}</b></div>`).join("")}</div>`:""}`}
+function bindExecBudget(M){if(!$("#xp"))return;const rec=Number((M.fin||{}).receita_anual)||0;
+  const upI=()=>{const p=+$("#xp").value;$("#xav").textContent=`${String(p).replace(".",",")}% · ${brlc(rec*p/100)}`;const a=EXA.find(x=>x[0]===$("#xa").value);$("#xae").textContent=`${a[2]} +${invGain(p)} · aprovação +${(invGain(p)*0.6).toFixed(1).replace(".",",")}`};
+  const upT=()=>{const p=+$("#xt").value;$("#xtv").textContent=`${p>0?"+":""}${String(p).replace(".",",")}%`;$("#xte").textContent=p===0?"Sem mudança.":`Receita anual: ${brlc(rec*(1+p/100))} (${p>0?"+":""}${brlc(rec*p/100)}) · aprovação ${p>0?"−":"+"}${(Math.abs(p)*0.55).toFixed(1).replace(".",",")}`};
+  $("#xp").oninput=upI;$("#xa").onchange=upI;$("#xt").oninput=upT;upI();upT();
+  const run=async(fn,args)=>{const r=await SB.rpc(fn,{p_world:world.id,...args});if(r.error)throw r.error;toast(r.data.msg,true);govView()};
+  $("#xgo").onclick=()=>{const p=+$("#xp").value,a=EXA.find(x=>x[0]===$("#xa").value);modal(`Investir em ${a[2]}`,`<p class="muted" style="margin-top:8px">Gastar ${brl(Math.round(rec*p/100))} do caixa em ${a[2].toLowerCase()}?</p>`,()=>run("exec_invest",{p_area:a[0],p_pct:p}),"Investir")};
+  $("#xtgo").onclick=()=>{const p=+$("#xt").value;if(!p)return toast("Escolha um ajuste diferente de zero.");modal("Ajustar impostos",`<p class="muted" style="margin-top:8px">${p>0?"Aumentar":"Reduzir"} os impostos em ${String(Math.abs(p)).replace(".",",")}%? A notícia sai na imprensa.</p>`,()=>run("exec_tax",{p_pct:p}),"Confirmar")};
+  if($("#xrgo"))$("#xrgo").onclick=()=>{const v=+$("#xrv").value,t=$("#xr").selectedOptions[0].textContent;modal("Repasse",`<p class="muted" style="margin-top:8px">Enviar ${brl(v)} para ${esc(t)}?</p>`,()=>run("exec_transfer",{p_target:$("#xr").value,p_amount:v}),"Enviar")};
+}
 const OFFN={presidente:"Presidente da República",governador:"Governador(a)",prefeito:"Prefeito(a)",ministro_estado:"Ministro(a) de Estado",secretario_estadual:"Secretário(a) estadual",secretario_municipal:"Secretário(a) municipal"};
 const apCol=a=>a>=60?"var(--g)":a<=35?"var(--r)":"var(--y)";
 const apBars=h=>(h&&h.length)?`<div style="display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:12px">${h.map(x=>`<div title="${fdt(x.gd)}: ${x.a}%" style="flex:1;max-width:26px;height:${Math.max(4,x.a*0.7)}px;background:${apCol(x.a)};border-radius:4px 4px 0 0;opacity:.85"></div>`).join("")}</div><div class="muted" style="font-size:.8rem;display:flex;justify-content:space-between"><span>${fdt(h[0].gd)}</span><span>${fdt(h[h.length-1].gd)}</span></div>`:`<p class="muted" style="margin-top:10px">A primeira pesquisa sai no próximo mês do jogo.</p>`;
 /* ----- Relações exteriores ----- */
-const IACT=[["visita","✈️","Visita oficial","Relação +5 a +10 com o país. Verba −3.","país"],["acordo","🤝","Acordo comercial","Precisa de relação 60+. Economia +2, relação +5; rivais do parceiro não gostam. Verba −5. Uma vez por mês.","país"],
- ["ajuda","📦","Ajuda humanitária","Relação +8 e +1 de reputação. Verba −4. Uma vez por mês.","país"],["critica","📣","Criticar publicamente","Relação −10 a −15. Agrada sua base se o país for rival ideológico; senão, pega mal.","país"],
- ["cupula","🌍","Participar de cúpula","Mercosul, BRICS, G20 ou Assembleia Geral da ONU. Melhora a relação com os membros. Verba −2. Uma vez por mês.","cúpula"]];
+const IACT=[["visita","✈️","Visita oficial","Relação +5 a +10 com o país. Custa 0,3% da receita federal.","país"],["acordo","🤝","Acordo comercial","Precisa de relação 60+. Economia +2, relação +5; rivais do parceiro não gostam. Custa 0,5% da receita federal. Uma vez por mês.","país"],
+ ["ajuda","📦","Ajuda humanitária","Relação +8 e +1 de reputação. Custa 0,4% da receita federal. Uma vez por mês.","país"],["critica","📣","Criticar publicamente","Relação −10 a −15. Agrada sua base se o país for rival ideológico; senão, pega mal.","país"],
+ ["cupula","🌍","Participar de cúpula","Mercosul, BRICS, G20 ou Assembleia Geral da ONU. Melhora a relação com os membros. Custa 0,2% da receita federal. Uma vez por mês.","cúpula"]];
 async function intlView(){
   view(loading("Abrindo o Itamaraty..."));
   const [{data:d,error},{data:st}]=await Promise.all([SB.rpc("intl_overview",{p_world:world.id}),SB.rpc("action_status",{p_world:world.id})]);
@@ -1288,12 +1337,13 @@ async function govView(){
   h+=`<div id="regbox"></div>`;
   if(mp)h+=`<div class="card" style="margin-bottom:18px;border-color:var(--b)">Você é <b>${esc(OFFN[mp.office]||mp.office)}</b>, nomeado(a) por ${esc(mp.by||"")}. Seu salário segue o cargo. <button class="sec" id="gquit" style="margin-left:10px">Pedir demissão</button></div>`;
   if(M){
-    const st=M.status||{},open=(M.crises||[]).filter(c=>!c.resolved),old=(M.crises||[]).filter(c=>c.resolved).slice(0,3);
+    const F=M.fin||{},U=Number(M.unit)||0,st=M.status||{},open=(M.crises||[]).filter(c=>!c.resolved),old=(M.crises||[]).filter(c=>c.resolved).slice(0,3);
     h+=`<h3 style="margin:24px 0 12px">Meu governo: ${esc(OFFN[M.office]||M.office)} · ${esc(M.place||"")}</h3>
-    <div class="stats"><div class="stat"><b style="color:${apCol(M.approval)}">${Number(M.approval).toFixed(1)}%</b><span>Aprovação</span></div><div class="stat"><b>${M.budget} pts</b><span>Verba do governo (+10 por mês, até 30)</span></div><div class="stat"><b>${(M.team||[]).length}/${M.team_max}</b><span>${M.office==="presidente"?"Ministros":"Secretários"}</span></div></div>
+    <div class="stats"><div class="stat"><b style="color:${apCol(M.approval)}">${Number(M.approval).toFixed(1)}%</b><span>Aprovação</span></div><div class="stat"><b title="${brl(F.caixa||0)}" style="color:${Number(F.caixa)<0?"var(--r)":"inherit"}">${brlc(F.caixa||0)}</b><span>Caixa do governo</span></div><div class="stat"><b title="${brl(F.receita_anual||0)}">${brlc(F.receita_anual||0)}</b><span>Receita anual</span></div>${F.ultimo?`<div class="stat"><b style="color:${F.ultimo.receita-F.ultimo.despesa<0?"var(--r)":"var(--g)"}">${F.ultimo.receita-F.ultimo.despesa>=0?"+":""}${brlc(F.ultimo.receita-F.ultimo.despesa)}</b><span>Resultado do último mês</span></div>`:""}<div class="stat"><b>${(M.team||[]).length}/${M.team_max}</b><span>${M.office==="presidente"?"Ministros":"Secretários"}</span></div></div>
     <div class="card" style="margin-top:14px">${apBars(M.hist)}<p class="muted" style="margin-top:10px;font-size:.9rem">Aprovação de 60% ou mais dá +1 de reputação por mês; 30% ou menos tira 1. Ela também faz seus apoiadores crescerem ou encolherem.</p></div>`;
-    if(open.length)h+=`<h3 style="margin:24px 0 12px">⚠️ Crise em andamento</h3>${open.map(c=>`<div class="card" style="margin-bottom:12px;border-color:var(--r)"><b>${esc(c.title)}</b><p style="margin:6px 0">${esc(c.text)}</p><p class="muted">Responda até ${fdt(c.deadline)}. Sem resposta, vale a última opção.</p><div style="display:grid;gap:8px;margin-top:10px">${c.options.map((o,i)=>`<button class="sec" data-cr="${c.id}" data-o="${i}" style="text-align:left">${esc(o.label)} <span class="muted">· ${o.cost?o.cost+" pts · ":""}aprovação ${o.boost>=0?"+":""}${o.boost}${o.rep?" · reputação "+o.rep:""}</span></button>`).join("")}</div></div>`).join("")}`;
-    h+=`<h3 style="margin:24px 0 12px">Ações de governo</h3><div class="grid">${Object.entries(GACT).map(([k,a])=>`<div class="stat"><b>${a[0]} ${a[1]}</b><div style="margin:4px 0"><span class="tag ${RISK[a[6]][0]}" style="font-size:.75rem">${RISK[a[6]][1]}</span></div><span>${a[2]}</span><div class="muted" style="margin:6px 0 4px">${a[4]}</div><div class="muted" style="margin-bottom:10px">${a[3]>0?"Custa "+a[3]+" pts · ":""}Libera ${PERL[a[5]]} no jogo</div><button data-ga="${k}" style="width:100%" ${a[3]>0&&M.budget<a[3]?"disabled":""}>${a[3]>0&&M.budget<a[3]?"Verba insuficiente":"Executar"}</button></div>`).join("")}</div>`;
+    if(open.length)h+=`<h3 style="margin:24px 0 12px">⚠️ Crise em andamento</h3>${open.map(c=>`<div class="card" style="margin-bottom:12px;border-color:var(--r)"><b>${esc(c.title)}</b><p style="margin:6px 0">${esc(c.text)}</p><p class="muted">Responda até ${fdt(c.deadline)}. Sem resposta, vale a última opção.</p><div style="display:grid;gap:8px;margin-top:10px">${c.options.map((o,i)=>`<button class="sec" data-cr="${c.id}" data-o="${i}" style="text-align:left">${esc(o.label)} <span class="muted">· ${o.cost?"custa "+brlc(o.cost*(M.unit||0))+" · ":""}aprovação ${o.boost>=0?"+":""}${o.boost}${o.rep?" · reputação "+o.rep:""}</span></button>`).join("")}</div></div>`).join("")}`;
+    h+=`<h3 style="margin:24px 0 12px">Ações de governo</h3><div class="grid">${Object.entries(GACT).map(([k,a])=>`<div class="stat"><b>${a[0]} ${a[1]}</b><div style="margin:4px 0"><span class="tag ${RISK[a[6]][0]}" style="font-size:.75rem">${RISK[a[6]][1]}</span></div><span>${a[2]}</span><div class="muted" style="margin:6px 0 4px">${a[4]}</div><div class="muted" style="margin-bottom:10px">${a[3]>0?"Custa "+brlc(a[3]*U)+" do caixa · ":""}Libera ${PERL[a[5]]} no jogo</div><button data-ga="${k}" style="width:100%" ${a[3]>0&&Number(F.caixa)<a[3]*U?"disabled":""}>${a[3]>0&&Number(F.caixa)<a[3]*U?"Caixa insuficiente":"Executar"}</button></div>`).join("")}</div>`;
+    h+=execBudget(M);
     h+=`<h3 style="margin:24px 0 12px">${M.office==="presidente"?"Ministros":"Secretários"}</h3><div class="card">${(M.team||[]).length?`<div class="list">${M.team.map(t=>`<div style="cursor:default"><b style="flex:1">${esc(t.name)}</b><button class="dng" data-dis="${t.id}">Exonerar</button></div>`).join("")}</div>`:`<p class="muted">Ninguém nomeado ainda.</p>`}${(M.team||[]).length<M.team_max?`<div class="row" style="margin-top:12px"><select id="gcand">${(M.candidates||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")||"<option value=''>Nenhum jogador disponível</option>"}</select><button id="gapp" ${(M.candidates||[]).length?"":"disabled"}>Nomear</button></div><p class="muted" style="margin-top:8px;font-size:.9rem">Nomeados recebem o salário do cargo até o fim do seu mandato. ${M.office==="presidente"?"O partido de cada ministro passa a apoiar mais os seus projetos no Congresso.":""}</p>`:""}</div>`;
     if(M.office==="presidente")h+=`<div class="card" style="margin-top:18px"><b>📜 Projetos do Executivo</b><p class="muted" style="margin:6px 0 12px">Envie um projeto por mês ao Congresso. Projetos do governo não passam por sanção: se o Congresso aprovar, viram lei.</p><button id="gbill" ${M.bill_this_month?"disabled":""}>${M.bill_this_month?"Você já enviou um projeto este mês":"Enviar projeto ao Congresso"}</button></div>`;
     if(old.length)h+=`<h3 style="margin:24px 0 12px">Crises recentes</h3><div class="card list">${old.map(c=>`<div style="cursor:default;display:block"><b>${esc(c.title)}</b><div class="muted">${fdt(c.created)} · ${esc(c.result||"")}</div></div>`).join("")}</div>`;
@@ -1309,6 +1359,7 @@ async function govView(){
     document.querySelectorAll("[data-dis]").forEach(b=>b.onclick=()=>modal("Exonerar",`<p class="muted" style="margin-top:8px">Tirar esta pessoa do cargo?</p>`,async()=>{const r=await SB.rpc("gov_dismiss",{p_world:world.id,p_target:b.dataset.dis});if(r.error)throw r.error;toast(r.data.msg,true);govView()},"Exonerar","Voltar"));
     if($("#gapp"))$("#gapp").onclick=async()=>{const v=$("#gcand").value;if(!v)return;const r=await SB.rpc("gov_appoint",{p_world:world.id,p_target:v});if(r.error)return toast(r.error.message);toast(r.data.msg,true);govView()};
     if($("#gbill"))$("#gbill").onclick=()=>billPropose("gov_bill",govView);
+    bindExecBudget(M);
   }
   if($("#gquit"))$("#gquit").onclick=()=>modal("Pedir demissão",`<p class="muted" style="margin-top:8px">Você deixa o cargo e volta a ser cidadão.</p>`,async()=>{const r=await SB.rpc("gov_dismiss",{p_world:world.id,p_target:me.id});if(r.error)throw r.error;toast(r.data.msg,true);govView()},"Sair do cargo","Voltar");
 }
