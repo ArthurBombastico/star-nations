@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Star Nations — Lute pela Ordem e Progresso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://rxsvqblovrwaoszimvcp.supabase.co" crossorigin>
 <link rel="preconnect" href="https://servicodados.ibge.gov.br" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -164,6 +166,76 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .scrollbox{max-height:68vh;overflow-y:auto}.ufbtn{cursor:pointer;transition:border-color .2s}.ufbtn:hover,.list>div.mine,.ufbtn.mine{border-color:#18c78b}
 .gver{position:fixed;left:10px;bottom:8px;z-index:60;font-size:.72rem;color:#94a3b8;opacity:.75;pointer-events:none;letter-spacing:.04em}
 .study p{margin:0 0 14px;line-height:1.65}.opt{display:block;padding:7px 0;cursor:pointer}.opt input{width:auto;margin-right:8px}
+
+/* ===== Visual 1.16 ===== */
+:root{--bg:#060a14;--card:#0e1629;--card2:#111c35;--line:#22305a;--line2:#ffffff14;--tx:#eaf0ff;--mu:#93a1c6;--g:#1fd197;--b:#4f8cff;--y:#f7c948;--r:#f05252;--glass:#0f1830cc;--rad:16px}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.page-h h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.brand{font-family:"Space Grotesk",Inter,sans-serif}
+/* barras de rolagem */
+*{scrollbar-width:thin;scrollbar-color:#2b3d6e transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2e4378,#22325c);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#3d5aa0,#2e4378);background-clip:padding-box;border:3px solid transparent}
+.nav::-webkit-scrollbar{width:6px}.nav::-webkit-scrollbar-thumb{border:0;background:#2b3d6e}
+/* sliders (input range) */
+input[type=range]{-webkit-appearance:none;appearance:none;height:28px;padding:0;background:transparent;border:0}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--g),var(--b));box-shadow:inset 0 0 0 1px #ffffff1a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6px;border-radius:50%;background:#fff;border:3px solid var(--g);box-shadow:0 2px 10px #0008,0 0 0 4px #1fd19733;transition:transform .15s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--g),var(--b))}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--g);box-shadow:0 2px 10px #0008}
+/* superfícies */
+.card{background:linear-gradient(165deg,#101a33f2,#0c1427f2);border:1px solid var(--line2);border-radius:var(--rad);box-shadow:0 1px 0 #ffffff0d inset,0 18px 50px -20px #000c;backdrop-filter:blur(8px)}
+.stat{background:linear-gradient(160deg,#0d1730,#0a1226);border:1px solid var(--line2);border-radius:14px}
+.stat:hover{border-color:#1fd19766;transform:translateY(-2px)}
+input,select,textarea{background:#091124;border:1px solid #24345f;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--b);box-shadow:0 0 0 3px #4f8cff33}
+button{border-radius:12px;letter-spacing:.01em;background:linear-gradient(135deg,#22dba0,#1fb985);box-shadow:0 1px 0 #ffffff40 inset,0 6px 16px -6px #1fd19788}
+button.sec{background:linear-gradient(160deg,#18244a,#131d3b);border:1px solid #2a3b6b;box-shadow:0 1px 0 #ffffff12 inset}
+button.dng{background:linear-gradient(160deg,#3b1520,#2c0f18);border:1px solid #7f1d1d;box-shadow:none}
+.tag{border-radius:8px;font-weight:600;letter-spacing:.01em}
+.page-h{padding-bottom:16px;border-bottom:1px solid var(--line2)}
+.page-h h2{font-size:2rem}
+.top{padding:10px 14px;border-radius:16px;background:#0b1326aa;border:1px solid var(--line2);backdrop-filter:blur(10px)}
+.clock{background:#091124;border-color:#24345f;font-weight:600}
+.bar{height:8px;background:#0a1226;box-shadow:inset 0 0 0 1px #ffffff0d}.bar.lg{height:12px}
+.bar i{background-image:linear-gradient(90deg,#ffffff22,transparent)}
+/* menu lateral com ícones desenhados */
+.nav{background:linear-gradient(170deg,#0f1930f2,#0b1325f2);border:1px solid var(--line2);gap:4px;padding:14px}
+.nav a{padding:11px 12px;font-size:.96rem;font-weight:600;border-radius:12px}
+.nav a .ni{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#ffffff08;border:1px solid #ffffff0f;flex:none;transition:.2s}
+.nav a .ni svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover .ni{background:#4f8cff22;border-color:#4f8cff44;color:#cfe0ff}
+.nav a.on{background:linear-gradient(90deg,#1fd19724,#4f8cff14);box-shadow:inset 3px 0 0 var(--g)}
+.nav a.on .ni{background:linear-gradient(135deg,var(--g),var(--b));color:#04130d;border-color:transparent;box-shadow:0 6px 18px -6px #1fd197aa}
+/* medidores do Início */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px;margin-top:22px}
+.kpi{position:relative;display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:16px;background:linear-gradient(160deg,#0f1a34,#0a1226);border:1px solid var(--line2);overflow:hidden;min-width:0;transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-2px);border-color:#ffffff26}
+.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--kc,#1fd197)22,transparent 70%);pointer-events:none}
+.kpi .ki{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--kc,#1fd197) 18%,transparent);color:var(--kc,#1fd197);border:1px solid color-mix(in srgb,var(--kc,#1fd197) 35%,transparent)}
+.kpi .ki svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kpi .kt{min-width:0;flex:1}
+.kpi .kt span{display:block;font-size:.74rem;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.kpi .kt b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:clamp(1.1rem,1.5vw,1.4rem);line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .kt small{display:block;color:var(--mu);font-size:.76rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .kbar{height:6px;border-radius:99px;background:#ffffff10;margin-top:6px;overflow:hidden}.kpi .kbar i{display:block;height:100%;border-radius:99px;background:var(--kc,#1fd197)}
+/* regime */
+.regline{display:flex;align-items:center;gap:6px;margin-top:18px;flex-wrap:wrap}
+.regsep{flex:1;min-width:14px;height:2px;background:linear-gradient(90deg,#ffffff10,#ffffff30,#ffffff10)}
+.regchip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 12px;min-width:112px;border-radius:14px;background:#0a1226;border:1px solid var(--line2);text-align:center;font-size:.84rem}
+.regchip .ri{font-size:1.3rem}.regchip small{color:var(--mu);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+.regchip.on{border-color:var(--g);background:linear-gradient(160deg,#1fd19722,#0a1226);box-shadow:0 0 0 1px #1fd19755}
+.regchip.tgt{border-color:var(--y);background:linear-gradient(160deg,#f7c94822,#0a1226)}
+.regchip.nx{border-style:dashed;border-color:#4f8cff66}
+/* funcionários */
+.stat.staff{position:relative;padding-top:18px}.stat.staff .sav{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:#4f8cff1f;border:1px solid #4f8cff44;margin-bottom:8px}
+.stat.staff b{font-size:1.05rem}
+@media(max-width:700px){.top .row{flex-wrap:wrap;justify-content:flex-start;width:100%}.top .row>*{flex:0 1 auto;min-width:0}.top button{padding:8px 12px;font-size:.85rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:12px;gap:10px;flex-direction:column;align-items:flex-start}.kpi .ki{width:36px;height:36px}.kpi .kt{width:100%}.card{padding:20px}.regchip{min-width:90px}}
+.gver{background:#0b1326cc;border:1px solid var(--line2);padding:3px 10px;border-radius:99px;opacity:.9}
 </style>
 </head>
 <body>
@@ -176,6 +248,8 @@ const SB = supabase.createClient("https://rxsvqblovrwaoszimvcp.supabase.co","sb_
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl = n => Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const cmpN=(v,d=1)=>{const a=Math.abs(v),f=(x,u)=>x.toLocaleString("pt-BR",{maximumFractionDigits:d})+u;return a>=1e12?f(v/1e12," tri"):a>=1e9?f(v/1e9," bi"):a>=1e6?f(v/1e6," mi"):a>=1e4?f(v/1e3," mil"):Math.round(v).toLocaleString("pt-BR")};
+const brlc=n=>{const v=Number(n)||0,a=Math.abs(v),sg=v<0?"−":"";return sg+"R$ "+(a>=1e4?cmpN(a,a>=1e6?1:0):Math.round(a).toLocaleString("pt-BR"))};
 const IDEO = {"extrema-esquerda":"Extrema-esquerda","esquerda":"Esquerda","centro-esquerda":"Centro-esquerda","centro":"Centro","centro-direita":"Centro-direita","direita":"Direita","extrema-direita":"Extrema-direita"};
 const AXIS = {"extrema-esquerda":-9,"esquerda":-6,"centro-esquerda":-3,"centro":0,"centro-direita":3,"direita":6,"extrema-direita":9};
 const PROF = {ativista:"Ativista",empresario:"Empresário(a)",sindicalista:"Sindicalista",jurista:"Jurista",militar:"Militar",religioso:"Líder religioso",academico:"Acadêmico(a)",comunicador:"Comunicador(a)",servidor_publico:"Servidor(a) público(a)",profissional_saude:"Profissional da saúde",agricultor:"Agricultor(a)",outro:"Cidadão comum"};
@@ -233,17 +307,45 @@ function authView(signup=false){
 
 /* ---------- HUB ---------- */
 let _back=null,_open=false,ivMin=false,_ivHere=false;
-const GAME_VERSION="1.15.2";
+const GAME_VERSION="1.16.0";
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button>${world?`<button class="sec" id="leave" title="Voltar ao menu inicial sem sair da conta">🏠 Menu inicial</button>`:""}<button class="sec" id="out">Sair</button></div></div>`}
 
 const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["chat","💬","Conversas"],["rede","📣","Palanque"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["intl","🌐","Relações Exteriores"],["city","🏙️","Câmara Municipal"],["state","🏢","Assembleia"],["metrics","📊","Indicadores"],["pres","🎖️","Presidentes"]];
+const ICO={
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+ fin:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 6l2-3h6l2 3"/>',
+ people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.5 2.1 4.5 4.9"/>',
+ parties:'<path d="M3 21h18"/><path d="M5 21V10M9.7 21V10M14.3 21V10M19 21V10"/><path d="M2.5 10L12 4l9.5 6z"/>',
+ myparty:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z"/>',
+ moves:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>',
+ allies:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1-1"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
+ rede:'<path d="M3 10v4h3l7 4.5V5.5L6 10z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M19.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+ elec:'<rect x="4" y="11" width="16" height="9" rx="1.5"/><path d="M8 11V4h8v7"/><path d="M10 7l1.5 1.5L14 6"/>',
+ congress:'<path d="M12 4v16"/><path d="M6 20h12"/><path d="M5 8h14"/><path d="M5 8l-3 6a3 3 0 0 0 6 0z"/><path d="M19 8l-3 6a3 3 0 0 0 6 0z"/>',
+ gov:'<path d="M3 21h18"/><path d="M5 21V10h14v11"/><path d="M12 10V3l5 2-5 2"/><path d="M9 14v3M15 14v3"/>',
+ intl:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+ city:'<path d="M2 21h20"/><path d="M4 21V9l5-3v15"/><path d="M9 21V4l7 3v14"/><path d="M16 21v-8l4 2v6"/><path d="M12 9v.01M12 12v.01M12 15v.01"/>',
+ state:'<rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2"/><path d="M10 21v-4h4v4"/>',
+ metrics:'<path d="M3 20h18"/><path d="M6 20v-7M11 20V5M16 20v-10M21 20v-4"/>',
+ pres:'<path d="M8 3l4 6 4-6"/><circle cx="12" cy="15" r="6"/><path d="M12 12.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>',
+ manage:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>',
+ h_play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',
+ h_servers:'<rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/>',
+ h_friends:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M19 8v6M16 11h6"/>',
+ h_settings:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2"/><path d="M3 9h15a3 3 0 0 0 3-3"/>',
+ coins:'<ellipse cx="9" cy="7" rx="6" ry="2.5"/><path d="M3 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7"/><path d="M9 16.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4c0-1.4-2.7-2.5-6-2.5"/>',
+ trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+ receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'};
+const svgI=k=>ICO[k]?`<svg viewBox="0 0 24 24">${ICO[k]}</svg>`:"";
 const HTABS=[["h_play","🎮","Jogar"],["h_servers","🌐","Meus servidores"],["h_friends","👥","Amigos"],["h_settings","⚙️","Configurações"]];
 function header(extra="",back=null,tab=null){
   _open=!!tab;
   if(tab&&world&&!tab.startsWith("h_")&&!_ivHere&&tab!=="parties"&&me){const ap=activeApp();if(ap&&ap.status!=="pendente_lider")extra=`<button class="ivb" id="ivb">${ivbText(ap)}</button>`+extra}
   if(tab&&world&&!tab.startsWith("h_")&&!extra.includes('id="clk"'))extra=`<span class="clock" id="clk">📅 ${esc(fmtGame())}</span>`+extra;
   const owner=!!staffLv();
-  return header0(extra,back)+(tab?`<div class="shell"><aside class="nav">${(tab.startsWith("h_")?HTABS:TABS.concat(owner?[["manage","⚙️","Gerenciar"]]:[])).map(([k,i,l])=>`<a data-tab="${k}" class="${k===tab?"on":""}"><span>${i}</span>${l}${k==="chat"||k==="rede"?`<b class="nb" data-nb="${k}" style="${NB[k]?"":"display:none"}">${NB[k]>98?"99+":NB[k]||""}</b>`:""}</a>`).join("")}</aside><main>${tab.startsWith("h_")?"":noticeBar()+liveBtn()}`:"");
+  return header0(extra,back)+(tab?`<div class="shell"><aside class="nav">${(tab.startsWith("h_")?HTABS:TABS.concat(owner?[["manage","⚙️","Gerenciar"]]:[])).map(([k,i,l])=>`<a data-tab="${k}" class="${k===tab?"on":""}"><span class="ni">${ICO[k]?svgI(k):i}</span>${l}${k==="chat"||k==="rede"?`<b class="nb" data-nb="${k}" style="${NB[k]?"":"display:none"}">${NB[k]>98?"99+":NB[k]||""}</b>`:""}</a>`).join("")}</aside><main>${tab.startsWith("h_")?"":noticeBar()+liveBtn()}`:"");
 }
 function staffLv(){if(!world||world.mode!=="server")return null;if(world.owner_id===user.id)return "dono";const m=W.world===world.id&&(W.mods||[]).find(x=>x.user_id===user.id);return m?m.level:null}
 const seenKey=()=>"sn_seen_"+world.id;
@@ -341,6 +443,10 @@ async function creator(){
   };
 }
 
+function kpi(ic,col,label,val,full,sub,bar){return `<div class="kpi" style="--kc:${col}"><div class="ki">${svgI(ic)}</div><div class="kt"><span>${label}</span><b title="${esc(full)}">${val}</b>${bar!=null?`<div class="kbar"><i style="width:${Math.max(0,Math.min(100,bar))}%"></i></div>`:""}${sub?`<small title="${esc(sub)}">${sub}</small>`:""}</div></div>`}
+function kpis(c){const bal=c.salary-c.expenses,sp=Number(c.supporters)||0,rp=Number(c.reputation)||0;
+  return `<div class="kpis">${kpi("coins","#1fd197","Dinheiro",brlc(c.money),brl(c.money),brl(c.money))}${kpi("wallet","#4f8cff","Salário mensal",brlc(c.salary),brl(c.salary),"por mês de jogo")}${kpi("people","#a78bfa","Apoiadores",cmpN(sp),sp.toLocaleString("pt-BR"),sp.toLocaleString("pt-BR")+" pessoas")}
+  ${kpi("myparty",rp>=60?"#1fd197":rp>=30?"#f7c948":"#f05252","Reputação",rp+"/100",rp+"/100","",rp)}${kpi("receipt","#f59e0b","Custo de vida",brlc(c.expenses),brl(c.expenses),"último mês")}${kpi("trend",bal>=0?"#1fd197":"#f05252","Saldo por mês",(bal>=0?"+":"")+brlc(bal),brl(bal),"salário − custo de vida")}</div>`}
 function profile(c){
   const mine=c.user_id===user.id,owner=!!staffLv();
   const date=fmtGame();
@@ -348,7 +454,7 @@ function profile(c){
    <h2>${esc(c.full_name)}</h2>${uname(c)}<div style="margin:6px 0"><span class="tag">${esc(CARGO[c.role]||c.role)}</span><span class="tag b">${esc(IDEO[c.ideology])}</span>${profOn()?`<span class="tag b">${esc(PROF[c.political_profile])}</span>`:""}</div>
    <div class="muted">📍 ${esc(c.city_name)} — ${esc(c.state_uf)}</div><div id="aff" style="margin-top:12px"></div></div></div>
    <p style="margin-top:16px">${esc(c.description||"Sem descrição.")}</p>
-   <div class="stats"><div class="stat"><b>${brl(c.salary)}</b><span>Salário mensal</span></div><div class="stat"><b>${brl(c.money)}</b><span>Dinheiro</span></div><div class="stat"><b>${c.supporters.toLocaleString("pt-BR")}</b><span>Apoiadores</span></div><div class="stat"><b>${c.reputation}/100</b><span>Reputação</span></div><div class="stat"><b>${brl(c.expenses)}</b><span>Custo de vida (último mês)</span></div><div class="stat"><b>${brl(c.salary-c.expenses)}</b><span>Saldo por mês de jogo</span></div></div>
+   ${kpis(c)}
    <div class="row" style="margin-top:20px">${mine?"":`<button class="dng" id="rp">Denunciar perfil</button>`}${!mine&&c.user_id&&me?`<button class="sec" id="pix">💸 Enviar dinheiro</button>`:""}${owner?`<button class="sec" id="mg">⚙️ Gerenciar servidor</button>`:""}${mine?"":`<button id="bk">Meu perfil</button>`}</div>${mine?`<div id="scbox"></div><div id="tutbox"></div>`+actPanel():""}</div><div id="traj"></div>
    <p class="muted" style="margin-top:14px;text-align:center">Mundo: ${esc(world.name)}</p>`);
   bindHeader();
@@ -475,7 +581,7 @@ async function manage(sub){
   const [{data:mem},{data:chars}]=await Promise.all([SB.from("world_members").select("*").eq("world_id",world.id).order("joined_at"),SB.from("characters").select("user_id,full_name,city_name,state_uf").eq("world_id",world.id),loadW(true)]);
   const cm=Object.fromEntries((chars||[]).map(c=>[c.user_id,c])),mods=W.mods||[],modOf=u=>mods.find(m=>m.user_id===u);
   const nm=u=>esc(cm[u]?.full_name||(PR[u]?"@"+PR[u].username:"Jogador"));
-  const tabs=[["membros","👥 Membros",lv==="dono"],["mods","🛡️ Moderadores",lv==="dono"],["avisos","📢 Avisos",true],["tempo","⏱️ Tempo",lv==="dono"||lv==="lider"],["espaco","💾 Espaço",true]].filter(t=>t[2]);
+  const tabs=[["membros","👥 Membros",lv==="dono"],["mods","🛡️ Moderadores",lv==="dono"],["avisos","📢 Avisos",true],["tempo","⏱️ Tempo",lv==="dono"||lv==="lider"],["espaco","💾 Espaço",true],["absoluto","⚡ Poder absoluto",lv==="dono"||!!(modOf(user.id)||{}).can_absolute]].filter(t=>t[2]);
   if(!tabs.find(t=>t[0]===sub))sub=tabs[0][0];
   const LV={dono:"Dono",lider:"Moderador líder",assistente:"Moderador assistente"};
   let body="";
@@ -484,8 +590,8 @@ async function manage(sub){
     <div class="card" style="margin-top:20px;border-color:#7f1d1d"><h3>Zona de perigo</h3><p class="muted" style="margin:6px 0 14px">Excluir o servidor apaga todos os personagens e dados dele. Não dá para desfazer.</p><button class="dng" id="del">Excluir servidor</button></div>`;
   }else if(sub==="mods"){
     const cand=(mem||[]).filter(m=>m.role!=="owner"&&!modOf(m.user_id));
-    body=`<p class="muted">Até 5 moderadores. <b>Assistente</b>: envia avisos. <b>Líder</b>: envia avisos e controla o tempo do jogo.</p>
-    <div class="card list" style="margin-top:14px">${mods.map(m=>`<div style="cursor:default"><div style="flex:1"><b>${nm(m.user_id)}</b><div class="muted">${LV[m.level]}</div></div><select data-lvl="${m.user_id}" style="width:auto"><option value="assistente" ${m.level==="assistente"?"selected":""}>Assistente</option><option value="lider" ${m.level==="lider"?"selected":""}>Líder</option></select><button class="dng" data-unmod="${m.user_id}">Remover</button></div>`).join("")||empty("Nenhum moderador nomeado.")}</div>
+    body=`<p class="muted">Até 5 moderadores. <b>Assistente</b>: envia avisos. <b>Líder</b>: envia avisos e controla o tempo do jogo. <b>⚡ Poder absoluto</b>: mudanças radicais no país, só enquanto o moderador for presidente da República.</p>
+    <div class="card list" style="margin-top:14px">${mods.map(m=>`<div style="cursor:default"><div style="flex:1"><b>${nm(m.user_id)}</b><div class="muted">${LV[m.level]}</div><label class="opt" style="padding:4px 0 0;font-size:.85rem"><input type="checkbox" data-abs="${m.user_id}" ${m.can_absolute?"checked":""}>⚡ Poder absoluto (só enquanto for presidente)</label></div><select data-lvl="${m.user_id}" style="width:auto"><option value="assistente" ${m.level==="assistente"?"selected":""}>Assistente</option><option value="lider" ${m.level==="lider"?"selected":""}>Líder</option></select><button class="dng" data-unmod="${m.user_id}">Remover</button></div>`).join("")||empty("Nenhum moderador nomeado.")}</div>
     ${mods.length<5?(cand.length?`<div class="card" style="margin-top:18px"><h3>Nomear moderador (${mods.length}/5)</h3><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>Membro</label><select id="mu">${cand.map(m=>`<option value="${m.user_id}">${nm(m.user_id)}</option>`).join("")}</select></div><div><label>Nível</label><select id="ml"><option value="assistente">Assistente (só avisos)</option><option value="lider">Líder (avisos e tempo)</option></select></div><button id="madd" style="flex:none">Nomear</button></div></div>`:empty("Não há outros membros para nomear."))
     :`<p class="muted" style="margin-top:14px">Limite de 5 moderadores atingido.</p>`}`;
   }else if(sub==="avisos"){
@@ -493,6 +599,8 @@ async function manage(sub){
     <h3 style="margin:26px 0 12px">Avisos enviados</h3><div class="card list">${(W.notices||[]).map(n=>`<div style="cursor:default;align-items:flex-start"><div style="flex:1"><div><span class="tag ${n.author_role==="Dono"?"":"b"}">${n.author_role==="Dono"?"👑 Dono":"🛡️ Moderador"}</span><b>${esc(n.author_name)}</b> <span class="muted">· ${n.game_date?dshort(n.game_date):""}</span></div><p style="margin-top:4px">${esc(n.body)}</p></div>${lv==="dono"||n.author_id===user.id?`<button class="sec" data-ndel="${n.id}">Apagar</button>`:""}</div>`).join("")||empty("Nenhum aviso ainda.")}</div>`;
   }else if(sub==="espaco"){
     body=`<div class="card" id="usebox"><p class="muted">Medindo o espaço...</p></div>`;
+  }else if(sub==="absoluto"){
+    body=`<div id="absbox"><div class="card"><p class="muted">Carregando...</p></div></div>`;
   }else{
     const sp=Number(world.year_real_days);
     body=`<div class="card"><h3>Velocidade do tempo</h3><p class="muted" style="margin-top:4px">Hoje: 1 ano de jogo = <b>${sp} dias reais</b> (1 mês ≈ ${(sp*24/12).toFixed(0)} h). A data atual do jogo é mantida.</p><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>1 ano de jogo dura</label><select id="tsp">${[4,6,7,12,14].map(d=>`<option value="${d}" ${d===sp?"selected":""}>${d} dias reais</option>`).join("")}</select></div><button id="tspb" style="flex:none">Aplicar velocidade</button></div></div>
@@ -502,6 +610,7 @@ async function manage(sub){
   bindHeader();
   document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>manage(b.dataset.sub));
   if(sub==="espaco")usageBox();
+  if(sub==="absoluto")absoluteBox();
   const rpc=async(fn,args,after)=>{const r=await SB.rpc(fn,args);if(r.error){toast(r.error.message);return null}if(r.data?.msg)toast(r.data.msg,true);after&&after(r.data);return r.data};
   if(sub==="membros"){
     const rm=(uid,ban)=>{const c=cm[uid];modal(ban?"Banir jogador":"Expulsar jogador",`<p class="muted" style="margin-top:8px">${esc(c?c.full_name:"Este jogador")} perderá o personagem neste servidor${ban?" e não poderá voltar":", mas poderá entrar de novo"}.</p>`,async()=>{const r=await SB.rpc("kick_member",{p_world:world.id,p_user:uid,p_ban:ban});if(r.error)throw r.error;if(modOf(uid))await SB.rpc("mod_set",{p_world:world.id,p_user:uid,p_level:null});toast("Jogador removido.",true);manage("membros")},ban?"Banir":"Expulsar")};
@@ -512,6 +621,7 @@ async function manage(sub){
     if($("#madd"))$("#madd").onclick=()=>rpc("mod_set",{p_world:world.id,p_user:$("#mu").value,p_level:$("#ml").value},()=>manage("mods"));
     document.querySelectorAll("[data-lvl]").forEach(s=>s.onchange=()=>rpc("mod_set",{p_world:world.id,p_user:s.dataset.lvl,p_level:s.value},()=>manage("mods")));
     document.querySelectorAll("[data-unmod]").forEach(b=>b.onclick=()=>rpc("mod_set",{p_world:world.id,p_user:b.dataset.unmod,p_level:null},()=>manage("mods")));
+    document.querySelectorAll("[data-abs]").forEach(x=>x.onchange=async()=>{const r=await SB.rpc("mod_set_absolute",{p_world:world.id,p_user:x.dataset.abs,p_on:x.checked});if(r.error){x.checked=!x.checked;return toast(r.error.message)}toast(x.checked?"Permissão concedida.":"Permissão retirada.",true);await loadW(true)});
   }else if(sub==="avisos"){
     $("#nb").oninput=()=>$("#nc").textContent=$("#nb").value.length+"/300";
     $("#nsend").onclick=()=>{const t=$("#nb").value.trim();if(!t)return toast("Escreva a mensagem.");rpc("notice_post",{p_world:world.id,p_body:t},()=>manage("avisos"))};
@@ -682,7 +792,7 @@ async function partyExtras(pid,mine){
     h+=`<div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">${canFed?`<button class="sec" id="fprop">🤝 Propor federação</button>`:""}${C.length?`<button class="sec" id="frep">💰 Repassar para campanha</button>`:""}</div>`;
     if(!canFed&&!fed&&p.status!=="registrado")h+=`<p class="muted" style="margin-top:10px">O partido precisa estar registrado para formar federações.</p>`;
   }
-  if(!d.is_real&&mine)h+=`<div id="pfund"></div>`;
+  if(!d.is_real&&mine)h+=`<div id="pfund"></div><div id="pstaff"></div>`;
   if(!d.is_real&&mine){
     h+=`<h3 style="margin:30px 0 14px">Caixa do partido</h3><div class="card">${L.length?`<div class="list">${L.map(l=>`<div style="cursor:default;justify-content:space-between"><span><span class="muted">${fdt(l.game_date)}</span> · ${esc(l.label)}</span><b style="color:var(--${l.amount<0?"r":"g"})">${brl(l.amount)}</b></div>`).join("")}</div>`:`<p class="muted">Sem movimentações ainda.</p>`}<p class="muted" style="margin-top:12px;font-size:.9rem">O caixa recebe o fundo partidário todo mês (5% dividido igualmente entre os partidos e 95% pelos votos para deputado federal), além das contribuições e militância dos filiados. A manutenção de ${brl(800)} sai do caixa; se faltar dinheiro, o presidente paga a diferença.</p></div>`;
   }
@@ -690,6 +800,7 @@ async function partyExtras(pid,mine){
   el.innerHTML=h;
   const re=()=>mine?myPartyView():partyDetail(pid);
   if($("#pfund"))partyFundBox(re);
+  if($("#pstaff"))partyStaffBox(re);
   document.querySelectorAll("[data-fy],[data-fn]").forEach(b=>b.onclick=async()=>{const yes=!!b.dataset.fy;const r=await SB.rpc("fed_respond",{p_world:world.id,p_invite:b.dataset.fy||b.dataset.fn,p_accept:yes});if(r.error)return toast(r.error.message);toast(r.data.msg,true);re()});
   if($("#fprop")){const others=W.parties.filter(x=>x.id!==pid&&(x.is_real||x.status==="registrado")).sort((a,b)=>a.acronym.localeCompare(b.acronym));
     $("#fprop").onclick=()=>modal("Propor federação",`<p class="muted" style="margin-top:8px">A federação dura 4 anos. Os partidos lançam um único candidato a presidente, governador, senador e prefeito e somam votos na divisão das vagas de deputado e vereador. Partidos reais só aceitam se a ideologia for próxima; partidos de jogadores recebem um convite.</p><label>Partido</label><select id="fp">${others.map(x=>`<option value="${x.id}">${esc(x.acronym)} · ${esc(IDEO[x.ideology]||"")}</option>`).join("")}</select>`,async m=>{const r=await SB.rpc("fed_propose",{p_world:world.id,p_target:m.querySelector("#fp").value});if(r.error)throw r.error;toast(r.data.msg,true);re()},"Propor")}
@@ -700,6 +811,54 @@ const PFA=[["panfletos","📄","Panfletagem em massa","Militantes distribuem mat
  ["caravana","🚌","Caravana de ônibus","Ônibus de militantes percorrem os estados escolhidos (R$ 25 mil por estado). Reforça a campanha do partido nesses estados."],
  ["ato","✊","Ato nacional do partido","Manifestação conjunta com toda a militância. Mais apoiadores, chance de +1 de reputação e notícia na imprensa."],
  ["tv","📺","Propaganda na TV e no rádio","Inserções em rede nacional. O maior alcance, para filiados e candidaturas."]];
+const REG_ORDER=["anarcocomunismo","socialismo","social_democracia","capitalismo","anarcocapitalismo","fascismo"];
+const MLAB={saude:"Saúde",educacao:"Educação",seguranca:"Segurança",economia:"Economia",infraestrutura:"Infraestrutura",mobilidade:"Mobilidade",meio_ambiente:"Meio ambiente",social:"Social"};
+async function regimeBox(){
+  const el=$("#regbox");if(!el)return;
+  const {data:r,error}=await SB.rpc("regime_info",{p_world:world.id});if(error||!r||!$("#regbox"))return;
+  const R=Object.fromEntries((r.regimes||[]).map(x=>[x.id,x])),cur=R[r.regime]||{},tg=r.target?R[r.target]:null;
+  const eff=x=>Object.entries(x.metrics||{}).map(([k,v])=>`<span class="tag ${v>0?"g":"r"}">${MLAB[k]||k} ${v>0?"+":""}${v}</span>`).join("")||`<span class="muted">referência</span>`;
+  const chip=id=>{const x=R[id]||{};const on=id===r.regime,nx=(r.next||[]).includes(id),tgt=id===r.target;
+    return `<div class="regchip ${on?"on":""} ${tgt?"tgt":""} ${nx?"nx":""}" title="${esc(x.info||"")}"><span class="ri">${x.icon||""}</span><b>${esc(x.label||id)}</b>${on?`<small>atual</small>`:tgt?`<small>em transição</small>`:nx?`<small>vizinho</small>`:x.radical?`<small>ruptura</small>`:""}</div>`};
+  el.innerHTML=`<div class="card" style="margin-bottom:18px"><div class="mh" style="align-items:flex-start;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><span class="muted">Regime do país</span><h2 style="margin:4px 0">${cur.icon||""} ${esc(cur.label||r.regime)}</h2><p class="muted">${esc(cur.info||"")}</p>${r.since?`<p class="muted" style="margin-top:6px;font-size:.88rem">Desde ${fdt(r.since)}</p>`:""}</div>
+   <div style="min-width:220px"><span class="muted">Base do governo na Câmara</span><h3 style="margin:4px 0">${String(r.coalition).replace(".",",")}%</h3><span class="muted">Aprovação: ${Math.round(r.approval)}%</span></div></div>
+   <div class="regline">${REG_ORDER.slice(0,5).map(chip).join('<i class="regsep"></i>')}</div><div class="regline" style="margin-top:8px;justify-content:center">${chip("fascismo")}</div>
+   ${tg?`<div style="margin-top:16px"><div class="mh"><b>Transição para ${tg.icon} ${esc(tg.label)}</b><b>${r.progress}%</b></div><div class="bar lg" style="margin-top:8px"><i style="width:${r.progress}%;background:linear-gradient(90deg,var(--b),var(--g))"></i></div><p class="muted" style="margin-top:6px;font-size:.88rem">Ao concluir: ${eff(tg)}</p></div>`:""}
+   ${r.is_president?`<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><b>Reformas do presidente</b><p class="muted" style="margin:6px 0 10px;font-size:.9rem">Uma reforma por mês do jogo. Cada uma avança a transição conforme sua base na Câmara e sua aprovação, e custa 2 pontos de aprovação (4 nas rupturas). Rupturas (anarquismos e regime autoritário) exigem 60% de aprovação e 40% da Câmara.</p>
+     <div class="row" style="align-items:flex-end"><div><label>Rumo</label><select id="rgt">${(r.next||[]).map(id=>`<option value="${id}" ${id===r.target?"selected":""}>${R[id].icon} ${esc(R[id].label)}${R[id].radical?" (ruptura)":""}</option>`).join("")}</select></div><button id="rgo" style="flex:none">📜 Enviar reforma</button>${r.target?`<button class="sec" id="rgx" style="flex:none">Abandonar</button>`:""}</div></div>`:`<p class="muted" style="margin-top:14px;font-size:.9rem">Só o presidente da República muda o regime, uma reforma por mês, e apenas para um regime vizinho do atual.</p>`}</div>`;
+  const reload=()=>govView();
+  if($("#rgo"))$("#rgo").onclick=()=>{const t=$("#rgt").value,x=R[t];modal(`Reforma rumo a ${x.label}`,`<p class="muted" style="margin-top:8px">${esc(x.info)}</p><p style="margin-top:8px">Ao concluir a transição: ${eff(x)}</p>${r.target&&r.target!==t?`<p style="margin-top:8px;color:var(--y)">Mudar de rumo zera o progresso atual (${r.progress}%).</p>`:""}`,async()=>{const q=await SB.rpc("regime_reform",{p_world:world.id,p_target:t});if(q.error)throw q.error;toast(q.data.msg,true);reload()},"Enviar reforma")};
+  if($("#rgx"))$("#rgx").onclick=()=>modal("Abandonar transição",`<p class="muted" style="margin-top:8px">O progresso de ${r.progress}% será perdido.</p>`,async()=>{const q=await SB.rpc("regime_cancel",{p_world:world.id});if(q.error)throw q.error;toast(q.data.msg,true);reload()},"Abandonar");
+}
+async function absoluteBox(){
+  const el=$("#absbox");if(!el)return;
+  const [{data:r,error},{data:io}]=await Promise.all([SB.rpc("regime_info",{p_world:world.id}),SB.rpc("intl_overview",{p_world:world.id})]);
+  if(error){el.innerHTML=`<div class="card"><p>${esc(error.message)}</p></div>`;return}
+  if(!r.can_absolute){el.innerHTML=`<div class="card"><h3>⚡ Poder absoluto</h3><p class="muted" style="margin-top:6px">Você tem a permissão, mas como moderador só pode usá-la enquanto for presidente da República.</p></div>`;return}
+  const R=r.regimes||[];
+  el.innerHTML=`<div class="card" style="border-color:#b91c1c"><h3>⚡ Poder absoluto</h3><p class="muted" style="margin-top:6px">Mudanças radicais e imediatas no país, sem passar pelo Congresso. Tudo sai na imprensa do jogo. Use com cuidado.</p></div>
+  <div class="grid" style="margin-top:16px">
+   <div class="stat"><b>🏛️ Trocar o regime</b><span>Muda o regime na hora, com todos os efeitos nos indicadores e nas relações exteriores. Atual: ${esc((R.find(x=>x.id===r.regime)||{}).label||r.regime)}.</span><select id="abr" style="margin-top:10px">${R.filter(x=>x.id!==r.regime).map(x=>`<option value="${x.id}">${x.icon} ${esc(x.label)}</option>`).join("")}</select><button id="abrb" class="dng" style="margin-top:10px">Impor regime</button></div>
+   <div class="stat"><b>📊 Aprovação do governo federal</b><span>Define a aprovação do presidente (5 a 95%). Hoje: ${Math.round(r.approval)}%.</span><input id="aba" type="number" min="5" max="95" value="${Math.round(r.approval)}" style="margin-top:10px"><button id="abab" class="dng" style="margin-top:10px">Definir aprovação</button></div>
+   <div class="stat"><b>🌐 Relação com um país</b><span>Define a relação diplomática (0 a 100).</span><select id="abc" style="margin-top:10px">${((io&&io.countries)||[]).map(c=>`<option value="${c.code}">${c.flag} ${esc(c.name)} (${c.relation})</option>`).join("")}</select><input id="abv" type="number" min="0" max="100" value="50" style="margin-top:8px"><button id="abcb" class="dng" style="margin-top:10px">Definir relação</button></div>
+  </div>`;
+  const go=(kind,value,country,txt)=>modal("Confirmar",`<p class="muted" style="margin-top:8px">${txt}</p>`,async()=>{const q=await SB.rpc("absolute_action",{p_world:world.id,p_kind:kind,p_value:String(value),p_country:country||null});if(q.error)throw q.error;toast(q.data.msg,true);absoluteBox()},"Confirmar");
+  $("#abrb").onclick=()=>{const x=R.find(y=>y.id===$("#abr").value);go("regime",x.id,null,`Impor ${esc(x.label)} imediatamente? ${esc(x.info)}`)};
+  $("#abab").onclick=()=>go("aprovacao",$("#aba").value,null,`Definir a aprovação do governo federal em ${esc($("#aba").value)}%?`);
+  $("#abcb").onclick=()=>go("relacao",$("#abv").value,$("#abc").value,`Definir a relação com ${esc($("#abc").selectedOptions[0].textContent)} em ${esc($("#abv").value)}?`);
+}
+const STARS5=n=>"★".repeat(n)+"☆".repeat(5-n);
+async function partyStaffBox(re){
+  const el=$("#pstaff");if(!el)return;
+  const {data:d,error}=await SB.rpc("party_staff_info",{p_world:world.id});if(error||!d||!$("#pstaff"))return;
+  const K=Object.fromEntries((d.kinds||[]).map(k=>[k.kind,k])),taken=new Set((d.staff||[]).map(x=>x.kind));
+  el.innerHTML=`<h3 style="margin:30px 0 6px">👔 Funcionários do partido</h3><p class="muted" style="margin-bottom:12px">Profissionais contratados recebem salário todo mês do caixa (folha atual: <b>${brl(d.payroll)}</b>). Se faltar dinheiro, pedem demissão. ${d.can_hire?"Você pode contratar e demitir.":"Só o presidente e os avaliadores (RH) contratam."}</p>
+  ${(d.staff||[]).length?`<div class="grid">${d.staff.map(x=>{const k=K[x.kind]||{};return `<div class="stat staff"><div class="sav">${k.icon||"👤"}</div><b>${esc(x.name)}</b><span>${esc(k.label||x.kind)} · <span style="color:var(--y)">${STARS5(x.skill)}</span></span><div class="muted" style="margin:6px 0">${esc(k.info||"")}</div><div class="mh"><span class="muted">${brl(x.salary)}/mês · desde ${fdt(x.hired)}</span>${d.can_hire?`<button class="dng sm2" data-sfire="${x.id}">Demitir</button>`:""}</div></div>`}).join("")}</div>`:`<div class="card"><p class="muted">Nenhum funcionário ainda.</p></div>`}
+  <h3 style="margin:24px 0 6px">Candidatos às vagas</h3><p class="muted" style="margin-bottom:12px">Novos candidatos chegam todo mês do jogo (próxima leva em ${fdt(d.next_pool)}). Só uma pessoa por função.</p>
+  ${(d.pool||[]).length?`<div class="grid">${d.pool.map(x=>{const k=K[x.kind]||{};return `<div class="stat staff"><div class="sav">${k.icon||"👤"}</div><b>${esc(x.name)}</b><span>${esc(k.label||x.kind)} · <span style="color:var(--y)">${STARS5(x.skill)}</span></span><div class="muted" style="margin:6px 0;font-style:italic">"${esc(x.pitch||"")}"</div><div class="mh"><span><b>${brl(x.salary)}</b><span class="muted">/mês</span></span>${d.can_hire?`<button class="sm2" data-shire="${x.id}" ${taken.has(x.kind)?"disabled title='Função já ocupada'":""}>Contratar</button>`:""}</div></div>`}).join("")}</div>`:`<div class="card"><p class="muted">Ninguém procurando vaga agora.</p></div>`}`;
+  el.querySelectorAll("[data-shire]").forEach(b=>b.onclick=()=>{const x=d.pool.find(y=>y.id===b.dataset.shire),k=K[x.kind];modal("Contratar",`<p class="muted" style="margin-top:8px">Contratar <b>${esc(x.name)}</b> como ${esc(k.label.toLowerCase())} por ${brl(x.salary)} por mês? O primeiro salário sai agora do caixa (${brl(d.funds)}).</p><p class="muted" style="margin-top:6px">${esc(k.info)}</p>`,async()=>{const q=await SB.rpc("party_staff_hire",{p_world:world.id,p_cand:x.id});if(q.error)throw q.error;toast(q.data.msg,true);re()},"Contratar")});
+  el.querySelectorAll("[data-sfire]").forEach(b=>b.onclick=()=>{const x=d.staff.find(y=>y.id===b.dataset.sfire);modal("Demitir",`<p class="muted" style="margin-top:8px">Desligar ${esc(x.name)} do partido?</p>`,async()=>{const q=await SB.rpc("party_staff_fire",{p_world:world.id,p_staff:x.id});if(q.error)throw q.error;toast(q.data.msg,true);re()},"Demitir")});
+}
 async function partyFundBox(re){
   const el=$("#pfund");if(!el)return;
   const {data:f,error}=await SB.rpc("party_fund_status",{p_world:world.id});
@@ -1126,6 +1285,7 @@ async function govView(){
   h+=`<div class="card" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><span class="muted">Presidente da República</span><h2 style="margin:4px 0">${esc(P.name||"—")}</h2><div class="muted">${P.party?esc(P.party)+" · ":""}${P.player?"jogador":"NPC"}${P.since?" · no cargo desde "+fdt(P.since):""}</div></div><div style="text-align:right"><span class="muted">Aprovação</span><div class="brand" style="font-size:2.6rem;color:${apCol(P.approval)}">${Number(P.approval).toFixed(0)}%</div></div></div>${apBars(P.hist)}
    <h3 style="margin:18px 0 8px">Ministros</h3>${(d.ministers||[]).length?`<div class="muted">${d.ministers.map(m=>esc(m.name)+(m.party?" ("+esc(m.party)+")":"")).join(" · ")}</div>`:`<p class="muted">Nenhum ministro jogador nomeado.</p>`}
    <p class="muted" style="margin-top:12px;font-size:.9rem">Um presidente popular aprova mais projetos e tem vetos mais difíceis de derrubar. Os partidos dos ministros formam a base do governo no Congresso.</p></div>`;
+  h+=`<div id="regbox"></div>`;
   if(mp)h+=`<div class="card" style="margin-bottom:18px;border-color:var(--b)">Você é <b>${esc(OFFN[mp.office]||mp.office)}</b>, nomeado(a) por ${esc(mp.by||"")}. Seu salário segue o cargo. <button class="sec" id="gquit" style="margin-left:10px">Pedir demissão</button></div>`;
   if(M){
     const st=M.status||{},open=(M.crises||[]).filter(c=>!c.resolved),old=(M.crises||[]).filter(c=>c.resolved).slice(0,3);
@@ -1141,7 +1301,7 @@ async function govView(){
     h+=`<p class="muted">Governadores e prefeitos jogadores também têm aprovação, verba, ações de governo e crises. Vença uma eleição para o Executivo para governar.</p>`;
   }
   if((d.executives||[]).length)h+=`<h3 style="margin:24px 0 12px">Governadores e prefeitos jogadores</h3><div class="card list">${d.executives.map(e=>`<div style="cursor:default"><div style="flex:1"><b>${esc(e.name)}</b><div class="muted">${esc(OFFN[e.office]||e.office)} · ${esc(e.place||"")}</div></div><b style="color:${apCol(e.approval)}">${Number(e.approval).toFixed(0)}%</b></div>`).join("")}</div>`;
-  view(h);bindHeader();
+  view(h);bindHeader();regimeBox();
   if(M){
     Object.entries(M.status||{}).forEach(([k,v])=>{if(!k.startsWith("g_"))return;const b=document.querySelector(`[data-ga="${k.slice(2)}"]`);if(b&&!b.disabled&&!v.available)lockBtn(b,v)});
     document.querySelectorAll("[data-ga]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await SB.rpc("gov_action",{p_world:world.id,p_kind:b.dataset.ga});if(r.error){b.disabled=false;return toast(r.error.message)}toast(r.data.msg,true);govView()});
