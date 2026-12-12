@@ -233,7 +233,7 @@ function authView(signup=false){
 
 /* ---------- HUB ---------- */
 let _back=null,_open=false,ivMin=false,_ivHere=false;
-const GAME_VERSION="1.15.0";
+const GAME_VERSION="1.15.2";
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button>${world?`<button class="sec" id="leave" title="Voltar ao menu inicial sem sair da conta">🏠 Menu inicial</button>`:""}<button class="sec" id="out">Sair</button></div></div>`}
 
 const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["chat","💬","Conversas"],["rede","📣","Palanque"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["intl","🌐","Relações Exteriores"],["city","🏙️","Câmara Municipal"],["state","🏢","Assembleia"],["metrics","📊","Indicadores"],["pres","🎖️","Presidentes"]];
@@ -1367,12 +1367,14 @@ async function electionsView(){
     }
   }else if((ph==="campanha"||ph==="segundo_turno")&&mc&&["ativo","segundo_turno"].includes(mc.status)){
     const eff=Object.entries(o.my_effort||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const weak=(o.states||[]).filter(s=>(Number((o.my_effort||{})[s.uf])||0)<15).sort((a,b)=>b.voters-a.voters);
     panel=`<div class="card"><h3>📣 Sua campanha${ph==="segundo_turno"?" no 2º turno":""}</h3>
     <div class="stats"><div class="stat"><b>${brl(mc.fund)}</b><span>Fundo eleitoral</span></div><div class="stat"><b>${brl(o.me?.money||0)}</b><span>Seu dinheiro</span></div><div class="stat"><b>${brl(mc.spent)}</b><span>Gasto na campanha</span></div><div class="stat"><b>${nfmt(Math.round(mc.national_effort))}</b><span>Presença nacional</span></div></div>
     <p class="muted" style="margin-top:12px">Os gastos saem primeiro do fundo eleitoral e depois do seu dinheiro.</p>
     <div class="row" style="margin-top:12px;align-items:flex-end"><div><label>Estado do comício</label><select id="cu">${(o.states||[]).map(s=>`<option value="${s.uf}">${s.uf} · ${nfmt(s.voters)} eleitores</option>`).join("")}</select></div><button id="cm" style="flex:none">🎤 Comício (R$ 500)</button></div>
     <div class="acts" style="margin-top:12px;justify-content:flex-start"><button class="sec" id="cp">📺 Propaganda</button><button class="sec" id="ce">🎙️ Entrevista (grátis)</button>${ph==="campanha"?`<button class="dng" id="cw">Desistir</button>`:""}</div>
-    ${eff.length?`<p class="muted" style="margin-top:14px">Sua presença por estado: ${eff.map(([u,v])=>`<span class="tag b">${u} ${Math.round(v)}</span>`).join("")}</p>`:`<p class="muted" style="margin-top:14px">Você ainda não fez comícios. Estados grandes (SP, MG, RJ, BA) valem mais votos.</p>`}</div>`;
+    ${eff.length?`<p class="muted" style="margin-top:14px">Sua presença por estado: ${eff.map(([u,v])=>`<span class="tag b">${u} ${Math.round(v)}</span>`).join("")}</p>`:`<p class="muted" style="margin-top:14px">Você ainda não fez comícios. Estados grandes (SP, MG, RJ, BA) valem mais votos.</p>`}
+    ${weak.length?`<div style="margin-top:14px;padding:12px 14px;border:1px solid var(--y);border-radius:12px"><b style="color:var(--y)">⚠️ Presença fraca em ${weak.length} de ${(o.states||[]).length} estados</b><p class="muted" style="margin-top:6px">Com menos de 15 de presença você perde terreno para os rivais, que costumam ter uns 20 em cada estado. Faça comícios nesses estados ou propaganda, que agora chega a todos eles. Do maior para o menor eleitorado:</p><div style="margin-top:8px">${weak.map(s=>`<span class="tag ${(o.my_effort||{})[s.uf]?"b":"r"}" title="${nfmt(s.voters)} eleitores">${s.uf} ${Math.round((o.my_effort||{})[s.uf]||0)}</span>`).join("")}</div></div>`:`<p style="margin-top:14px;color:var(--g)">✅ Você tem presença em todos os estados.</p>`}</div>`;
   }
   // votação
   const vr=o.vote_round,voteable=vr?C.filter(c=>c.status===(vr===1?"ativo":"segundo_turno")):[];
@@ -1401,7 +1403,7 @@ async function electionsView(){
   if($("#cm"))$("#cm").onclick=()=>run("campaign_act",{p_kind:"comicio",p_uf:$("#cu").value},$("#cm"));
   SB.rpc("action_status",{p_world:world.id}).then(({data})=>{[["#cm","e_comicio"],["#ce","e_entrevista"]].forEach(([q,k])=>{const b=$(q),v=data&&data[k];if(b&&v&&!v.available)lockBtn(b,v)})});
   if($("#ce"))$("#ce").onclick=()=>run("campaign_act",{p_kind:"entrevista"},$("#ce"));
-  if($("#cp"))$("#cp").onclick=()=>modal("Propaganda na TV e na internet",`<p class="muted" style="margin-top:8px">Cada R$ 100 rende 1 ponto de presença nacional. Mínimo de R$ 1.000.</p><label>Valor (R$)</label><input id="pa" type="number" min="1000" step="500" value="5000">`,async m=>{const r=await SB.rpc("campaign_act",{p_world:world.id,p_kind:"propaganda",p_amount:Number(m.querySelector("#pa").value)});if(r.error)throw r.error;toast(r.data.msg,true);electionsView()},"Veicular");
+  if($("#cp"))$("#cp").onclick=()=>modal("Propaganda na TV e na internet",`<p class="muted" style="margin-top:8px">Cada R$ 100 rende 1 ponto de presença nacional e 0,003 em cada estado (R$ 100 mil = +3 nos 27 estados). Quanto mais se gasta, menos cada real rende. Mínimo de R$ 1.000.</p><label>Valor (R$)</label><input id="pa" type="number" min="1000" step="500" value="5000">`,async m=>{const r=await SB.rpc("campaign_act",{p_world:world.id,p_kind:"propaganda",p_amount:Number(m.querySelector("#pa").value)});if(r.error)throw r.error;toast(r.data.msg,true);electionsView()},"Veicular");
   document.querySelectorAll("[data-vote]").forEach(b=>b.onclick=e=>{e.stopPropagation();run("cast_vote",{p_candidate:b.dataset.vote},b)});
   if($("#vb"))$("#vb").onclick=()=>run("cast_vote",{p_candidate:null},$("#vb"));
 }
@@ -1559,7 +1561,7 @@ async function officeView(office,year){
   if($("#cm")&&$("#presv")){const b=$("#cm");SB.from("campaign_effort").select("effort").eq("candidate_id",b.dataset.mc).eq("uf",b.dataset.uf).then(({data})=>{const loc=Number(data?.[0]?.effort)||0,nat=Number(b.dataset.nat)||0;if($("#presv"))$("#presv").textContent=nfmt(Math.round(loc+nat));if($("#presl"))$("#presl").textContent=`Presença (comícios ${Math.round(loc)} · mídia ${Math.round(nat)})`})}
   SB.rpc("action_status",{p_world:world.id}).then(({data})=>{[["#cm","e_comicio"],["#ce","e_entrevista"]].forEach(([q,k])=>{const b=$(q),v=data&&data[k];if(b&&v&&!v.available)lockBtn(b,v)})});
   if($("#ce"))$("#ce").onclick=()=>run("campaign_act",{p_kind:"entrevista"},$("#ce"));
-  if($("#cp"))$("#cp").onclick=()=>modal("Propaganda",`<p class="muted" style="margin-top:8px">Cada R$ 100 rende 1 ponto de presença. Mínimo de R$ 1.000.</p><label>Valor (R$)</label><input id="pa" type="number" min="1000" step="500" value="5000">`,async md=>{const x=await SB.rpc("campaign_act",{p_world:world.id,p_kind:"propaganda",p_amount:Number(md.querySelector("#pa").value)});if(x.error)throw x.error;toast(x.data.msg,true);officeView(office,year)},"Veicular");
+  if($("#cp"))$("#cp").onclick=()=>modal("Propaganda",`<p class="muted" style="margin-top:8px">Cada R$ 100 rende 1 ponto de presença geral e 0,015 de presença no estado. Quanto mais se gasta, menos cada real rende. Mínimo de R$ 1.000.</p><label>Valor (R$)</label><input id="pa" type="number" min="1000" step="500" value="5000">`,async md=>{const x=await SB.rpc("campaign_act",{p_world:world.id,p_kind:"propaganda",p_amount:Number(md.querySelector("#pa").value)});if(x.error)throw x.error;toast(x.data.msg,true);officeView(office,year)},"Veicular");
   if($("#vb"))$("#vb").onclick=()=>run("cast_vote_office",{p_office:office,p_candidate:null},$("#vb"));
   if($("#gomy"))$("#gomy").onclick=()=>scopeView(office,myScope,g);
   if($("#livebox"))liveBlock($("#livebox"),office,myScope,myScopeName);
