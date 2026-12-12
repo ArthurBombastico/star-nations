@@ -248,6 +248,51 @@ button.dng{background:linear-gradient(160deg,#3b1520,#2c0f18);border:1px solid #
 .gc-tx small{font-size:.7rem;color:var(--mu);white-space:nowrap}.gc-tx small em{font-style:normal;color:var(--y);font-weight:600}
 .row>.gclock,.top .gclock{flex:none;min-width:270px}
 @media(max-width:700px){.row>.gclock,.top .gclock{min-width:0;width:100%}}
+.ubars{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.ub{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 72px;align-items:center;gap:12px;font-size:.86rem}
+.ub span{color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ub b{text-align:right;white-space:nowrap}
+.ubt{height:10px;border-radius:99px;background:#ffffff0d;overflow:hidden}.ubt i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g),var(--b))}
+.proj{margin-top:20px;padding:20px;border-radius:18px;background:linear-gradient(160deg,#0f1b36,#0a1226);border:1px solid #ffffff14}
+.proj-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.proj-main{display:flex;gap:22px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.ring{--p:50;--c:var(--g);width:170px;height:170px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(closest-side,#0b1428 78%,transparent 79% 100%),conic-gradient(var(--c) calc(var(--p)*1%),#ffffff12 0)}
+.ring>div{text-align:center}.ring b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:1.45rem}.ring small{color:var(--mu);font-size:.78rem}
+.proj-side{flex:1;min-width:240px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pst{padding:10px 12px;border-radius:12px;background:#ffffff07;border:1px solid #ffffff10}.pst span{display:block;font-size:.72rem;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;font-weight:600}.pst b{display:block;font-size:1.15rem;margin-top:2px}.pst small{color:var(--mu);font-size:.76rem}
+.proj-sl{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:16px}@media(max-width:700px){.proj-sl{grid-template-columns:1fr}}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pchip{padding:6px 12px;border-radius:99px;background:#ffffff08;border:1px solid #ffffff14;font-size:.82rem;cursor:pointer}.pchip:hover{border-color:var(--g)}
+/* Palanque */
+.rede-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.rede-side{position:sticky;top:14px;display:flex;flex-direction:column;gap:14px}
+.rcard{padding:18px}.rcard h4{margin:0 0 10px;font-size:.95rem}
+.me-card .mc-top{display:flex;gap:12px;align-items:center}.me-card .pav,.rk .pav,.compose .pav{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#1e2a4a;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.mc-big{margin-top:14px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#1fd1971c,#4f8cff14);border:1px solid #ffffff12}
+.mc-big span,.cs-big span{display:block;font-size:.72rem;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.mc-big b{font-family:"Space Grotesk",Inter,sans-serif;font-size:1.8rem;margin-right:8px}.mc-big small,.cs-big small{display:block;color:var(--mu);font-size:.76rem}
+.mc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}.mc-grid b{display:block;font-size:1.05rem}.mc-grid span{font-size:.74rem;color:var(--mu)}
+.fdl{font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:99px;vertical-align:middle}.fdl.up{color:#4ade80;background:#4ade801a}.fdl.dn{color:#f87171;background:#f871711a}
+.rk{display:flex;gap:10px;align-items:center;padding:8px 6px;border-radius:12px;cursor:pointer}.rk:hover{background:#ffffff08}.rk .pav{width:34px;height:34px;font-size:.8rem}
+.rkn{width:22px;text-align:center;font-weight:800;color:var(--y)}.rkf{font-family:"Space Grotesk",Inter,sans-serif}
+.rinfo p{font-size:.84rem;color:var(--mu);line-height:1.55;margin-top:6px}
+.compose{padding:16px 18px;margin-bottom:14px}.cp-row{display:flex;gap:12px;align-items:flex-start}.cp-row textarea{min-height:76px;background:transparent;border:0;padding:8px 0;font-size:1.02rem;resize:vertical}.cp-row textarea:focus{box-shadow:none}
+.cp-foot{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff10;padding-top:10px;margin-top:6px}.cp-tip{font-size:.78rem;flex:1}
+.rtabs{display:flex;gap:4px;margin-bottom:14px;padding:4px;border-radius:14px;background:#0a1226;border:1px solid #ffffff10;width:max-content}
+.rtabs a{padding:8px 18px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--mu)}.rtabs a.on{background:linear-gradient(135deg,var(--g),var(--b));color:#04130d}
+.post{padding:16px 18px;border-radius:16px;transition:border-color .2s}.post:hover{border-color:#ffffff22}
+.post .pav{width:44px;height:44px}.post .pa{gap:6px;border-top:1px solid #ffffff0d;padding-top:8px;margin-top:10px}
+.post .pa a{padding:5px 12px;border-radius:99px}.post .pa a:hover{background:#f472b61a}
+.post .rep{border:1px solid #ffffff0f;background:linear-gradient(160deg,#0b1430,#0a1126)}
+.chan{margin-bottom:18px;border-radius:20px;overflow:hidden;border:1px solid #ffffff14;background:linear-gradient(165deg,#101a33,#0b1326)}
+.chan-banner{height:120px;background:radial-gradient(circle at 20% 30%,hsl(var(--h) 80% 55% / .55),transparent 60%),radial-gradient(circle at 80% 60%,hsl(calc(var(--h) + 120) 80% 55% / .45),transparent 60%),linear-gradient(135deg,#0d1a3a,#081022)}
+.chan-head{display:flex;gap:16px;align-items:flex-end;padding:0 22px;margin-top:-44px;flex-wrap:wrap}
+.chan-av .pav{width:96px;height:96px;border-radius:50%;border:4px solid #0b1326;font-size:2rem;background:#1e2a4a;display:flex;align-items:center;justify-content:center;object-fit:cover;font-weight:800}
+.chan-id{flex:1;min-width:220px;padding:50px 0 6px}
+.mc-big .fdl,.cs-big .fdl{display:inline-block;text-transform:none;letter-spacing:0;font-size:.8rem;vertical-align:middle}.chan-id h2{margin:0}
+.chan-stats{display:grid;grid-template-columns:2fr repeat(5,1fr);gap:10px;padding:18px 22px 6px}.chan-stats>div{padding:12px;border-radius:14px;background:#ffffff06;border:1px solid #ffffff0f;text-align:center}
+.chan-stats>div b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:1.2rem}.chan-stats>div span{font-size:.74rem;color:var(--mu)}
+.chan-stats .cs-big{text-align:left;background:linear-gradient(135deg,#1fd1971c,#4f8cff14)}.chan-stats .cs-big b{display:inline;font-size:1.9rem;margin-right:8px}
+.chan-note{padding:4px 22px 18px;font-size:.84rem}
+@media(max-width:980px){.rede-grid{grid-template-columns:1fr}.rede-side{position:static;order:-1}.chan-stats{grid-template-columns:repeat(3,1fr)}.chan-stats .cs-big{grid-column:1/-1}}
 .gver{background:#0b1326cc;border:1px solid var(--line2);padding:3px 10px;border-radius:99px;opacity:.9}
 </style>
 </head>
@@ -326,8 +371,8 @@ function authView(signup=false){
 
 /* ---------- HUB ---------- */
 let _back=null,_open=false,ivMin=false,_ivHere=false;
-const GAME_VERSION="1.17.1";
-function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button>${world?`<button class="sec" id="leave" title="Voltar ao menu inicial sem sair da conta">🏠 Menu inicial</button>`:""}<button class="sec" id="out">Sair</button></div></div>`}
+const GAME_VERSION="1.18.0";
+function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button>${world?`<button class="sec" id="leave" title="Voltar ao menu inicial sem sair da conta">Menu inicial</button>`:""}<button class="sec" id="out">Sair</button></div></div>`}
 
 const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["chat","💬","Conversas"],["rede","📣","Palanque"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["intl","🌐","Relações Exteriores"],["city","🏙️","Câmara Municipal"],["state","🏢","Assembleia"],["metrics","📊","Indicadores"],["pres","🎖️","Presidentes"]];
 const ICO={
@@ -1060,7 +1105,7 @@ async function chatPull(first){const ch=CHAT.ch;const {data,error}=await SB.rpc(
 // ===== Palanque (rede social) =====
 let REDE={mode:"todos"};
 const NPCB={imprensa:"📰",pesquisa:"📊",jornalista:"📰",especialista:"🎓",influenciador:"⭐",opositor:"🗣️",apoiador:"💚",eleitor:"🙋"};
-const fmtK=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1).replace(".",",")+" mil":String(n);
+const fmtK=n=>{n=Number(n)||0;const a=Math.abs(n);return a>=1e6?(n/1e6).toFixed(a>=1e7?0:1).replace(".",",")+" mi":a>=1000?(n/1000).toFixed(a>=10000?0:1).replace(".",",")+" mil":String(n)};
 const richTxt=t=>esc(t).replace(/(^|\s)([@#][\wÀ-ú]+)/g,'$1<span class="hl">$2</span>');
 function pav(p){return p.photo?`<img class="pav" src="${esc(p.photo)}" alt="">`:`<div class="pav">${p.npc?(NPCB[p.npc]||"🙋"):esc((p.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase())}</div>`}
 function postCard(p,o={}){
@@ -1081,7 +1126,7 @@ function bindPosts(reload){
   document.querySelectorAll("[data-prof]").forEach(x=>x.onclick=()=>redeProfile(x.dataset.prof));
   document.querySelectorAll("[data-pdel]").forEach(x=>x.onclick=()=>modal("Apagar post","<p>O post e as respostas a ele serão apagados.</p>",async()=>{const {error}=await SB.rpc("post_delete",{p_world:world.id,p_id:+x.dataset.pdel});if(error)throw error;toast("Post apagado.",true);reload()},"Apagar"));
 }
-function composer(id,ph,btn){return `<div class="card" style="margin-bottom:16px;padding:16px"><textarea id="${id}" maxlength="280" placeholder="${ph}" style="min-height:70px"></textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="muted" id="${id}c">0/280</span><button id="${id}b">${btn}</button></div></div>`}
+function composer(id,ph,btn){return `<div class="card compose"><div class="cp-row">${pav({photo:me&&me.photo_url,name:me&&me.full_name})}<textarea id="${id}" maxlength="280" placeholder="${ph}"></textarea></div><div class="cp-foot"><span class="muted" id="${id}c">0/280</span><span class="muted cp-tip">Use #temas e @pessoas · a redação avalia a repercussão</span><button id="${id}b">${btn}</button></div></div>`}
 function bindComposer(id,reply,after){const t=$("#"+id);t.oninput=()=>$("#"+id+"c").textContent=t.value.length+"/280";
   $("#"+id+"b").onclick=async()=>{const b=t.value.trim();if(!b)return;$("#"+id+"b").disabled=true;
     const {data,error}=await SB.rpc("post_create",{p_world:world.id,p_body:b,p_reply_to:reply||null});$("#"+id+"b").disabled=false;
@@ -1089,22 +1134,31 @@ function bindComposer(id,reply,after){const t=$("#"+id);t.oninput=()=>$("#"+id+"
 async function evalPost(id,after){try{const {data}=await SB.functions.invoke("avaliar-post",{body:{world_id:world.id,post_id:id}});
   if(data&&data.ok){const e=data.ai&&data.ai.efeitos||{};toast(data.ai.inadequado?"Seu post foi removido por violar as regras da rede.":`📣 Repercussão: ${fmtK(data.npc_likes||0)} curtidas${data.respostas?` e ${data.respostas} resposta${data.respostas>1?"s":""}`:""}.`,!data.ai.inadequado)}
   if($(".post"))after()}catch(e){}}
+function fdelta(n){n=Number(n)||0;return n?`<span class="fdl ${n>0?"up":"dn"}">${n>0?"▲":"▼"} ${fmtK(Math.abs(n))}</span>`:""}
 async function redeView(more){
   if(!more)view(loading("Abrindo o Palanque..."));
   const {data:d,error}=await SB.rpc("post_feed",{p_world:world.id,p_mode:REDE.mode,p_char:null,p_before:more||null});
   if(error){view(header("",null,"rede")+`<div class="card"><p>${esc(error.message)}</p></div>`);return bindHeader()}
   const P=d.posts||[];
   if(more){$("#feedmore")?.remove();$("#feed").insertAdjacentHTML("beforeend",P.map(p=>postCard(p)).join("")+(P.length===25?`<button class="sec" id="feedmore" style="width:100%">Carregar mais</button>`:""));bindPosts(()=>redeView());bindMore(P);return}
-  const S=d.suggest||[];
-  view(header("",null,"rede")+pageH("📣 Palanque","A rede social do jogo. A repercussão de cada post é avaliada pela redação (IA) e pode mexer nos seus apoiadores e na sua reputação.",`<button class="sec" id="ntfb">🔔 Avisos${NB.rede?" ("+NB.rede+")":""}</button><button class="sec" id="myprof">👤 Meu perfil</button>`)+
-    `<div style="max-width:680px">`+composer("pc","O que está acontecendo na política?","📣 Postar")+
-    `<div style="display:flex;gap:8px;margin-bottom:14px"><button class="${REDE.mode==="todos"?"":"sec"}" data-mode="todos">Para você</button><button class="${REDE.mode==="seguindo"?"":"sec"}" data-mode="seguindo">Seguindo</button></div>`+
-    (S.length?`<div class="card" style="margin-bottom:14px;padding:14px"><b>Quem seguir</b>${S.map(u=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="pn" data-prof="${u.id}" style="cursor:pointer">${esc(u.name)}${u.tag?` <span class="muted">(${esc(u.tag)})</span>`:""}</span><button class="sec" data-fol="${u.id}">Seguir</button></div>`).join("")}</div>`:"")+
-    `<div id="feed">${P.length?P.map(p=>postCard(p)).join(""):`<div class="card"><p class="muted">${REDE.mode==="seguindo"?"Siga outros jogadores para ver os posts deles aqui.":"Ninguém postou ainda. Seja o primeiro!"}</p></div>`}${P.length===25?`<button class="sec" id="feedmore" style="width:100%">Carregar mais</button>`:""}</div></div>`);
+  const S=d.suggest||[],Mn=d.mine||{},T=d.top||[];
+  view(header("",null,"rede")+pageH("📣 Palanque","A rede social do jogo. Cada post é avaliado pela redação (IA) e mexe nos seus seguidores, apoiadores e reputação.",`<button class="sec" id="ntfb">🔔 Avisos${NB.rede?" ("+NB.rede+")":""}</button><button class="sec" id="myprof">Meu canal</button>`)+
+   `<div class="rede-grid"><div class="rede-main">`+composer("pc","O que está acontecendo na política?","Postar")+
+    `<div class="rtabs"><a class="${REDE.mode==="todos"?"on":""}" data-mode="todos">Para você</a><a class="${REDE.mode==="seguindo"?"on":""}" data-mode="seguindo">Seguindo</a></div>`+
+    `<div id="feed">${P.length?P.map(p=>postCard(p)).join(""):`<div class="card"><p class="muted">${REDE.mode==="seguindo"?"Siga outros jogadores para ver os posts deles aqui.":"Ninguém postou ainda. Seja o primeiro!"}</p></div>`}${P.length===25?`<button class="sec" id="feedmore" style="width:100%">Carregar mais</button>`:""}</div></div>
+    <aside class="rede-side">
+     <div class="card rcard me-card"><div class="mc-top">${pav({photo:Mn.photo,name:Mn.name})}<div style="min-width:0"><b>${esc(Mn.name||"")}</b><div class="muted" style="font-size:.82rem">Seu canal</div></div></div>
+      <div class="mc-big"><span>Seguidores</span><b>${fmtK(Mn.followers||0)}</b>${fdelta(Mn.delta)}<small>${Mn.delta?"no último mês":"estável no último mês"}</small></div>
+      <div class="mc-grid"><div><b>${fmtK(Mn.following||0)}</b><span>seguindo</span></div><div><b>${fmtK(Mn.supporters||0)}</b><span>apoiadores</span></div><div><b>${Mn.reputation??"—"}</b><span>reputação</span></div></div>
+      <button class="sec" id="myprof2" style="width:100%;margin-top:12px">Ver meu canal</button></div>
+     ${T.length?`<div class="card rcard"><h4>🏆 Mais seguidos</h4>${T.map((u,k)=>`<div class="rk" data-prof="${u.id}"><span class="rkn">${k+1}</span>${pav({photo:u.photo,name:u.name})}<div style="min-width:0;flex:1"><b>${esc(u.name)}</b><div class="muted" style="font-size:.78rem">${u.tag?esc(u.tag):"sem partido"}${u.id===d.me?" · você":u.rival?" · rival":" · aliado"}</div></div><b class="rkf">${fmtK(u.followers||0)}</b></div>`).join("")}</div>`:""}
+     ${S.length?`<div class="card rcard"><h4>Quem seguir</h4>${S.map(u=>`<div class="rk"><div style="min-width:0;flex:1;cursor:pointer" data-prof="${u.id}"><b>${esc(u.name)}</b><div class="muted" style="font-size:.78rem">${u.tag?esc(u.tag)+" · ":""}${fmtK(u.followers||0)} seguidores</div></div><button class="sec sm2" data-fol="${u.id}">Seguir</button></div>`).join("")}</div>`:""}
+     <div class="card rcard rinfo"><h4>Como funcionam os seguidores</h4><p>Seguidores são a sua audiência no Palanque, diferente dos apoiadores (quem vota e milita por você). A audiência acompanha seus apoiadores e sua reputação, e cada post muda o número.</p><p>Quando você cresce, parte do público vem de <b>rivais</b>, ou seja, jogadores que não são do seu partido nem seus amigos. Eles também podem tirar público de você.</p></div>
+    </aside></div>`);
   bindHeader();bindComposer("pc",null,()=>redeView());bindPosts(()=>redeView());bindMore(P);
   document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{REDE.mode=b.dataset.mode;redeView()});
-  document.querySelectorAll("[data-fol]").forEach(b=>b.onclick=async()=>{const {error}=await SB.rpc("follow_toggle",{p_world:world.id,p_char:b.dataset.fol});if(error)return toast(error.message);b.textContent="Seguindo ✔";b.disabled=true});
-  $("#myprof").onclick=()=>redeProfile(d.me);
+  document.querySelectorAll("[data-fol]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const {error}=await SB.rpc("follow_toggle",{p_world:world.id,p_char:b.dataset.fol});if(error)return toast(error.message);b.textContent="Seguindo ✔";b.disabled=true});
+  $("#myprof").onclick=$("#myprof2").onclick=()=>redeProfile(d.me);
   $("#ntfb").onclick=()=>redeNotifs();
 }
 function bindMore(P){if($("#feedmore"))$("#feedmore").onclick=()=>redeView(P[P.length-1].id)}
@@ -1118,17 +1172,22 @@ async function postThread(id){
   bindHeader();bindComposer("rc",id,re);bindPosts(()=>redeView());
 }
 async function redeProfile(cid){
-  view(loading("Abrindo o perfil..."));
+  view(loading("Abrindo o canal..."));
   const {data:d,error}=await SB.rpc("post_feed",{p_world:world.id,p_mode:"perfil",p_char:cid,p_before:null});
   if(error){toast(error.message);return redeView()}
   const u=d.profile,P=d.posts||[];
-  view(header("",()=>redeView(),"rede")+`<div style="max-width:680px"><div class="card" style="margin-bottom:16px"><div style="display:flex;gap:14px;align-items:center">${pav({photo:u.photo,name:u.name})}<div style="flex:1"><h2 style="margin:0">${esc(u.name)}</h2><div class="muted">${u.handle?"@"+esc(u.handle)+" · ":""}${u.tag?esc(u.tag)+" · ":"Sem partido · "}${esc(CARGO[u.office]||u.office||"")}</div></div>
-    ${u.me?"":`<button class="${u.i_follow?"sec":""}" id="folb">${u.i_follow?"Seguindo ✔":"Seguir"}</button>`}</div>
-    <div style="display:flex;gap:18px;margin-top:12px;flex-wrap:wrap"><span><b id="folc">${u.followers}</b> seguidores</span><span><b>${u.following}</b> seguindo</span><span><b>${fmtK(u.supporters||0)}</b> apoiadores</span><span>Reputação <b>${u.reputation}</b></span></div></div>
-    ${P.length?P.map(p=>postCard(p,{reply:!!p.reply_to})).join(""):`<p class="muted">Nenhum post ainda.</p>`}</div>`);
+  view(header("",()=>redeView(),"rede")+`<div class="chan"><div class="chan-banner" style="--h:${(Array.from(u.name||"").reduce((a,c)=>a+c.charCodeAt(0),0)%360)}"></div>
+   <div class="chan-head"><div class="chan-av">${pav({photo:u.photo,name:u.name})}</div>
+    <div class="chan-id"><h2>${esc(u.name)}</h2><div class="muted">${u.handle?"@"+esc(u.handle)+" · ":""}${u.tag?`<span class="tag b">${esc(u.tag)}</span> `:"Sem partido · "}${esc(CARGO[u.office]||u.office||"")}${u.me?"":u.rival?` <span class="tag r">Rival</span>`:` <span class="tag g">Aliado</span>`}</div></div>
+    ${u.me?`<button class="sec" id="gotoprof">Editar perfil</button>`:`<button class="${u.i_follow?"sec":""}" id="folb">${u.i_follow?"Seguindo ✔":"Seguir"}</button>`}</div>
+   <div class="chan-stats"><div class="cs-big"><span>Seguidores</span><b id="folc">${nfmt(u.followers||0)}</b>${fdelta(u.followers_delta)}<small>${u.players_following||0} jogador(es) seguem este canal</small></div>
+    <div><b>${fmtK(u.following||0)}</b><span>seguindo</span></div><div><b>${fmtK(u.posts_count||0)}</b><span>posts</span></div><div><b>${fmtK(u.likes_total||0)}</b><span>curtidas recebidas</span></div><div><b>${fmtK(u.supporters||0)}</b><span>apoiadores</span></div><div><b>${u.reputation}</b><span>reputação</span></div></div>
+   <p class="muted chan-note">Seguidores são a audiência do canal no Palanque. Apoiadores são quem vota e milita. A audiência acompanha os apoiadores e a reputação e se move a cada post, inclusive entre rivais.</p></div>
+   <div style="max-width:680px">${P.length?P.map(p=>postCard(p,{reply:!!p.reply_to})).join(""):`<div class="card"><p class="muted">Nenhum post ainda.</p></div>`}</div>`);
   bindHeader();bindPosts(()=>redeProfile(cid));
+  if($("#gotoprof"))$("#gotoprof").onclick=()=>profile(me);
   if($("#folb"))$("#folb").onclick=async()=>{const {data,error}=await SB.rpc("follow_toggle",{p_world:world.id,p_char:u.id});if(error)return toast(error.message);
-    $("#folb").textContent=data.i_follow?"Seguindo ✔":"Seguir";$("#folb").className=data.i_follow?"sec":"";$("#folc").textContent=data.followers};
+    $("#folb").textContent=data.i_follow?"Seguindo ✔":"Seguir";$("#folb").className=data.i_follow?"sec":"";$("#folc").textContent=nfmt(data.followers)};
 }
 const NTK={resposta:["💬","respondeu seu post"],mencao:["📣","mencionou você"],curtida:["❤️","curtiu seu post"],seguidor:["👤","começou a seguir você"],repercussao:["📈","Repercussão do seu post"],removido:["⛔","Post removido"],imprensa:["📰","falou de você"],pix:["💸","enviou dinheiro para você"]};
 async function redeNotifs(){
@@ -1205,15 +1264,34 @@ function welcomeOnce(){let seen=false;try{seen=localStorage.getItem("sn_welcome_
 const mb=b=>b<1048576?Math.max(1,Math.round(b/1024))+" KB":(b/1048576).toFixed(b<10485760?1:0).replace(".",",")+" MB";
 async function usageBox(){const el=$("#usebox");const {data:u,error}=await SB.rpc("db_usage",{p_world:world.id});if(!$("#usebox"))return;
   if(error){el.innerHTML=`<p class="muted">${esc(error.message)}</p>`;return}
-  const pc=u.db/u.limit*100,col=pc<60?"var(--g)":pc<85?"#facc15":"#ef4444",T=(u.tables||[]).slice(0,10),mx=Math.max(1,...T.map(x=>+x.b));
+  const pc=u.db/u.limit*100,col=pc<60?"var(--g)":pc<85?"#facc15":"#ef4444",T=(u.tables||[]).slice(0,10),mx=Math.max(1,...T.map(x=>+x.b)),P=u.proj||{};
   el.innerHTML=`<h3>💾 Espaço do banco de dados</h3><p class="muted" style="margin-top:4px">Plano grátis do Supabase: até 500 MB para todo o jogo (todos os servidores juntos).</p>
     <div style="display:flex;justify-content:space-between;margin-top:14px"><b>${mb(u.db)} de ${mb(u.limit)}</b><b style="color:${col}">${pc.toFixed(1).replace(".",",")}%</b></div>
-    <div style="height:14px;border-radius:8px;background:#1e293b;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.max(pc,1)}%;background:${col}"></div></div>
+    <div class="bar lg" style="margin-top:6px"><i style="width:${Math.max(pc,1)}%;background:${col}"></i></div>
     <p class="muted" style="margin-top:8px">${u.worlds} mundo(s) no jogo · uns 15 MB são do próprio sistema e não crescem.</p>
-    <h3 style="margin-top:22px">Este servidor: ~${mb(u.world)}</h3><p class="muted" style="margin-top:4px">Estimativa, incluindo índices.</p>
-    <div style="margin-top:10px">${T.map(x=>`<div class="hb" style="margin-top:6px"><span style="min-width:170px">${esc(x.t)}</span><i style="width:${Math.max(+x.b/mx*100,1)}%"></i><b>${mb(+x.b)}</b></div>`).join("")}</div>
+    <div id="projbox"></div>
+    <h3 style="margin-top:26px">Este servidor: ~${mb(u.world)}</h3><p class="muted" style="margin-top:4px">Estimativa, incluindo índices.</p>
+    <div class="ubars">${T.map(x=>`<div class="ub"><span title="${esc(x.t)}">${esc(x.t)}</span><div class="ubt"><i style="width:${Math.max(+x.b/mx*100,1.5)}%"></i></div><b>${mb(+x.b)}</b></div>`).join("")}</div>
     <p class="muted" style="margin-top:16px;font-size:.88rem;line-height:1.6">Limpeza automática: eleições de vereador antigas são compactadas; conversas guardam 300 mensagens por canal (90 dias); o Palanque guarda até 3.000 posts; avisos, pesquisas e escândalos antigos também são apagados. Se o banco passar de 500 MB, o Supabase bloqueia novas gravações até liberar espaço ou mudar de plano.</p>`;
+  projBox(P,u);
 }
+function projBox(P,u){const el=$("#projbox");if(!el||!P.limit)return;const fmtB=b=>b>=1048576?mb(b):Math.max(1,Math.round(b/1024))+" KB";
+  const free=Math.max(P.limit-P.db,0),rp=Math.max(+P.rate_pp_day||0,1),rw=Math.max(+P.rate_world_day||0,0),now=rp*P.players+rw*P.worlds,
+    scale=P.source==="medido"&&P.rate_measured>0?P.rate_measured/Math.max(now,1):1;let n=Math.max(P.players||1,1),w=Math.max(P.worlds||1,1);
+  const perDay=(pl,wl)=>(rp*pl+rw*wl)*scale,dur=(pl,wl)=>free/Math.max(perDay(pl,wl),1),fmtD=d=>d>=3650?"10+ anos":d>=730?(d/365).toFixed(1).replace(".",",")+" anos":d>=60?Math.round(d/30.4)+" meses":Math.round(d)+" dias",
+    when=d=>{if(d>=3650)return "daqui a mais de 10 anos";const x=new Date();x.setDate(x.getDate()+Math.round(d));return "até ~"+x.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})};
+  const draw=()=>{const d=dur(n,w),tone=d>=730?"var(--g)":d>=365?"#facc15":"#ef4444",goal=Math.min(d/730,1);
+    el.innerHTML=`<div class="proj"><div class="proj-h"><div><span class="muted" style="text-transform:uppercase;letter-spacing:.08em;font-size:.72rem;font-weight:700">Previsão de duração</span><h3 style="margin-top:2px">Quanto tempo o banco ainda aguenta</h3></div><span class="tag ${P.source==="medido"?"g":"y"}">${P.source==="medido"?`medido em ${P.hist_days} dias`:"estimativa inicial"}</span></div>
+     <div class="proj-main"><div class="ring" style="--p:${(goal*100).toFixed(1)};--c:${tone}"><div><b style="color:${tone}">${fmtD(d)}</b><small>${when(d)}</small></div></div>
+      <div class="proj-side"><div class="pst"><span>Jogadores reais</span><b>${P.players}</b><small>${u.world_players} neste servidor · ${P.worlds} servidor(es)</small></div><div class="pst"><span>Crescimento previsto</span><b>${fmtB(perDay(n,w))}/dia</b><small>${fmtB(rp*scale)} por jogador + ${fmtB(rw*scale)} por servidor</small></div><div class="pst"><span>Espaço livre</span><b>${mb(free)}</b><small>de ${mb(P.limit)}</small></div><div class="pst"><span>Meta de 2 anos</span><b style="color:${goal>=1?"var(--g)":"#facc15"}">${goal>=1?"✔ atingida":Math.round(goal*100)+"%"}</b><small>${goal>=1?"com folga":"faltam "+fmtD(730-d)}</small></div></div></div>
+     <div class="proj-sl"><div><div class="mh"><b>Jogadores ativos: <span id="pjn">${n}</span></b><span class="muted" id="pjd">${fmtD(d)}</span></div><input type="range" id="pjs" min="1" max="300" step="1" value="${n}" style="width:100%"></div>
+      <div><div class="mh"><b>Servidores: <span id="pwn">${w}</span></b></div><input type="range" id="pws" min="1" max="40" step="1" value="${w}" style="width:100%"></div></div>
+     <div class="pchips">${[10,25,50,100,200].map(k=>`<span class="pchip" data-pj="${k}"><b>${k}</b> jogadores · ${fmtD(dur(k,w))}</span>`).join("")}</div>
+     <p class="muted" style="margin-top:12px;font-size:.84rem;line-height:1.55">Conta: espaço livre ÷ (crescimento por jogador × jogadores + crescimento por servidor × servidores). Cada servidor novo também ocupa uns ${mb(P.world_bytes/Math.max(P.worlds,1))} logo ao ser criado (eleições, cidades e políticos NPC). A limpeza automática corta conversas, posts e eleições antigas, então o crescimento real tende a desacelerar. ${P.source==="medido"?"A previsão usa a medição diária real do banco.":"Com alguns dias de uso, a previsão passa a usar a medição diária real do banco e fica mais precisa."}</p></div>`;
+    const upd=()=>{$("#pjn").textContent=n;$("#pwn").textContent=w;$("#pjd").textContent=fmtD(dur(n,w))};
+    $("#pjs").oninput=e=>{n=+e.target.value;upd()};$("#pws").oninput=e=>{w=+e.target.value;upd()};$("#pjs").onchange=$("#pws").onchange=draw;
+    el.querySelectorAll("[data-pj]").forEach(c=>c.onclick=()=>{n=+c.dataset.pj;draw()})};
+  draw()}
 const AIRL={municipal:()=>cityView(),estadual:()=>stateView(),federal:()=>congressView()};
 document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-reai]");if(!x)return;x.disabled=true;x.textContent="Analisando...";const sc=x.dataset.rsc;analyzeBill(sc,AIRL[sc],x.dataset.reai)});
 async function analyzeBill(scope,after,billId){
@@ -1523,7 +1601,7 @@ async function movesView(){
   const [,{data:demos},{data:dp}]=await Promise.all([loadW(true),SB.from("demonstrations").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(30),SB.from("demo_participants").select("*").eq("world_id",world.id)]);
   const cnt=id=>W.mm.filter(x=>x.movement_id===id).length,mine=new Set(movsOf(me.id).map(m=>m.id)),now=Date.now();
   view(header("",null,"moves")+pageH("Movimentos e manifestações","Mobilize pessoas em torno de uma causa.",`<button id="nm">+ Criar movimento</button><button class="sec" id="nd">📢 Organizar manifestação</button>`)+
-  `<h3 style="margin:4px 0 14px">Movimentos</h3><div class="grid wide">${W.mv.map(m=>`<div class="card pcard ${mine.has(m.id)?"me":""}" data-m="${m.id}"><b style="font-size:1.15rem">${esc(m.name)}</b><div style="margin:10px 0"><span class="tag b">${esc(CAUSES[m.cause]||m.cause)}</span>${mine.has(m.id)?`<span class="tag">Você participa</span>`:""}</div><div class="muted">👥 ${cnt(m.id)} membro(s) · líder: ${esc(W.ch[m.leader_id]?.full_name||"—")}</div></div>`).join("")||`<div class="card">${empty("Nenhum movimento ainda. Crie o primeiro!")}</div>`}</div>
+  `<h3 style="margin:4px 0 14px">Movimentos</h3><div class="grid wide">${W.mv.map(m=>`<div class="card pcard ${mine.has(m.id)?"me":""}" data-m="${m.id}"><div style="display:flex;gap:12px;align-items:center">${movAv(m,46)}<b style="font-size:1.15rem">${esc(m.name)}</b></div><div style="margin:10px 0"><span class="tag b">${esc(CAUSES[m.cause]||m.cause)}</span>${mine.has(m.id)?`<span class="tag">Você participa</span>`:""}</div><div class="muted">👥 ${cnt(m.id)} membro(s) · líder: ${esc(W.ch[m.leader_id]?.full_name||"—")}</div></div>`).join("")||`<div class="card">${empty("Nenhum movimento ainda. Crie o primeiro!")}</div>`}</div>
   <h3 style="margin:36px 0 14px">Manifestações</h3><div class="card list">${(demos||[]).map(d=>{const gnow=gameISO(),open=d.status==="aberta"&&(d.end_gd?d.end_gd>gnow:new Date(d.ends_at)>now),n=(dp||[]).filter(x=>x.demo_id===d.id).length,joined=(dp||[]).some(x=>x.demo_id===d.id&&x.character_id===me.id),mv=W.mv.find(m=>m.id===d.movement_id);
    return `<div style="cursor:default;flex-wrap:wrap"><div style="flex:1;min-width:250px"><b>${open?"🟢":"⚪"} ${esc(d.title)}</b><div class="muted">${esc(CAUSES[d.cause]||d.cause)} · ${esc(d.city_name)}/${esc(d.state_uf)} · por ${esc(W.ch[d.organizer_id]?.full_name||"—")}${mv?" · "+esc(mv.name):""}</div>${!open&&d.result?`<div style="margin-top:8px">${esc(d.result)}</div>`:""}</div><div class="muted">${open?(d.end_gd?`Encerra em ${dshort(d.end_gd)} (data do jogo)`:`Encerra em ${Math.max(1,Math.ceil((new Date(d.ends_at)-now)/6e4))} min`):`Público: ${d.turnout??0}`} · ${n} confirmado(s)</div>${open?(joined?`<span class="tag">Confirmado</span>`:`<button data-jd="${d.id}">Participar</button>`):""}</div>`}).join("")||empty("Nenhuma manifestação até agora.")}</div>`);
   bindHeader();
@@ -1539,12 +1617,24 @@ async function movesView(){
 function movDetail(id){
   const m=W.mv.find(x=>x.id===id);if(!m)return movesView();
   const ms=W.mm.filter(x=>x.movement_id===id).sort((a,b)=>new Date(a.joined_at)-new Date(b.joined_at)),isMem=ms.some(x=>x.character_id===me.id);
-  view(header("",movesView,"moves")+`<div class="card"><h2>${esc(m.name)}</h2><div style="margin:10px 0"><span class="tag b">${esc(CAUSES[m.cause]||m.cause)}</span></div><p>${esc(m.description||"Sem descrição.")}</p><div style="margin-top:22px">${isMem?`<button class="dng" id="ml">Sair do movimento</button>`:`<button id="mj">Participar</button>`}</div></div>
+  const lead=m.leader_id===me.id;
+  view(header("",movesView,"moves")+`<div class="card"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">${movAv(m,84)}<div style="flex:1;min-width:220px"><h2>${esc(m.name)}</h2><div style="margin:10px 0"><span class="tag b">${esc(CAUSES[m.cause]||m.cause)}</span>${lead?`<span class="tag g">Você lidera</span>`:""}</div></div></div><p style="margin-top:12px">${esc(m.description||"Sem descrição.")}</p><div class="acts" style="margin-top:22px;justify-content:flex-start">${isMem?`<button class="dng" id="ml">Sair do movimento</button>`:`<button id="mj">Participar</button>`}${lead?`<button class="sec" id="med">✏️ Editar nome e foto</button><button class="dng" id="mdel">Excluir movimento</button>`:""}</div></div>
   <h3 style="margin:30px 0 14px">Membros (${ms.length})</h3><div class="card list">${ms.map(x=>prow(x.character_id,x.role==="lider"?`<span class="tag">Líder</span>`:"")).join("")||empty("Sem membros.")}</div>`);
   bindHeader();bindRows();
   if($("#mj"))$("#mj").onclick=async()=>{if(await act("join_movement",{p_world:world.id,p_mov:id},"Você entrou no movimento!"))movDetail(id)};
   if($("#ml"))$("#ml").onclick=async()=>{if(await act("leave_movement",{p_world:world.id,p_mov:id},"Você saiu do movimento."))movesView()};
+  if($("#med"))$("#med").onclick=()=>{let file=null,clear=false;
+    modal("Editar movimento",`<label>Nome</label><input id="mvn" maxlength="60" value="${esc(m.name)}"><label>Foto do movimento</label><div style="display:flex;gap:14px;align-items:center;margin-top:6px"><div id="mvpv">${movAv(m,64)}</div><div style="flex:1"><input type="file" id="mvf" accept="image/png,image/jpeg,image/webp"><div class="muted" style="font-size:.82rem;margin-top:4px">A imagem é recortada em quadrado e reduzida para 256 px (bem leve).</div>${m.photo_url?`<a href="#" id="mvx" style="font-size:.85rem">Remover foto</a>`:""}</div></div>`,
+      async md=>{let url=null;if(file){const blob=await squareImg(file,256);const path=`${user.id}/mov-${m.id}-${Date.now()}.webp`;const up=await SB.storage.from("avatars").upload(path,blob,{contentType:"image/webp"});if(up.error)throw up.error;url=SB.storage.from("avatars").getPublicUrl(path).data.publicUrl}
+        const r=await SB.rpc("movement_update",{p_world:world.id,p_mov:m.id,p_name:md.querySelector("#mvn").value,p_photo:url,p_clear_photo:clear&&!url});if(r.error)throw r.error;toast(r.data.msg,true);await loadW(true);movDetail(m.id)},"Salvar");
+    const md=document.querySelector(".modal:last-child");
+    md.querySelector("#mvf").onchange=e=>{file=e.target.files[0]||null;if(file){if(file.size>5e6){file=null;return toast("Imagem maior que 5 MB.")}md.querySelector("#mvpv").innerHTML=`<img src="${URL.createObjectURL(file)}" style="width:64px;height:64px;border-radius:16px;object-fit:cover">`}};
+    if(md.querySelector("#mvx"))md.querySelector("#mvx").onclick=e=>{e.preventDefault();clear=true;file=null;md.querySelector("#mvpv").innerHTML=movAv({cause:m.cause},64)}};
+  if($("#mdel"))$("#mdel").onclick=()=>modal("Excluir movimento",`<p class="muted" style="margin-top:8px">O movimento <b>${esc(m.name)}</b> será encerrado para todos os ${ms.length} membro(s), e as conversas dele serão apagadas. As manifestações já feitas continuam no histórico. Não dá para desfazer.</p>`,async()=>{const r=await SB.rpc("movement_delete",{p_world:world.id,p_mov:m.id});if(r.error)throw r.error;toast(r.data.msg,true);await loadW(true);movesView()},"Excluir");
 }
+const CAUSE_IC={educacao:"📚",saude:"🏥",seguranca:"🚓",meio_ambiente:"🌳",economia:"💼",direitos:"⚖️",moradia:"🏘️",agro:"🌾",religiao:"🙏",outro:"✊"};
+function movAv(m,sz){return m.photo_url?`<img src="${esc(m.photo_url)}" alt="" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz/4)}px;object-fit:cover;flex:none;border:1px solid #ffffff1f">`:`<div style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz/4)}px;flex:none;display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz*0.48)}px;background:linear-gradient(135deg,#1fd19733,#4f8cff33);border:1px solid #ffffff1f">${CAUSE_IC[m.cause]||"✊"}</div>`}
+function squareImg(file,size){return new Promise((ok,err)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=size;const s=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);c.toBlob(b=>b?ok(b):err(new Error("Não consegui processar a imagem.")),"image/webp",0.85)};img.onerror=()=>err(new Error("Imagem inválida."));img.src=URL.createObjectURL(file)})}
 
 /* ----- Eleições (Etapa 3: Presidência) ----- */
 const CARGO={cidadao:"Cidadão",ministro_estado:"Ministro de Estado",secretario_estadual:"Secretário estadual",secretario_municipal:"Secretário municipal",presidente:"Presidente da República",vice_presidente:"Vice-presidente",governador:"Governador",senador:"Senador",deputado_federal:"Deputado federal",deputado_estadual:"Deputado estadual",prefeito:"Prefeito",vereador:"Vereador"};
