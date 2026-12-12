@@ -168,6 +168,7 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .study p{margin:0 0 14px;line-height:1.65}.opt{display:block;padding:7px 0;cursor:pointer}.opt input{width:auto;margin-right:8px}
 
 /* ===== Visual 1.16 ===== */
+svg text{letter-spacing:0}
 :root{--bg:#060a14;--card:#0e1629;--card2:#111c35;--line:#22305a;--line2:#ffffff14;--tx:#eaf0ff;--mu:#93a1c6;--g:#1fd197;--b:#4f8cff;--y:#f7c948;--r:#f05252;--glass:#0f1830cc;--rad:16px}
 body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.page-h h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.01em}
@@ -325,7 +326,7 @@ function authView(signup=false){
 
 /* ---------- HUB ---------- */
 let _back=null,_open=false,ivMin=false,_ivHere=false;
-const GAME_VERSION="1.17.0";
+const GAME_VERSION="1.17.1";
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<button class="sec" id="snd" title="Som"></button>${world?`<button class="sec" id="leave" title="Voltar ao menu inicial sem sair da conta">🏠 Menu inicial</button>`:""}<button class="sec" id="out">Sair</button></div></div>`}
 
 const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["allies","🤝","Aliados"],["chat","💬","Conversas"],["rede","📣","Palanque"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["intl","🌐","Relações Exteriores"],["city","🏙️","Câmara Municipal"],["state","🏢","Assembleia"],["metrics","📊","Indicadores"],["pres","🎖️","Presidentes"]];
@@ -936,14 +937,18 @@ let cgHouse="camara";
 function hemi(B){
   const list=[...(B||[])].sort((a,b)=>IDO.indexOf(a.ideo)-IDO.indexOf(b.ideo)||b.seats-a.seats);
   const total=list.reduce((t,b)=>t+b.seats,0);if(!total)return `<p class="muted">Sem bancadas.</p>`;
-  const rows=total>200?11:total>60?6:4,R0=0.38,R1=1,rad=[];let sum=0;
-  for(let i=0;i<rows;i++){const r=R0+(R1-R0)*i/(rows-1);rad.push(r);sum+=r}
-  const pts=[];let left=total;
-  rad.forEach((r,i)=>{const n=i===rows-1?left:Math.round(total*r/sum);left-=n;for(let k=0;k<n;k++){const a=Math.PI*(n===1?0.5:k/(n-1));pts.push({a,x:-Math.cos(a)*r,y:Math.sin(a)*r})}});
-  pts.sort((p,q)=>p.a-q.a);
+  // escolhe o número de fileiras para que as cadeiras nunca se encostem
+  const R0=total>150?0.3:total>30?0.38:0.45;let rows=1;
+  if(total>8)for(rows=2;rows<30;rows++){const arc=Math.PI*rows*(1+R0)/(2*total),gap=(1-R0)/(rows-1);if(arc>=gap*0.92)break}
+  const rad=[];for(let i=0;i<rows;i++)rad.push(rows===1?0.8:R0+(1-R0)*i/(rows-1));
+  const sum=rad.reduce((a,b)=>a+b,0),raw=rad.map(r=>total*r/sum),cnt=raw.map(Math.floor);
+  let rest=total-cnt.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-cnt[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rest>0){cnt[i]++;rest--}});
+  const pts=[];rad.forEach((r,i)=>{const n=cnt[i];for(let k=0;k<n;k++){const a=Math.PI*(n===1?0.5:k/(n-1));pts.push({a,x:-Math.cos(a)*r,y:Math.sin(a)*r})}});
+  pts.sort((p,q)=>p.a-q.a||q.y-p.y);
   const cols=[];list.forEach(b=>{for(let k=0;k<b.seats;k++)cols.push(IDC[b.ideo]||"#94a3b8")});
-  const dr=total>200?0.022:total>60?0.04:0.06;
-  return `<svg viewBox="-1.08 -1.06 2.16 1.12" style="width:100%;max-width:560px;display:block;margin:0 auto">${pts.map((p,i)=>`<circle cx="${p.x.toFixed(3)}" cy="${(-p.y).toFixed(3)}" r="${dr}" fill="${cols[i]}"/>`).join("")}<text x="0" y="-0.08" text-anchor="middle" font-size="0.16" font-weight="700" fill="currentColor">${total}</text></svg>`;
+  const arcS=Math.min(...rad.map((r,i)=>cnt[i]>1?Math.PI*r/(cnt[i]-1):9)),gapS=rows>1?(1-R0)/(rows-1):9;
+  const dr=Math.min(0.085,0.44*Math.min(arcS,gapS)),fs=Math.min(0.2,R0*0.42);
+  return `<svg viewBox="-1.1 -1.1 2.2 1.22" style="width:100%;max-width:560px;display:block;margin:0 auto">${pts.map((p,i)=>`<circle cx="${p.x.toFixed(3)}" cy="${(-p.y).toFixed(3)}" r="${dr.toFixed(4)}" fill="${cols[i]}"/>`).join("")}<text x="0" y="${(-0.02).toFixed(2)}" text-anchor="middle" font-size="${fs.toFixed(3)}" font-weight="700" fill="currentColor" font-family="Space Grotesk,Inter,sans-serif" letter-spacing="0" style="letter-spacing:0">${total}</text><text x="0" y="0.1" text-anchor="middle" font-size="${(fs*0.42).toFixed(3)}" fill="#93a1c6" letter-spacing="0.01" style="letter-spacing:.01px">cadeiras</text></svg>`;
 }
 const resTxt=r=>r?`${r.sim} sim · ${r.nao} não · ${r.abst} abst.`:"";
 const TEMAS={saude:"🏥 Saúde",educacao:"📚 Educação",seguranca:"🚓 Segurança",economia:"💰 Economia",meio_ambiente:"🌳 Meio ambiente",previdencia:"👴 Previdência",trabalho:"🛠️ Trabalho",cidades:"🏙️ Cidades",transporte:"🚌 Transporte",direitos:"⚖️ Direitos",cultura:"🎭 Cultura",infraestrutura:"🏗️ Infraestrutura",administracao:"🏛️ Administração",homenagem:"🎗️ Homenagem",outros:"📌 Outros"};
