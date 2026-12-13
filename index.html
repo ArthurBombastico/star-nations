@@ -482,7 +482,7 @@ function authView(signup=false){
 
 /* ---------- HUB ---------- */
 let _back=null,_open=false,ivMin=false,_ivHere=false;
-const GAME_VERSION="1.20.0";
+const GAME_VERSION="1.20.1";
 function header0(extra="",back=null){_back=back;return `<div class="top"><div style="display:flex;align-items:center;gap:12px">${back?`<button class="sec" id="back">← Voltar</button>`:""}<div class="brand" style="cursor:pointer" id="home">★ Star Nations</div></div><div class="row" style="flex:none;align-items:center">${extra}<div class="tbtns"><button class="sec" id="snd" title="Som" aria-label="Som"></button>${world?`<button class="sec" id="leave" title="Voltar ao menu inicial sem sair da conta">Menu inicial</button>`:""}<button class="sec" id="out">Sair</button></div></div></div>`}
 
 const TABS=[["home","🏠","Início"],["fin","💰","Finanças"],["market","🛒","Mercado"],["people","👥","Cidadãos"],["parties","🏛️","Partidos"],["myparty","⭐","Meu partido"],["moves","✊","Movimentos"],["chat","💬","Conversas"],["rede","📣","Palanque"],["elec","🗳️","Eleições"],["congress","⚖️","Congresso"],["gov","🇧🇷","Governo"],["intl","🌐","Relações Exteriores"],["city","🏙️","Câmara Municipal"],["state","🏢","Assembleia"],["metrics","📊","Indicadores"],["pres","🎖️","Presidentes"]];
@@ -537,6 +537,10 @@ async function refreshBadges(){if(!world||!me||!document.querySelector("[data-nb
   document.querySelectorAll("[data-nb]").forEach(b=>{const v=NB[b.dataset.nb]||0;b.textContent=v>98?"99+":v;b.style.display=v?"":"none"});if($("#ntfb"))$("#ntfb").textContent=`🔔 Avisos${NB.rede?" ("+NB.rede+")":""}`}catch(e){}}
 function bindHeader(){clearInterval(window._gck);window._gck=setInterval(()=>{const e=$("#clk");if(e&&world)e.outerHTML=clockHTML()},15000);{const nv=document.querySelector(".nav");if(nv){nv.scrollTop=window._navST||0;nv.scrollLeft=window._navSL||0;nv.addEventListener("scroll",()=>{window._navST=nv.scrollTop;window._navSL=nv.scrollLeft},{passive:true});const on=nv.querySelector("a.on");if(on){const a=on.offsetTop,bt=a+on.offsetHeight;if(a<nv.scrollTop||bt>nv.scrollTop+nv.clientHeight)nv.scrollTop=Math.max(0,a-nv.clientHeight/2)}}}setTimeout(refreshBadges,300);if(!window._nbT)window._nbT=setInterval(refreshBadges,30000);bindSnd();bindIvb();if($("#livebtn"))$("#livebtn").onclick=openLiveDrawer;if($("#ntok"))$("#ntok").onclick=()=>{try{localStorage.setItem(seenKey(),String(Math.max(...W.notices.map(n=>new Date(n.created_at).getTime()))))}catch(e){}$(".ntc").remove()};document.querySelectorAll("[data-tab]").forEach(a=>a.onclick=()=>GO[a.dataset.tab]());if(_back&&$("#back"))$("#back").onclick=_back;$("#home").onclick=hub;if($("#leave"))$("#leave").onclick=hub;$("#out").onclick=()=>SB.auth.signOut()}
 const CHANGELOG=[
+ {v:"1.20.1",d:"12/12/2026",t:"Salários de 2026 e mapa do evento mais preciso",
+  add:[],
+  mod:["Salários dos cargos atualizados para 2026: presidente, vice, ministros, senadores e deputados federais recebem R$ 46.366,19; deputado estadual R$ 34.774,64 (teto de 75%); governador cerca de R$ 33 mil (varia por estado). Quem já ocupa cargo passou a receber o novo valor.","Salário mínimo padrão dos mundos novos: R$ 1.621 (valor de 2026). Mundos que mudaram o mínimo por lei mantêm o seu.","Mapa do evento: um clique coloca o item no bloco (clicar de novo no mesmo item o retira); segurar e arrastar pinta, e para de pintar ao soltar o botão."],
+  fix:["O mapa do evento continuava pintando quando você só queria ajustar um bloco no meio."]},
  {v:"1.20.0",d:"12/12/2026",t:"Mercado, eventos montados por você e Conversas novas",
   add:["Nova aba Mercado, com três partes: Shopping, Aluguel e Planos, e Trabalhos.","Shopping: 21 bens (imóveis que rendem aluguel, prédio comercial, veículos, helicóptero, iate, jornal, TV, clube de futebol, MBA, coleção de arte...) e o painel Minhas propriedades, com preço pago, valor de mercado e venda.","Venda com preço livre: quanto mais caro, menos interessados; a venda pode sair a cada mês do jogo. Também dá para fazer venda rápida por 80% do valor.","Aluguel e Planos: novos serviços (instituto de pesquisa, media training, contador, cabos eleitorais, segurança) e aluguéis (carro, salão de eventos, apartamento em Brasília).","Trabalhos: freelance, aulas online, consultoria, palestra paga e livro, além das horas extras.","Empreendimentos: você escolhe quanto investir em franquia, restaurante, posto, agronegócio, incorporação ou startup; o lucro (ou prejuízo) cai todo mês.","Painel do evento: escolha o local (auditório, salão, ginásio, praça ou arena), monte o mapa com palco, cadeiras, telões, som, bar, segurança e banheiros, e defina a divulgação. O painel mostra custo, público esperado, lucro e riscos.","Conversas mostram a data de cada mensagem, separadores de dia e se foram vistas (✓✓ azul); nos grupos, por quem."],
   mod:["Compras, serviços e investimentos saíram de Finanças e foram para o Mercado.","Aliados virou uma sub-aba de Cidadãos.","Conversas redesenhadas: lista com busca, prévia e horário, bolhas de mensagem e nova conversa privada com busca de jogador.","Mensagens com mais de 1 ano do jogo são apagadas automaticamente.","O registro de ações agora guarda 2 meses do jogo (antes 1), para o limite de doações funcionar direito."],
@@ -946,9 +950,22 @@ async function eventPanel(after){
      <div class="ev-count">${Object.entries(E.n).filter(([,c])=>c).map(([k,c])=>`<span>${EV_IT[k][0]} ${c}</span>`).join("")||'<span class="muted">Mapa vazio</span>'}</div>
      ${okc?`<div class="ev-ok">✔ Estrutura completa para o público esperado.</div>`:`<ul class="ev-warn">${E.warn.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`}
      <p class="muted" style="font-size:.78rem;margin-top:8px">Esvaziado: ~35% do público. Sucesso: ganha apoiadores (≈15% do público) e reputação. Palco maior e telões ajudam; som, banheiros e segurança evitam fiasco.</p>`;
-    md.querySelectorAll(".ev-cell").forEach(c=>{const paint=()=>{const k=c.dataset.x+","+c.dataset.y;if(tool==="x")delete L[k];else{if(tool==="palco"&&!L[k]&&Object.values(L).filter(t=>t==="palco").length>=8)return toast("O palco pode ter no máximo 8 blocos.");L[k]=tool}draw()};
-      c.onpointerdown=e=>{e.preventDefault();window._evp=1;paint()};c.onpointerenter=()=>{if(window._evp)paint()}})};
-  document.addEventListener("pointerup",()=>{window._evp=0});
+    md.querySelectorAll(".ev-cell").forEach(c=>{
+      c.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();try{if(c.hasPointerCapture(e.pointerId))c.releasePointerCapture(e.pointerId)}catch(_){}EVP={down:1,painting:0,start:c,mode:null,t:setTimeout(()=>{if(EVP.down){EVP.painting=1;paintCell(EVP.start,true)}},260)}};
+      c.onpointerenter=()=>{if(!EVP.down)return;if(!EVP.painting){clearTimeout(EVP.t);EVP.painting=1;paintCell(EVP.start,true)}paintCell(c,false)}})};
+  // clique simples: coloca (ou troca/retira) um item; segurar e arrastar: pinta só enquanto o botão estiver pressionado
+  let EVP={down:0};
+  const setCell=(k,mode)=>{if(mode==="erase"){delete L[k];return}
+    if(tool==="palco"&&L[k]!=="palco"&&Object.values(L).filter(t=>t==="palco").length>=8){toast("O palco pode ter no máximo 8 blocos.");return}L[k]=tool};
+  function paintCell(c,first){const k=c.dataset.x+","+c.dataset.y;
+    if(first)EVP.mode=tool==="x"?"erase":"put";
+    setCell(k,EVP.mode);const t=L[k];c.className="ev-cell"+(t?" t-"+t:"");c.textContent=t?EV_IT[t][0]:""}
+  const evUp=e=>{if(!EVP.down)return;clearTimeout(EVP.t);const wasPaint=EVP.painting,start=EVP.start;EVP={down:0};
+    if(!md.isConnected){document.removeEventListener("pointerup",evUp);return}
+    if(!wasPaint&&start){const k=start.dataset.x+","+start.dataset.y;
+      if(tool==="x"||L[k]===tool)delete L[k];else setCell(k,"put")}
+    draw()};
+  document.addEventListener("pointerup",evUp);document.addEventListener("pointercancel",evUp);
   md.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{tool=b.dataset.tool;md.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("on",x===b))});
   md.querySelectorAll("[data-ven]").forEach(b=>b.onclick=()=>{save();venue=b.dataset.ven;load();md.querySelectorAll("[data-ven]").forEach(x=>x.classList.toggle("on",x===b));draw()});
   md.querySelector("#evauto").onclick=()=>{L=auto();draw()};md.querySelector("#evclr").onclick=()=>{L={};draw()};
