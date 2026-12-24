@@ -2,13 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PBEzrw+JuSj5APMfibDt1QI8vGqKgbzqmyV+uXdY7MQ=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://rxsvqblovrwaoszimvcp.supabase.co https://upload.wikimedia.org; connect-src 'self' https://rxsvqblovrwaoszimvcp.supabase.co wss://rxsvqblovrwaoszimvcp.supabase.co https://servicodados.ibge.gov.br; media-src 'self' data: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Star Nations — Lute pela Ordem e Progresso</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://rxsvqblovrwaoszimvcp.supabase.co" crossorigin>
 <link rel="preconnect" href="https://servicodados.ibge.gov.br" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <style>
 :root{--bg:#070b16;--card:#101830;--card2:#162241;--line:#24345f;--tx:#e8edfb;--mu:#8e9bc0;--g:#18c78b;--b:#3b82f6;--y:#f5c542;--r:#ef4444}
 *{box-sizing:border-box;margin:0}
@@ -414,7 +416,7 @@ button.dng{background:linear-gradient(160deg,#3b1520,#2c0f18);border:1px solid #
 </head>
 <body>
 <div id="bg"><i></i></div>
-<div id="app"></div>
+<div id="app"><div style="max-width:520px;margin:90px auto;text-align:center;color:#8e9bc0;font-family:system-ui,sans-serif;padding:0 20px">Carregando o Star Nations...<br><small>Se esta mensagem não sumir, atualize a página (Ctrl+F5) ou tente outro navegador.</small></div></div>
 <div id="toast"></div>
 <div class="gver" id="gver"></div>
 <script>
@@ -468,7 +470,7 @@ function authView(signup=false){
   <div class="card"><h2>${signup?"Criar conta":"Entrar"}</h2><p class="muted">${signup?"Use um e-mail válido e uma senha exclusiva para o site.":"Acesse sua conta para continuar."}</p>
   ${signup?`<label>Username (aparece abaixo do seu nome)</label><input id="un" maxlength="20" placeholder="ex.: joao_silva" autocomplete="username">`:""}
   <label>E-mail</label><input id="em" type="email" autocomplete="email" placeholder="voce@gmail.com">
-  <label>Senha</label><div class="pwr"><input id="pw" type="password" autocomplete="${signup?"new-password":"current-password"}" placeholder="${signup?"Mínimo de 6 caracteres":"Sua senha"}"><button type="button" class="sec" id="eye" aria-label="Mostrar senha">👁</button></div>
+  <label>Senha</label><div class="pwr"><input id="pw" type="password" autocomplete="${signup?"new-password":"current-password"}" placeholder="${signup?"Mínimo de 8 caracteres, com letras e números":"Sua senha"}"><button type="button" class="sec" id="eye" aria-label="Mostrar senha">👁</button></div>
   <button class="full" id="go">${signup?"Criar conta":"Entrar"}</button>
   <p class="muted" style="text-align:center;margin-top:16px">${signup?"Já tem uma conta?":"Ainda não tem conta?"} <a href="#" id="sw">${signup?"Entrar":"Criar conta"}</a></p>
   <p class="muted" style="text-align:center;margin-top:10px;font-size:.82rem">${signup?"Ao criar a conta, você concorda com as ":""}<a href="#" data-lgp="regras">Regras</a> · <a href="#" data-lgp="termos">Termos de Uso</a> · <a href="#" data-lgp="privacidade">Privacidade</a></p></div></div>`);
@@ -478,7 +480,7 @@ function authView(signup=false){
   $("#eye").onclick=()=>{const p=$("#pw");p.type=p.type==="password"?"text":"password"};
   const go=async()=>{
     const email=$("#em").value.trim(),password=$("#pw").value,un=signup?$("#un").value.trim():"";
-    if(!email||password.length<6)return toast("Informe e-mail e senha (mín. 6 caracteres).");if(signup){if(!/^[A-Za-z0-9_.]{3,20}$/.test(un))return toast("Username: 3 a 20 caracteres (letras, números, ponto ou sublinhado).");const av=await SB.rpc("username_available",{p_username:un});if(!av.data)return toast("Esse username já está em uso.")}
+    if(!email||password.length<6)return toast("Informe e-mail e senha (mín. 6 caracteres).");if(signup&&(password.length<8||!/[A-Za-z]/.test(password)||!/[0-9]/.test(password)))return toast("Crie uma senha com pelo menos 8 caracteres, misturando letras e números.");if(signup){if(!/^[A-Za-z0-9_.]{3,20}$/.test(un))return toast("Username: 3 a 20 caracteres (letras, números, ponto ou sublinhado).");const av=await SB.rpc("username_available",{p_username:un});if(!av.data)return toast("Esse username já está em uso.")}
     const bt=$("#go");bt.disabled=true;bt.textContent="Aguarde...";
     const r=signup?await SB.auth.signUp({email,password,options:{data:{username:un},emailRedirectTo:location.href.split("#")[0]}}):await SB.auth.signInWithPassword({email,password});
     if(r.error){bt.disabled=false;bt.textContent=signup?"Criar conta":"Entrar";return toast(r.error.message.includes("Invalid login")?"E-mail ou senha incorretos (ou e-mail ainda não confirmado).":r.error.message)}
@@ -986,7 +988,7 @@ async function eventPanel(after){
 /* ---------- GESTÃO DO SERVIDOR (líder) ---------- */
 /* ---------- ACESSO PÚBLICO: regras, termos, privacidade, denúncias, moderação ---------- */
 const ADMIN_ID="746c601e-7b8e-4b2a-866a-edc592a1db01";
-const CONTATO="cheirosodosbons@gmail.com";
+const CONTATO="Instagram @arthur.empauta";
 const LEGAL={
  regras:["📏 Regras do jogo","Valem para o Multiplayer Global e para os servidores. Quem descumprir pode receber aviso, ter o saldo ajustado, ser expulso ou banido.",[
   ["1. Respeito acima de tudo","Debata ideias, não pessoas. É proibido discurso de ódio, racismo, machismo, homofobia, xenofobia, intolerância religiosa, assédio, ameaças, incentivo à violência e conteúdo sexual. Vale para nomes, posts, mensagens, projetos de lei e descrições."],
@@ -995,10 +997,10 @@ const LEGAL={
   ["4. Política fictícia, pessoas reais fora","O Star Nations é um mundo fictício inspirado no Brasil. Não use o nome de políticos ou pessoas reais no seu personagem e não se passe por outra pessoa. Partidos e cargos existem no jogo, mas o que acontece aqui é ficção."],
   ["5. Sem spam nem propaganda","Não repita mensagens em massa, não divulgue outros sites, produtos ou serviços, nem peça dados de outros jogadores."],
   ["6. Proteja seus dados","Não publique seu telefone, endereço, documentos ou dados de outras pessoas. A moderação nunca pede sua senha."],
-  ["7. Moderação","O dono do jogo e os moderadores nomeados por ele podem avisar, ajustar saldo, apagar conteúdo, expulsar e banir (por um tempo ou para sempre). Use o botão 🚩 Denunciar para avisar a moderação. Para contestar uma decisão, escreva para "+CONTATO+"."]]],
+  ["7. Moderação","O dono do jogo e os moderadores nomeados por ele podem avisar, ajustar saldo, apagar conteúdo, expulsar e banir (por um tempo ou para sempre). Use o botão 🚩 Denunciar para avisar a moderação. Para contestar uma decisão, fale com a gente pelo "+CONTATO+"."]]],
  termos:["📄 Termos de Uso","Ao criar uma conta e jogar, você concorda com estes termos. Última atualização: dezembro de 2026.",[
   ["O que é o Star Nations","Um jogo gratuito de navegador que simula a política de um Brasil fictício. Está em fase de testes (beta): pode ter erros, mudar regras, ficar fora do ar e ter mundos recomeçados do zero."],
-  ["Quem pode jogar","Pessoas a partir de 13 anos. Menores de 18 anos devem jogar com o conhecimento dos pais ou responsáveis."],
+  ["Quem pode jogar","Pessoas a partir de 13 anos. Crianças de 12 anos ou menos não podem criar conta."],
   ["Sua conta","A conta é pessoal e intransferível. Você é responsável por guardar sua senha e por tudo o que é feito com ela. Use um e-mail válido."],
   ["Seu conteúdo","Você é responsável pelo que escreve (nomes, posts, mensagens, projetos). Ao publicar, você permite que o conteúdo apareça para os outros jogadores dentro do jogo. A moderação pode apagar o que violar as Regras."],
   ["Inteligência artificial","Posts e projetos de lei podem ser analisados por uma inteligência artificial (Google Gemini) que gera reações, notícias e efeitos fictícios. Esse conteúdo é ficção do jogo e pode conter erros. Há um limite diário de análises por jogador."],
@@ -1006,17 +1008,17 @@ const LEGAL={
   ["Punições","Quem descumprir as Regras pode receber aviso, ajuste de saldo, expulsão ou banimento, temporário ou permanente, sem direito a indenização."],
   ["Sem garantias","O jogo é oferecido como está, sem garantia de funcionamento contínuo. Não nos responsabilizamos por perdas dentro do jogo, como progresso apagado por erro ou recomeço de mundo."],
   ["Mudanças","Estes termos podem mudar. Mudanças importantes serão avisadas no jogo."],
-  ["Lei e contato","Valem as leis do Brasil. Dúvidas: "+CONTATO+"."]]],
+  ["Lei e contato","Valem as leis do Brasil. Dúvidas: fale com a gente pelo "+CONTATO+"."]]],
  privacidade:["🔒 Política de Privacidade","Explicamos, de forma simples, quais dados o Star Nations usa e por quê, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Última atualização: dezembro de 2026.",[
-  ["Quem cuida dos seus dados","O responsável pelo Star Nations. Contato para qualquer assunto de privacidade: "+CONTATO+"."],
-  ["Dados que coletamos","• Conta: e-mail e senha (a senha fica guardada criptografada pelo serviço de login).\n• Perfil: username e foto, se você enviar.\n• Jogo: personagem, ações, finanças do jogo, posts, mensagens, projetos, votos e denúncias.\n• Segurança: um código aleatório guardado no seu navegador, uma \"impressão\" do navegador (tipo de aparelho, idioma, fuso, tela) e o endereço de rede (IP). Esses três são guardados só como código embaralhado (hash), nunca em texto, e servem para detectar multicontas."],
+  ["Quem cuida dos seus dados","O responsável pelo Star Nations. Para qualquer assunto de privacidade, fale com a gente pelo "+CONTATO+"."],
+  ["Dados que coletamos","• Conta: seu e-mail, usado para entrar no jogo.\n• Perfil: username e foto, se você enviar.\n• Jogo: personagem, ações, finanças do jogo, posts, mensagens, projetos, votos e denúncias.\n• Segurança: um código aleatório guardado no seu navegador, uma \"impressão\" do navegador (tipo de aparelho, idioma, fuso, tela) e o endereço de rede (IP). Esses três são guardados só como código embaralhado (hash), nunca em texto, e servem para detectar multicontas."],
   ["Para que usamos","• Fazer o jogo funcionar (execução do serviço que você pediu).\n• Segurança, prevenção de fraudes e multicontas, e moderação (legítimo interesse).\n• Gerar as reações e notícias da inteligência artificial a partir do que você escreve.\nNão vendemos seus dados e não usamos para publicidade."],
   ["Com quem compartilhamos","• Supabase: banco de dados, login e arquivos.\n• Cloudflare: hospedagem do site.\n• Google (Gemini): recebe o texto de posts e projetos para análise. Não escreva dados pessoais neles.\n• IBGE: seu navegador consulta a lista de cidades.\nEsses serviços podem guardar dados fora do Brasil, com proteções contratuais."],
   ["O que os outros jogadores veem","Seu username, foto, personagem, cargos, partido, posts públicos e o que você fizer em público no jogo. Mensagens privadas só aparecem para quem participa da conversa, e a moderação pode vê-las quando forem denunciadas."],
   ["Por quanto tempo guardamos","Dados do jogo: enquanto a conta existir. Mensagens: apagadas automaticamente depois de 1 ano do jogo. Extrato: últimos 2 meses do jogo. Sinais de segurança: até 180 dias sem uso. Denúncias resolvidas: 90 dias."],
-  ["Seus direitos","Você pode pedir acesso, correção ou exclusão dos seus dados. Para excluir tudo agora, use Configurações → Excluir minha conta. Para os outros pedidos, escreva para "+CONTATO+"."],
+  ["Seus direitos","Você pode pedir acesso, correção ou exclusão dos seus dados. Para excluir tudo agora, use Configurações → Excluir minha conta. Para os outros pedidos, fale com a gente pelo "+CONTATO+"."],
   ["Armazenamento no navegador","Usamos o armazenamento local do navegador para manter seu login, suas preferências (como som) e o código de segurança do aparelho. Não usamos cookies de publicidade."],
-  ["Menores de idade","O jogo é para maiores de 13 anos. Se você é responsável por um menor que criou conta sem autorização, escreva para "+CONTATO+" e excluímos os dados."]]]
+  ["Idade mínima","O jogo é para pessoas a partir de 13 anos. Se uma criança de 12 anos ou menos criou uma conta, fale com a gente pelo "+CONTATO+" e excluímos os dados."]]]
 };
 function legalHTML(k){const L=LEGAL[k];return `<div class="lg-doc"><h2 style="margin-bottom:6px">${L[0]}</h2><p class="muted">${esc(L[1])}</p>${L[2].map(([t,b])=>`<div class="lg-sec"><h3>${esc(t)}</h3><p>${esc(b).replace(/\n/g,"<br>")}</p></div>`).join("")}</div>`}
 const legalTabs=(cur)=>`<div class="subt">${[["regras","📏 Regras"],["termos","📄 Termos de Uso"],["privacidade","🔒 Privacidade"]].map(([k,l])=>`<button class="${k===cur?"":"sec"}" data-lg="${k}">${l}</button>`).join("")}</div>`;
@@ -2065,7 +2067,7 @@ async function hubSettings(){
    `<div class="card" style="max-width:680px"><div class="prof">${avatar({user_id:user.id,full_name:pf.username||"?"})}<div style="flex:1;min-width:220px"><label style="margin-top:0">Foto de perfil (até 2 MB)</label><input id="ph" type="file" accept="image/png,image/jpeg,image/webp"></div></div>
    <label>Username</label><input id="un" maxlength="20" value="${esc(pf.username)}"><p class="muted" style="margin-top:6px">De 3 a 20 caracteres: letras, números, ponto e sublinhado. Aparece abaixo do seu nome em cada mundo.</p>
    <p class="muted" style="margin-top:12px">E-mail da conta: ${esc(user.email||"")}</p><button class="full" id="sv">Salvar</button></div>
-   <div class="card" style="max-width:680px;margin-top:18px"><h3>📜 Regras, termos e privacidade</h3><p class="muted" style="margin-top:4px">${PR[user.id]&&PR[user.id].terms_at?"Você aceitou em "+new Date(PR[user.id].terms_at).toLocaleDateString("pt-BR")+".":"Você ainda não aceitou os termos."} Dúvidas ou pedidos sobre seus dados: ${CONTATO}.</p><button class="sec" id="lgo" style="margin-top:10px">Ler regras e termos</button></div>
+   <div class="card" style="max-width:680px;margin-top:18px"><h3>📜 Regras, termos e privacidade</h3><p class="muted" style="margin-top:4px">${PR[user.id]&&PR[user.id].terms_at?"Você aceitou em "+new Date(PR[user.id].terms_at).toLocaleDateString("pt-BR")+".":"Você ainda não aceitou os termos."} Dúvidas ou pedidos sobre seus dados: fale com a gente pelo ${CONTATO}.</p><button class="sec" id="lgo" style="margin-top:10px">Ler regras e termos</button></div>
    <div class="card" style="max-width:680px;margin-top:18px;border-color:#7f1d1d"><h3>🗑️ Excluir minha conta</h3><p class="muted" style="margin:4px 0 12px">Apaga sua conta, seu perfil, sua foto e todos os seus personagens, em todos os mundos. Não dá para desfazer.</p><button class="dng" id="dacc">Excluir minha conta</button></div>`);
   bindHeader();
   $("#lgo").onclick=()=>legalView("regras");
