@@ -405,6 +405,11 @@ button.dng{background:linear-gradient(160deg,#3b1520,#2c0f18);border:1px solid #
 .cw-send{width:44px;height:44px;flex:none;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
 .cw-pick{max-height:50vh;overflow:auto;margin-top:10px}.cw-pick>div{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer}.cw-pick>div:hover{background:#ffffff0a}.cw-pick small{display:block;color:var(--mu)}
 @media(max-width:800px){.cw{grid-template-columns:1fr;height:78vh}.cw .cw-main{display:none}.cw.open .cw-side{display:none}.cw.open .cw-main{display:flex}.cw-back{display:block}.cw-log{padding:12px 10px}.cw-log .msg{max-width:85%}}
+.mode-hero{position:relative;grid-column:span 2;border-color:#facc15;box-shadow:0 0 0 1px rgba(250,204,21,.35),0 10px 40px rgba(250,204,21,.08)}
+@media(max-width:760px){.mode-hero{grid-column:auto}}
+.lg-doc h3{margin:18px 0 6px;font-size:1.02rem}.lg-doc p{line-height:1.55}.lg-sec{border-top:1px solid rgba(255,255,255,.07);padding-top:4px}
+.lg-gate{max-height:46vh;overflow:auto;margin-top:10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:6px 12px}.lg-gate summary{cursor:pointer;padding:8px 0;font-weight:600}
+.rp-q{margin:8px 0 0;padding:8px 12px;border-left:3px solid #ef4444;background:rgba(239,68,68,.06);border-radius:6px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -465,9 +470,11 @@ function authView(signup=false){
   <label>E-mail</label><input id="em" type="email" autocomplete="email" placeholder="voce@gmail.com">
   <label>Senha</label><div class="pwr"><input id="pw" type="password" autocomplete="${signup?"new-password":"current-password"}" placeholder="${signup?"Mínimo de 6 caracteres":"Sua senha"}"><button type="button" class="sec" id="eye" aria-label="Mostrar senha">👁</button></div>
   <button class="full" id="go">${signup?"Criar conta":"Entrar"}</button>
-  <p class="muted" style="text-align:center;margin-top:16px">${signup?"Já tem uma conta?":"Ainda não tem conta?"} <a href="#" id="sw">${signup?"Entrar":"Criar conta"}</a></p></div></div>`);
+  <p class="muted" style="text-align:center;margin-top:16px">${signup?"Já tem uma conta?":"Ainda não tem conta?"} <a href="#" id="sw">${signup?"Entrar":"Criar conta"}</a></p>
+  <p class="muted" style="text-align:center;margin-top:10px;font-size:.82rem">${signup?"Ao criar a conta, você concorda com as ":""}<a href="#" data-lgp="regras">Regras</a> · <a href="#" data-lgp="termos">Termos de Uso</a> · <a href="#" data-lgp="privacidade">Privacidade</a></p></div></div>`);
   bindSnd();
   $("#sw").onclick=e=>{e.preventDefault();authView(!signup)};
+  document.querySelectorAll("[data-lgp]").forEach(a=>a.onclick=e=>{e.preventDefault();legalPublic(a.dataset.lgp)});
   $("#eye").onclick=()=>{const p=$("#pw");p.type=p.type==="password"?"text":"password"};
   const go=async()=>{
     const email=$("#em").value.trim(),password=$("#pw").value,un=signup?$("#un").value.trim():"";
@@ -516,17 +523,17 @@ const ICO={
  trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'};
 const svgI=k=>ICO[k]?`<svg viewBox="0 0 24 24">${ICO[k]}</svg>`:"";
-const HTABS=[["h_play","🎮","Jogar"],["h_news","📰","Novidades"],["h_servers","🌐","Meus servidores"],["h_friends","👥","Amigos"],["h_settings","⚙️","Configurações"]];
+const HTABS=[["h_play","🎮","Jogar"],["h_news","📰","Novidades"],["h_servers","🌐","Meus servidores"],["h_friends","👥","Amigos"],["h_settings","⚙️","Configurações"],["h_legal","📜","Regras e termos"]];
 function header(extra="",back=null,tab=null){
   _open=!!tab;
   if(tab&&world&&!tab.startsWith("h_")&&!_ivHere&&tab!=="parties"&&me){const ap=activeApp();if(ap&&ap.status!=="pendente_lider")extra=`<button class="ivb" id="ivb">${ivbText(ap)}</button>`+extra}
   if(tab&&world&&!tab.startsWith("h_")&&!extra.includes('id="clk"'))extra=clockHTML()+extra;
   const owner=!!staffLv();
-  return header0(extra,back)+(tab?`<div class="shell"><aside class="nav">${(tab.startsWith("h_")?HTABS:TABS.concat(owner?[["manage","⚙️","Gerenciar"]]:[])).map(([k,i,l])=>`<a data-tab="${k}" class="${k===tab?"on":""}"><span class="ni">${ICO[k]?svgI(k):i}</span>${l}${k==="h_news"&&newsUnseen()?`<b class="nb">Nova</b>`:""}${k==="chat"||k==="rede"?`<b class="nb" data-nb="${k}" style="${NB[k]?"":"display:none"}">${NB[k]>98?"99+":NB[k]||""}</b>`:""}</a>`).join("")}</aside><main>${tab.startsWith("h_")?"":noticeBar()+liveBtn()}`:"");
+  return header0(extra,back)+(tab?`<div class="shell"><aside class="nav">${(tab.startsWith("h_")?HTABS:TABS.concat(owner?[["manage","⚙️","Gerenciar"]]:[])).map(([k,i,l])=>`<a data-tab="${k}" class="${k===tab?"on":""}"><span class="ni">${ICO[k]?svgI(k):i}</span>${l}${k==="h_news"&&newsUnseen()?`<b class="nb">Nova</b>`:""}${k==="chat"||k==="rede"?`<b class="nb" data-nb="${k}" style="${NB[k]?"":"display:none"}">${NB[k]>98?"99+":NB[k]||""}</b>`:""}</a>`).join("")}</aside><main>${tab.startsWith("h_")?"":dbAlertBar()+noticeBar()+liveBtn()}`:"");
 }
-function staffLv(){if(!world||world.mode!=="server")return null;if(world.owner_id===user.id)return "dono";const m=W.world===world.id&&(W.mods||[]).find(x=>x.user_id===user.id);return m?m.level:null}
+function staffLv(){if(!world||(world.mode!=="server"&&world.mode!=="global"))return null;if(world.owner_id===user.id)return "dono";const m=W.world===world.id&&(W.mods||[]).find(x=>x.user_id===user.id);return m?m.level:null}
 const seenKey=()=>"sn_seen_"+world.id;
-function noticeBar(){if(!world||world.mode!=="server"||W.world!==world.id)return "";let seen=0;try{seen=+localStorage.getItem(seenKey())||0}catch(e){}
+function noticeBar(){if(!world||world.mode==="single"||W.world!==world.id)return "";let seen=0;try{seen=+localStorage.getItem(seenKey())||0}catch(e){}
   const nu=(W.notices||[]).filter(n=>new Date(n.created_at).getTime()>seen&&n.author_id!==user.id).slice(0,3);if(!nu.length)return "";
   return `<div class="ntc">${nu.map(n=>`<div><div class="nh"><span class="tag ${n.author_role==="Dono"?"":"b"}">${n.author_role==="Dono"?"👑 Dono":"🛡️ Moderador"}</span><b>${esc(n.author_name)}</b><span class="muted">· ${n.game_date?dshort(n.game_date):""}</span></div><p>${esc(n.body)}</p></div>`).join("")}<button class="sec" id="ntok">Entendi</button></div>`}
 const pageH=(t,sub,right="")=>`<div class="page-h"><div><h2 class="brand">${t}</h2><p class="muted">${sub}</p></div><div class="acts">${right}</div></div>`;
@@ -578,21 +585,16 @@ function newsView(){
   bindHeader();
 }
 function hub(){
-  world=null;me=null;saveNav("h_play");
+  world=null;me=null;saveNav("h_play");DBA=null;
   SB.from("profiles").select("*").eq("user_id",user.id).single().then(r=>{if(r.data)PR[user.id]=r.data});
-  view(header("",null,"h_play")+pageH("Escolha seu caminho","Como você quer jogar?")+`
+  view(header("",null,"h_play")+pageH("Escolha seu caminho","Novo por aqui? Comece pelo Multiplayer Global.")+`
   <div class="grid">
-   <div class="card mode" id="m1"><div class="ic">🎯</div><h3>Singleplayer</h3><p>Jogue sozinho com NPCs. Seu próprio Brasil, no seu ritmo.</p></div>
-   <div class="card mode" id="m2"><div class="ic">🏛️</div><h3>Servers</h3><p>Crie ou entre em servidores abertos ou com senha, só com seus amigos.</p></div>
-   <div class="card mode" id="m3"><div class="ic">🌎</div><h3>Multiplayer Global</h3><p>O Brasil aberto a todos. Crie movimentos e partidos de verdade.</p></div>
+   <div class="card mode mode-hero" id="m3"><span class="tag" style="position:absolute;top:14px;right:14px">⭐ Recomendado para começar</span><div class="ic">🌎</div><h3>Multiplayer Global</h3><p>O Brasil aberto a todos os jogadores. Crie seu político, entre em partidos e movimentos, dispute eleições e governe junto com a comunidade.</p><p class="muted" style="margin-top:10px;font-size:.85rem">Moderado pela equipe do jogo · <a href="#" id="hrl">leia as regras</a></p></div>
+   <div class="card mode" id="m2"><div class="ic">🏛️</div><h3>Servidores</h3><p>Mundos privados, só por convite. Entre nos servidores em que você já joga ou use a senha que o dono te passou.</p></div>
   </div>`);
   bindHeader();
-  $("#m1").onclick=async()=>{view(loading("Carregando seu mundo..."));
-    let {data}=await SB.from("worlds").select("*").eq("mode","single").eq("owner_id",user.id).limit(1);
-    if(!data?.length){const r=await SB.rpc("create_world",{p_name:"Meu Brasil",p_description:"Singleplayer",p_mode:"single"});if(r.error)return toast(r.error.message);data=(await SB.from("worlds").select("*").eq("id",r.data)).data}
-    enter(data[0]);
-  };
   $("#m2").onclick=servers;
+  $("#hrl").onclick=e=>{e.preventDefault();e.stopPropagation();legalView("regras")};
   $("#m3").onclick=async()=>{view(loading("Entrando no Brasil..."));const {data}=await SB.from("worlds").select("*").eq("mode","global").limit(1);data?.length?enter(data[0]):toast("Mundo global não encontrado.")};
 }
 
@@ -600,10 +602,11 @@ async function servers(){
   view(loading("Buscando servidores..."));
   const [{data},{data:mine}]=await Promise.all([SB.from("worlds").select("*").eq("mode","server").order("created_at",{ascending:false}),SB.from("world_members").select("world_id").eq("user_id",user.id)]);
   const mySet=new Set((mine||[]).map(x=>x.world_id));
-  view(header(`<button id="cs">+ Criar servidor</button>`,hub)+`<h2 class="brand">Servidores</h2><div class="card list" style="margin-top:14px">${
-    (data||[]).map(w=>`<div data-id="${w.id}"><div style="flex:1"><b>${w.is_private?"🔒":"🌐"} ${esc(w.name)}</b><div class="muted">${esc(w.description||"Sem descrição")} · 1 ano = ${w.year_real_days} dias · ${w.profiles_enabled===false?"todos começam iguais":"com perfis"}</div></div>${w.owner_id===user.id?`<button class="sec" data-mg="${w.id}" title="Gerenciar">⚙️</button>`:""}<button class="sec">Entrar</button></div>`).join("")||`<p class="muted" style="padding:12px">Nenhum servidor ainda. Crie o primeiro!</p>`}</div>`);
+  const adm=user.id===ADMIN_ID;
+  view(header(adm?`<button id="cs">+ Criar servidor</button>`:"",hub)+`<h2 class="brand">Servidores</h2><p class="muted">Os servidores são privados. Quem já é membro entra direto; para entrar em um novo, peça a senha de convite ao dono.</p><div class="card list" style="margin-top:14px">${
+    (data||[]).map(w=>`<div data-id="${w.id}"><div style="flex:1"><b>${mySet.has(w.id)?"✅":w.is_private?"🔑":"🔒"} ${esc(w.name)}</b>${mySet.has(w.id)?` <span class="tag b">Você é membro</span>`:w.is_private?` <span class="tag y">Com senha de convite</span>`:` <span class="tag">Fechado</span>`}<div class="muted">${esc(w.description||"Sem descrição")} · 1 ano = ${w.year_real_days} dias · ${w.profiles_enabled===false?"todos começam iguais":"com perfis"}</div></div>${w.owner_id===user.id?`<button class="sec" data-mg="${w.id}" title="Gerenciar">⚙️</button>`:""}<button class="sec">Entrar</button></div>`).join("")||`<p class="muted" style="padding:12px">Nenhum servidor ainda.</p>`}</div>`);
   bindHeader();
-  $("#cs").onclick=()=>modal("Criar servidor",`<label>Nome</label><input id="sn" maxlength="60"><label>Descrição</label><textarea id="sd" maxlength="500"></textarea><label>Senha (deixe vazio para servidor aberto)</label><input id="sp" type="text"><label>Duração de 1 ano de jogo</label><select id="sy"><option value="4">4 dias reais</option><option value="6">6 dias reais</option><option value="7">7 dias reais</option><option value="12">12 dias reais</option><option value="14" selected>14 dias reais</option></select><label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer"><input id="spf" type="checkbox" checked style="width:auto;margin-top:3px"><span>Permitir escolha de perfil (ativista, empresário, jurista...)<br><span class="muted" style="font-size:.9rem">Cada perfil começa com dinheiro, apoiadores e reputação diferentes e tem prós e contras. Desmarcado, todos começam como cidadãos comuns, do mesmo ponto. Não dá para mudar depois.</span></span></label>`,async m=>{
+  if($("#cs"))$("#cs").onclick=()=>modal("Criar servidor",`<label>Nome</label><input id="sn" maxlength="60"><label>Descrição</label><textarea id="sd" maxlength="500"></textarea><label>Senha de convite (vazio = fechado para novos jogadores)</label><input id="sp" type="text"><label>Duração de 1 ano de jogo</label><select id="sy"><option value="4">4 dias reais</option><option value="6">6 dias reais</option><option value="7">7 dias reais</option><option value="12">12 dias reais</option><option value="14" selected>14 dias reais</option></select><label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer"><input id="spf" type="checkbox" checked style="width:auto;margin-top:3px"><span>Permitir escolha de perfil (ativista, empresário, jurista...)<br><span class="muted" style="font-size:.9rem">Cada perfil começa com dinheiro, apoiadores e reputação diferentes e tem prós e contras. Desmarcado, todos começam como cidadãos comuns, do mesmo ponto. Não dá para mudar depois.</span></span></label>`,async m=>{
     const r=await SB.rpc("create_world",{p_name:m.querySelector("#sn").value,p_description:m.querySelector("#sd").value,p_mode:"server",p_password:m.querySelector("#sp").value||null,p_year_real_days:+m.querySelector("#sy").value,p_profiles:m.querySelector("#spf").checked});
     if(r.error)throw r.error;const w=(await SB.from("worlds").select("*").eq("id",r.data)).data[0];setTimeout(()=>enter(w),50);
   },"Criar");
@@ -612,13 +615,17 @@ async function servers(){
     const w=data.find(x=>x.id===el.dataset.id);
     if(mySet.has(w.id))return enter(w);
     const join=async pw=>{const r=await SB.rpc("join_world",{p_world:w.id,p_password:pw||null});if(r.error)throw r.error;enter(w)};
-    w.is_private?modal("Servidor com senha",`<label>Senha</label><input id="jp" type="password">`,m=>join(m.querySelector("#jp").value),"Entrar"):join();
+    if(!w.is_private)return toast("Este servidor está fechado para novos jogadores.");
+    modal("🔑 Senha de convite",`<p class="muted" style="margin-top:8px">Digite a senha que o dono do servidor te passou.</p><label>Senha</label><input id="jp" type="password">`,m=>join(m.querySelector("#jp").value),"Entrar");
   });
 }
 
 /* ---------- PERSONAGEM ---------- */
 const profOn=()=>world?.profiles_enabled!==false;
 async function enter(w,t){
+  if(!w||w.mode==="single"){toast("O modo Singleplayer foi desativado.");return hub()}
+  if(!termsOk()){const {data:pf}=await SB.from("profiles").select("*").eq("user_id",user.id).maybeSingle();if(pf)PR[user.id]=pf;
+    if(!termsOk()){if(!$(".auth"))hub();return termsGate(()=>enter(w,t))}}
   world=w;view(loading("Entrando no mundo..."));
   const [r]=await Promise.all([SB.rpc("settle_me",{p_world:w.id}),loadW(true),syncClock()]);
   if(r.error){
@@ -626,6 +633,7 @@ async function enter(w,t){
     $("#rt").onclick=()=>enter(w,t);$("#bh").onclick=()=>hub();return;
   }
   me=r.data?.id?r.data:null;
+  await dbAlertCheck();
   if(!me)return creator();
   if(t&&t!=="home"&&GO[t])return GO[t]();
   saveNav("home");profile(me);
@@ -685,9 +693,7 @@ function profile(c){
     const r=await SB.rpc("send_money",{p_world:world.id,p_to:c.id,p_amount:+m.querySelector("#pxv").value,p_note:m.querySelector("#pxn").value});if(r.error)throw r.error;toast(r.data.msg,true);
     const {data:mm}=await SB.from("characters").select("*").eq("id",me.id).single();if(mm)me=mm},"Enviar");
   if(mine){scandalBox();tutorialBox();welcomeOnce();fillBalance(c)}
-  if($("#rp"))$("#rp").onclick=()=>modal("Denunciar perfil",`<label>Motivo</label><textarea id="rs" maxlength="500"></textarea>`,async m=>{
-    const r=await SB.from("reports").insert({reporter_id:user.id,character_id:c.id,reason:m.querySelector("#rs").value.trim()});
-    if(r.error)throw new Error("Descreva o motivo (mín. 5 caracteres).");toast("Denúncia enviada. Obrigado!",true)},"Enviar");
+  if($("#rp"))$("#rp").onclick=()=>reportModal("perfil",null,c.id,"Denunciar o perfil de "+c.full_name+".");
 }
 
 const peopleTabs=cur=>`<div class="subt">${[["all","👥","Todos os cidadãos"],["allies","🤝","Aliados e minha rede"]].map(([k,i,l])=>`<button class="${k===cur?"":"sec"}" data-pt="${k}">${i} ${l}</button>`).join("")}</div>`;
@@ -978,59 +984,165 @@ async function eventPanel(after){
 }
 
 /* ---------- GESTÃO DO SERVIDOR (líder) ---------- */
+/* ---------- ACESSO PÚBLICO: regras, termos, privacidade, denúncias, moderação ---------- */
+const ADMIN_ID="746c601e-7b8e-4b2a-866a-edc592a1db01";
+const CONTATO="cheirosodosbons@gmail.com";
+const LEGAL={
+ regras:["📏 Regras do jogo","Valem para o Multiplayer Global e para os servidores. Quem descumprir pode receber aviso, ter o saldo ajustado, ser expulso ou banido.",[
+  ["1. Respeito acima de tudo","Debata ideias, não pessoas. É proibido discurso de ódio, racismo, machismo, homofobia, xenofobia, intolerância religiosa, assédio, ameaças, incentivo à violência e conteúdo sexual. Vale para nomes, posts, mensagens, projetos de lei e descrições."],
+  ["2. Uma conta por pessoa no Multiplayer Global","Cada pessoa joga com uma única conta no Global. Multicontas, contas \"laranja\", contas emprestadas e passar dinheiro ou apoio entre contas suas são proibidos. O jogo detecta contas no mesmo aparelho ou na mesma rede e bloqueia transferências entre elas. Se você divide rede com outro jogador (casa, escola, trabalho), avise a moderação."],
+  ["3. Sem trapaça","Encontrou um erro que dá vantagem? Avise a moderação em vez de usar. É proibido usar robôs, scripts, automação ou qualquer forma de burlar os limites do jogo."],
+  ["4. Política fictícia, pessoas reais fora","O Star Nations é um mundo fictício inspirado no Brasil. Não use o nome de políticos ou pessoas reais no seu personagem e não se passe por outra pessoa. Partidos e cargos existem no jogo, mas o que acontece aqui é ficção."],
+  ["5. Sem spam nem propaganda","Não repita mensagens em massa, não divulgue outros sites, produtos ou serviços, nem peça dados de outros jogadores."],
+  ["6. Proteja seus dados","Não publique seu telefone, endereço, documentos ou dados de outras pessoas. A moderação nunca pede sua senha."],
+  ["7. Moderação","O dono do jogo e os moderadores nomeados por ele podem avisar, ajustar saldo, apagar conteúdo, expulsar e banir (por um tempo ou para sempre). Use o botão 🚩 Denunciar para avisar a moderação. Para contestar uma decisão, escreva para "+CONTATO+"."]]],
+ termos:["📄 Termos de Uso","Ao criar uma conta e jogar, você concorda com estes termos. Última atualização: dezembro de 2026.",[
+  ["O que é o Star Nations","Um jogo gratuito de navegador que simula a política de um Brasil fictício. Está em fase de testes (beta): pode ter erros, mudar regras, ficar fora do ar e ter mundos recomeçados do zero."],
+  ["Quem pode jogar","Pessoas a partir de 13 anos. Menores de 18 anos devem jogar com o conhecimento dos pais ou responsáveis."],
+  ["Sua conta","A conta é pessoal e intransferível. Você é responsável por guardar sua senha e por tudo o que é feito com ela. Use um e-mail válido."],
+  ["Seu conteúdo","Você é responsável pelo que escreve (nomes, posts, mensagens, projetos). Ao publicar, você permite que o conteúdo apareça para os outros jogadores dentro do jogo. A moderação pode apagar o que violar as Regras."],
+  ["Inteligência artificial","Posts e projetos de lei podem ser analisados por uma inteligência artificial (Google Gemini) que gera reações, notícias e efeitos fictícios. Esse conteúdo é ficção do jogo e pode conter erros. Há um limite diário de análises por jogador."],
+  ["Dinheiro e itens do jogo","Dinheiro, bens, cargos e apoiadores são fictícios, não têm valor real e não podem ser vendidos, trocados por dinheiro de verdade nem resgatados."],
+  ["Punições","Quem descumprir as Regras pode receber aviso, ajuste de saldo, expulsão ou banimento, temporário ou permanente, sem direito a indenização."],
+  ["Sem garantias","O jogo é oferecido como está, sem garantia de funcionamento contínuo. Não nos responsabilizamos por perdas dentro do jogo, como progresso apagado por erro ou recomeço de mundo."],
+  ["Mudanças","Estes termos podem mudar. Mudanças importantes serão avisadas no jogo."],
+  ["Lei e contato","Valem as leis do Brasil. Dúvidas: "+CONTATO+"."]]],
+ privacidade:["🔒 Política de Privacidade","Explicamos, de forma simples, quais dados o Star Nations usa e por quê, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Última atualização: dezembro de 2026.",[
+  ["Quem cuida dos seus dados","O responsável pelo Star Nations. Contato para qualquer assunto de privacidade: "+CONTATO+"."],
+  ["Dados que coletamos","• Conta: e-mail e senha (a senha fica guardada criptografada pelo serviço de login).\n• Perfil: username e foto, se você enviar.\n• Jogo: personagem, ações, finanças do jogo, posts, mensagens, projetos, votos e denúncias.\n• Segurança: um código aleatório guardado no seu navegador, uma \"impressão\" do navegador (tipo de aparelho, idioma, fuso, tela) e o endereço de rede (IP). Esses três são guardados só como código embaralhado (hash), nunca em texto, e servem para detectar multicontas."],
+  ["Para que usamos","• Fazer o jogo funcionar (execução do serviço que você pediu).\n• Segurança, prevenção de fraudes e multicontas, e moderação (legítimo interesse).\n• Gerar as reações e notícias da inteligência artificial a partir do que você escreve.\nNão vendemos seus dados e não usamos para publicidade."],
+  ["Com quem compartilhamos","• Supabase: banco de dados, login e arquivos.\n• Cloudflare: hospedagem do site.\n• Google (Gemini): recebe o texto de posts e projetos para análise. Não escreva dados pessoais neles.\n• IBGE: seu navegador consulta a lista de cidades.\nEsses serviços podem guardar dados fora do Brasil, com proteções contratuais."],
+  ["O que os outros jogadores veem","Seu username, foto, personagem, cargos, partido, posts públicos e o que você fizer em público no jogo. Mensagens privadas só aparecem para quem participa da conversa, e a moderação pode vê-las quando forem denunciadas."],
+  ["Por quanto tempo guardamos","Dados do jogo: enquanto a conta existir. Mensagens: apagadas automaticamente depois de 1 ano do jogo. Extrato: últimos 2 meses do jogo. Sinais de segurança: até 180 dias sem uso. Denúncias resolvidas: 90 dias."],
+  ["Seus direitos","Você pode pedir acesso, correção ou exclusão dos seus dados. Para excluir tudo agora, use Configurações → Excluir minha conta. Para os outros pedidos, escreva para "+CONTATO+"."],
+  ["Armazenamento no navegador","Usamos o armazenamento local do navegador para manter seu login, suas preferências (como som) e o código de segurança do aparelho. Não usamos cookies de publicidade."],
+  ["Menores de idade","O jogo é para maiores de 13 anos. Se você é responsável por um menor que criou conta sem autorização, escreva para "+CONTATO+" e excluímos os dados."]]]
+};
+function legalHTML(k){const L=LEGAL[k];return `<div class="lg-doc"><h2 style="margin-bottom:6px">${L[0]}</h2><p class="muted">${esc(L[1])}</p>${L[2].map(([t,b])=>`<div class="lg-sec"><h3>${esc(t)}</h3><p>${esc(b).replace(/\n/g,"<br>")}</p></div>`).join("")}</div>`}
+const legalTabs=(cur)=>`<div class="subt">${[["regras","📏 Regras"],["termos","📄 Termos de Uso"],["privacidade","🔒 Privacidade"]].map(([k,l])=>`<button class="${k===cur?"":"sec"}" data-lg="${k}">${l}</button>`).join("")}</div>`;
+function legalView(k){k=k||"regras";
+  view(header("",null,"h_legal")+pageH("Regras e termos","Leia com atenção: valem para todos os mundos.")+legalTabs(k)+`<div class="card">${legalHTML(k)}</div>`);
+  bindHeader();document.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>legalView(b.dataset.lg))}
+function legalPublic(k){k=k||"regras";
+  view(`<div style="max-width:860px;margin:30px auto;padding:0 16px"><button class="sec" id="lgb">← Voltar</button><div style="margin-top:16px">${legalTabs(k)}</div><div class="card">${legalHTML(k)}</div></div>`);
+  $("#lgb").onclick=()=>authView();document.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>legalPublic(b.dataset.lg))}
+const termsOk=()=>!!(PR[user?.id]&&PR[user.id].terms_at);
+function termsGate(then){
+  modal("Antes de jogar",`<p style="margin-top:8px">Para jogar o Star Nations, leia e aceite:</p>
+   <div class="lg-gate">${["regras","termos","privacidade"].map(k=>`<details><summary>${LEGAL[k][0]}</summary>${legalHTML(k)}</details>`).join("")}</div>
+   <label class="opt" style="margin-top:12px"><input type="checkbox" id="tga"> Li e aceito as Regras, os Termos de Uso e a Política de Privacidade. Tenho 13 anos ou mais.</label>`,
+   async m=>{if(!m.querySelector("#tga").checked)throw new Error("Marque a caixa para aceitar.");const r=await SB.rpc("accept_terms");if(r.error)throw r.error;
+     PR[user.id]=Object.assign(PR[user.id]||{},{terms_at:new Date().toISOString()});toast("Tudo certo. Bom jogo!",true);then&&then()},"Aceitar e continuar","Agora não")}
+async function clientPing(){try{let d=null;try{d=localStorage.getItem("sn_dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem("sn_dev",d)}}catch(e){}
+  const raw=[navigator.userAgent,navigator.language,(Intl.DateTimeFormat().resolvedOptions().timeZone||""),screen.width+"x"+screen.height+"x"+screen.colorDepth,navigator.hardwareConcurrency||0,navigator.platform||""].join("|");
+  const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw)))).map(b=>b.toString(16).padStart(2,"0")).join("");
+  await SB.rpc("client_ping",{p_dev:d,p_fp:h})}catch(e){}}
+function reportModal(kind,ref,charId,label){
+  modal("🚩 Denunciar",`<p class="muted" style="margin-top:8px">${esc(label||"Conte o que aconteceu.")} A denúncia vai para a moderação deste mundo. Denúncias falsas também violam as Regras.</p><label>Motivo</label><textarea id="rpr" maxlength="500" placeholder="Ex.: ofensa racista na mensagem, multiconta, spam..."></textarea>`,
+   async m=>{const r=await SB.rpc("report_create",{p_world:world.id,p_char:charId||null,p_kind:kind,p_ref:ref?String(ref):null,p_reason:m.querySelector("#rpr").value});if(r.error)throw r.error;toast(r.data.msg,true)},"Enviar denúncia")}
+let DBA=null;
+async function dbAlertCheck(){DBA=null;if(!world||!staffLv())return;try{const {data}=await SB.rpc("db_alert",{p_world:world.id});if(data&&data.pct>=70)DBA=data}catch(e){}}
+const dbAlertBar=()=>DBA?`<div class="ntc" style="border-color:${DBA.pct>=85?"#ef4444":"#facc15"}"><div><div class="nh"><span class="tag ${DBA.pct>=85?"r":"y"}">💾 Espaço</span><b>O banco de dados está em ${String(DBA.pct).replace(".",",")}% do limite</b></div><p>${DBA.pct>=85?"Está perto de lotar. Considere o plano pago do Supabase ou uma limpeza.":"Fique de olho no painel de Espaço em Gerenciar."}</p></div></div>`:"";
+
 async function manage(sub){
   const lv=staffLv();if(!lv)return me?profile(me):hub();
-  sub=sub||(lv==="dono"?"membros":"avisos");
-  view(loading("Carregando gestão do servidor..."));
-  const [{data:mem},{data:chars}]=await Promise.all([SB.from("world_members").select("*").eq("world_id",world.id).order("joined_at"),SB.from("characters").select("user_id,full_name,city_name,state_uf").eq("world_id",world.id),loadW(true)]);
-  const cm=Object.fromEntries((chars||[]).map(c=>[c.user_id,c])),mods=W.mods||[],modOf=u=>mods.find(m=>m.user_id===u);
-  const nm=u=>esc(cm[u]?.full_name||(PR[u]?"@"+PR[u].username:"Jogador"));
-  const tabs=[["membros","👥 Membros",lv==="dono"],["mods","🛡️ Moderadores",lv==="dono"],["avisos","📢 Avisos",true],["tempo","⏱️ Tempo",lv==="dono"||lv==="lider"],["espaco","💾 Espaço",true],["absoluto","⚡ Poder absoluto",lv==="dono"||!!(modOf(user.id)||{}).can_absolute]].filter(t=>t[2]);
-  if(!tabs.find(t=>t[0]===sub))sub=tabs[0][0];
+  const glob=world.mode==="global",dono=lv==="dono",lid=lv==="dono"||lv==="lider";
+  await loadW(true);
+  const mods=W.mods||[],modOf=u=>mods.find(m=>m.user_id===u),meMod=modOf(user.id)||{};
+  const space=dono||(glob?!!meMod.can_space:true);
+  const tabs=[["jogadores","👥 Jogadores",true],["membros","🔑 Acesso",!glob&&dono],["mods","🛡️ Moderadores",dono],["denuncias","🚩 Denúncias",true],["contas","🕵️ Multicontas",true],["avisos","📢 Avisos",true],["tempo","⏱️ Tempo",lid],["espaco","💾 Espaço",space],["absoluto","⚡ Poder absoluto",dono||!!meMod.can_absolute],["perigo","☢️ Zona de perigo",dono]].filter(t=>t[2]);
+  sub=sub||"jogadores";if(!tabs.find(t=>t[0]===sub))sub=tabs[0][0];
+  view(loading("Carregando a moderação..."));
   const LV={dono:"Dono",lider:"Moderador líder",assistente:"Moderador assistente"};
-  let body="";
-  if(sub==="membros"){
-    body=`<p class="muted">${(mem||[]).length} membro(s)</p><div class="card list" style="margin-top:14px">${(mem||[]).map(m=>{const c=cm[m.user_id],md=modOf(m.user_id);return `<div style="cursor:default"><div style="flex:1"><b>${esc(c?c.full_name:"Jogador sem personagem")}</b> ${m.role==="owner"?`<span class="tag">👑 Dono</span>`:md?`<span class="tag b">🛡️ ${LV[md.level]}</span>`:""}<div class="muted">${c?esc(c.city_name)+"/"+esc(c.state_uf):"Ainda não criou personagem"}</div></div>${m.role==="owner"?"":`<button class="sec" data-kick="${m.user_id}">Expulsar</button><button class="dng" data-ban="${m.user_id}">Banir</button>`}</div>`}).join("")}</div>
-    <div class="card" style="margin-top:20px;border-color:#7f1d1d"><h3>Zona de perigo</h3><p class="muted" style="margin:6px 0 14px">Excluir o servidor apaga todos os personagens e dados dele. Não dá para desfazer.</p><button class="dng" id="del">Excluir servidor</button></div>`;
+  const rpc=async(fn,args,after)=>{const r=await SB.rpc(fn,args);if(r.error){toast(r.error.message);return null}if(r.data?.msg)toast(r.data.msg,true);after&&after(r.data);return r.data};
+  let body="",D=null;
+  if(sub==="jogadores"){
+    const r=await SB.rpc("mod_players",{p_world:world.id});if(r.error)body=`<div class="card"><p>${esc(r.error.message)}</p></div>`;else{D=r.data;
+    const P=D.players||[];
+    body=`<input id="mq" placeholder="🔎 Buscar por nome ou @username..." style="margin-bottom:12px"><p class="muted">${P.length} jogador(es) com personagem${glob?" no Global":" neste servidor"}.</p>
+    <div class="card list" id="mlist" style="margin-top:10px">${P.map(p=>`<div style="cursor:default;flex-wrap:wrap" data-mn="${esc((p.name+" "+(p.username||"")).toLowerCase())}"><div style="flex:1;min-width:200px"><b>${esc(p.name)}</b> ${p.user_id===world.owner_id?`<span class="tag">👑 Dono</span>`:p.mod?`<span class="tag b">🛡️ ${LV[p.mod]}</span>`:""}${p.warnings?` <span class="tag y">⚠️ ${p.warnings} aviso(s)</span>`:""}<div class="muted">${p.username?"@"+esc(p.username)+" · ":""}${esc(p.city||"")}/${esc(p.uf||"")} · ${brlc(p.money)} · ${cmpN(p.supporters)} apoiadores</div></div>
+      ${p.user_id===user.id||p.user_id===world.owner_id?"":`<div class="row" style="flex:none;gap:6px"><button class="sec" data-mw="${p.id}">⚠️ Avisar</button>${lid?`<button class="sec" data-mm="${p.id}">💰 Saldo</button><button class="sec" data-mk="${p.user_id}">🚪 Expulsar</button><button class="dng" data-mb="${p.user_id}">⛔ Banir</button>`:""}</div>`}</div>`).join("")||empty("Ninguém ainda.")}</div>
+    <h3 style="margin:26px 0 10px">⛔ Banidos</h3><div class="card list">${(D.bans||[]).map(b=>`<div style="cursor:default"><div style="flex:1"><b>@${esc(b.username||"jogador")}</b><div class="muted">${b.until?"Até "+new Date(b.until).toLocaleDateString("pt-BR"):"Permanente"} · ${esc(b.reason||"sem motivo")}</div></div>${lid?`<button class="sec" data-mu="${b.user_id}">Retirar banimento</button>`:""}</div>`).join("")||empty("Nenhum banimento ativo.")}</div>
+    <h3 style="margin:26px 0 10px">📋 Histórico da moderação</h3><div class="card list">${(D.history||[]).map(h=>`<div style="cursor:default;align-items:flex-start"><div style="flex:1"><span class="tag ${h.kind==="aviso"?"y":"r"}">${{aviso:"⚠️ Aviso",expulsao:"🚪 Expulsão",banimento:"⛔ Banimento"}[h.kind]||h.kind}</span> <b>@${esc(h.username||"jogador")}</b> <span class="muted">· por ${esc(h.by||"moderação")} · ${new Date(h.at).toLocaleString("pt-BR")}</span><p style="margin-top:4px">${esc(h.reason)}</p></div></div>`).join("")||empty("Nada ainda.")}</div>`}
+  }else if(sub==="membros"){
+    const [{data:mem},{data:chars}]=await Promise.all([SB.from("world_members").select("*").eq("world_id",world.id).order("joined_at"),SB.from("characters").select("user_id,full_name").eq("world_id",world.id)]);
+    const cm=Object.fromEntries((chars||[]).map(c=>[c.user_id,c]));
+    body=`<div class="card"><h3>🔑 Senha de convite</h3><p class="muted" style="margin-top:4px">O servidor está <b>${world.is_private?"aberto só para quem tiver a senha":"fechado para novos jogadores"}</b>. Quem já é membro continua com acesso total. Defina uma senha para convidar alguém; remova para fechar de novo.</p>
+      <div class="row" style="margin-top:10px;align-items:flex-end"><div><label>Nova senha</label><input id="wpw" type="text" maxlength="60" placeholder="mínimo de 4 caracteres"></div><button id="wpws" style="flex:none">Definir senha</button>${world.is_private?`<button class="sec" id="wpwr" style="flex:none">Remover senha</button>`:""}</div></div>
+      <h3 style="margin:22px 0 10px">Membros (${(mem||[]).length})</h3><div class="card list">${(mem||[]).map(m=>`<div style="cursor:default"><div style="flex:1"><b>${esc(cm[m.user_id]?.full_name||(PR[m.user_id]?"@"+PR[m.user_id].username:"Jogador"))}</b> ${m.role==="owner"?`<span class="tag">👑 Dono</span>`:""}<div class="muted">${cm[m.user_id]?"Com personagem":"Ainda sem personagem"} · entrou em ${new Date(m.joined_at).toLocaleDateString("pt-BR")}</div></div>${m.role==="owner"?"":`<button class="sec" data-mk="${m.user_id}">🚪 Expulsar</button><button class="dng" data-mb="${m.user_id}">⛔ Banir</button>`}</div>`).join("")}</div>`;
   }else if(sub==="mods"){
-    const cand=(mem||[]).filter(m=>m.role!=="owner"&&!modOf(m.user_id));
-    body=`<p class="muted">Até 5 moderadores. <b>Assistente</b>: envia avisos. <b>Líder</b>: envia avisos e controla o tempo do jogo. <b>⚡ Poder absoluto</b>: mudanças radicais no país, só enquanto o moderador for presidente da República.</p>
-    <div class="card list" style="margin-top:14px">${mods.map(m=>`<div style="cursor:default"><div style="flex:1"><b>${nm(m.user_id)}</b><div class="muted">${LV[m.level]}</div><label class="opt" style="padding:4px 0 0;font-size:.85rem"><input type="checkbox" data-abs="${m.user_id}" ${m.can_absolute?"checked":""}>⚡ Poder absoluto (só enquanto for presidente)</label></div><select data-lvl="${m.user_id}" style="width:auto"><option value="assistente" ${m.level==="assistente"?"selected":""}>Assistente</option><option value="lider" ${m.level==="lider"?"selected":""}>Líder</option></select><button class="dng" data-unmod="${m.user_id}">Remover</button></div>`).join("")||empty("Nenhum moderador nomeado.")}</div>
-    ${mods.length<5?(cand.length?`<div class="card" style="margin-top:18px"><h3>Nomear moderador (${mods.length}/5)</h3><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>Membro</label><select id="mu">${cand.map(m=>`<option value="${m.user_id}">${nm(m.user_id)}</option>`).join("")}</select></div><div><label>Nível</label><select id="ml"><option value="assistente">Assistente (só avisos)</option><option value="lider">Líder (avisos e tempo)</option></select></div><button id="madd" style="flex:none">Nomear</button></div></div>`:empty("Não há outros membros para nomear."))
-    :`<p class="muted" style="margin-top:14px">Limite de 5 moderadores atingido.</p>`}`;
+    let cand=[];
+    if(glob){const r=await SB.rpc("mod_players",{p_world:world.id});cand=((r.data&&r.data.players)||[]).filter(p=>p.user_id!==world.owner_id&&!modOf(p.user_id)).map(p=>({user_id:p.user_id,name:p.name+(p.username?" (@"+p.username+")":"")}))}
+    else{const {data:mem}=await SB.from("world_members").select("user_id,role").eq("world_id",world.id);cand=(mem||[]).filter(m=>m.role!=="owner"&&!modOf(m.user_id)).map(m=>({user_id:m.user_id,name:(W.ch&&Object.values(W.ch).find(c=>c.user_id===m.user_id)||{}).full_name||(PR[m.user_id]?"@"+PR[m.user_id].username:"Jogador")}))}
+    const lim=glob?20:5,nm=u=>{const c=Object.values(W.ch||{}).find(x=>x.user_id===u);return esc(c?c.full_name:(PR[u]?"@"+PR[u].username:"Jogador"))};
+    body=`<p class="muted">Até ${lim} moderadores. <b>Assistente</b>: avisos a todos, avisos a jogadores e denúncias. <b>Líder</b>: tudo isso, mais tempo do jogo, saldo, expulsão e banimento. <b>⚡ Poder absoluto</b>: só enquanto o moderador for presidente da República.${glob?" <b>💾 Espaço</b>: acesso ao painel de espaço e aos alertas do banco.":""}</p>
+    <div class="card list" style="margin-top:14px">${mods.map(m=>`<div style="cursor:default;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>${nm(m.user_id)}</b><div class="muted">${LV[m.level]}</div><label class="opt" style="padding:4px 0 0;font-size:.85rem"><input type="checkbox" data-abs="${m.user_id}" ${m.can_absolute?"checked":""}>⚡ Poder absoluto</label>${glob?`<label class="opt" style="padding:2px 0 0;font-size:.85rem"><input type="checkbox" data-spc="${m.user_id}" ${m.can_space?"checked":""}>💾 Painel de espaço e alertas</label>`:""}</div><select data-lvl="${m.user_id}" style="width:auto"><option value="assistente" ${m.level==="assistente"?"selected":""}>Assistente</option><option value="lider" ${m.level==="lider"?"selected":""}>Líder</option></select><button class="dng" data-unmod="${m.user_id}">Remover</button></div>`).join("")||empty("Nenhum moderador nomeado.")}</div>
+    ${mods.length<lim?(cand.length?`<div class="card" style="margin-top:18px"><h3>Nomear moderador (${mods.length}/${lim})</h3><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>Jogador</label><select id="mu">${cand.map(m=>`<option value="${m.user_id}">${esc(m.name)}</option>`).join("")}</select></div><div><label>Nível</label><select id="ml"><option value="assistente">Assistente</option><option value="lider">Líder</option></select></div><button id="madd" style="flex:none">Nomear</button></div></div>`:empty("Não há outros jogadores para nomear."))
+    :`<p class="muted" style="margin-top:14px">Limite de ${lim} moderadores atingido.</p>`}`;
+  }else if(sub==="denuncias"){
+    const r=await SB.rpc("report_list",{p_world:world.id});D=r.data||[];
+    const KD={perfil:"👤 Perfil",post:"📣 Post",chat:"💬 Mensagem",projeto:"📜 Projeto",outro:"❓ Outro"},ST={aberta:["Aberta","y"],procedente:["Procedente","r"],improcedente:["Improcedente","b"]};
+    body=r.error?`<div class="card"><p>${esc(r.error.message)}</p></div>`:`<p class="muted">${D.filter(x=>x.status==="aberta").length} denúncia(s) aberta(s).</p><div class="card list" style="margin-top:10px">${D.map(x=>`<div style="cursor:default;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div><span class="tag ${ST[x.status][1]}">${ST[x.status][0]}</span> <b>${KD[x.kind]||x.kind}</b> contra <b>${esc(x.char_name||"—")}</b> <span class="muted">· por @${esc(x.reporter||"?")} · ${new Date(x.at).toLocaleString("pt-BR")}</span></div><p style="margin-top:6px">${esc(x.reason)}</p>${x.post||x.msg?`<blockquote class="rp-q">${esc(x.post||x.msg)}</blockquote>`:x.ref&&(x.kind==="post"||x.kind==="chat")?`<p class="muted">(conteúdo já apagado)</p>`:""}${x.note?`<p class="muted">Nota: ${esc(x.note)}</p>`:""}</div>
+      <div class="row" style="flex:none;gap:6px;flex-wrap:wrap">${x.status==="aberta"?`<button class="sec" data-rs="${x.id}" data-st="procedente">✔ Procedente</button><button class="sec" data-rs="${x.id}" data-st="improcedente">✖ Improcedente</button>`:`<button class="sec" data-rs="${x.id}" data-st="aberta">Reabrir</button>`}${(x.post||x.msg)?`<button class="dng" data-rdel="${x.kind}" data-rid="${x.ref}">🗑️ Apagar conteúdo</button>`:""}${x.char_id?`<button class="sec" data-mw="${x.char_id}">⚠️ Avisar autor</button>`:""}</div></div>`).join("")||empty("Nenhuma denúncia.")}</div>`;
+  }else if(sub==="contas"){
+    const r=await SB.rpc("mod_linked",{p_world:world.id});D=r.data||[];
+    const KK={dev:["📱 Mesmo aparelho","r"],ip:["🌐 Mesma rede","y"],fp:["🖥️ Navegador idêntico","b"]};
+    body=`<p class="muted">Contas com personagem neste mundo que compartilham aparelho, rede ou um navegador idêntico. <b>Mesmo aparelho</b> é forte indício de multiconta. <b>Mesma rede</b> pode ser só família, escola ou trabalho. <b>Navegador idêntico</b> é fraco: celulares iguais coincidem. O jogo já bloqueia novos personagens no mesmo aparelho e transferências entre contas ligadas.</p>
+     <div class="card list" style="margin-top:12px">${D.map(x=>`<div style="cursor:default"><div style="flex:1"><span class="tag ${KK[x.kind][1]}">${KK[x.kind][0]}</span> <b>${esc(x.a)}</b> ↔ <b>${esc(x.b)}</b><div class="muted">Visto por último: ${new Date(x.seen).toLocaleString("pt-BR")}</div></div></div>`).join("")||empty("Nenhuma conta ligada encontrada.")}</div>`;
   }else if(sub==="avisos"){
     body=`<div class="card"><h3>Enviar aviso a todos</h3><p class="muted" style="margin-top:4px">Aparece no topo da tela de cada jogador, com seu nome, seu cargo e a data do jogo.</p><textarea id="nb" maxlength="300" style="margin-top:10px" placeholder="Ex.: Eleições chegando! Filiem-se até 02/04."></textarea><div class="row" style="align-items:center;margin-top:10px"><span class="muted" id="nc">0/300</span><button id="nsend" style="flex:none">📢 Enviar aviso</button></div></div>
-    <h3 style="margin:26px 0 12px">Avisos enviados</h3><div class="card list">${(W.notices||[]).map(n=>`<div style="cursor:default;align-items:flex-start"><div style="flex:1"><div><span class="tag ${n.author_role==="Dono"?"":"b"}">${n.author_role==="Dono"?"👑 Dono":"🛡️ Moderador"}</span><b>${esc(n.author_name)}</b> <span class="muted">· ${n.game_date?dshort(n.game_date):""}</span></div><p style="margin-top:4px">${esc(n.body)}</p></div>${lv==="dono"||n.author_id===user.id?`<button class="sec" data-ndel="${n.id}">Apagar</button>`:""}</div>`).join("")||empty("Nenhum aviso ainda.")}</div>`;
+    <h3 style="margin:26px 0 12px">Avisos enviados</h3><div class="card list">${(W.notices||[]).map(n=>`<div style="cursor:default;align-items:flex-start"><div style="flex:1"><div><span class="tag ${n.author_role==="Dono"?"":"b"}">${n.author_role==="Dono"?"👑 Dono":"🛡️ Moderador"}</span><b>${esc(n.author_name)}</b> <span class="muted">· ${n.game_date?dshort(n.game_date):""}</span></div><p style="margin-top:4px">${esc(n.body)}</p></div>${dono||n.author_id===user.id?`<button class="sec" data-ndel="${n.id}">Apagar</button>`:""}</div>`).join("")||empty("Nenhum aviso ainda.")}</div>`;
   }else if(sub==="espaco"){
     body=`<div class="card" id="usebox"><p class="muted">Medindo o espaço...</p></div>`;
   }else if(sub==="absoluto"){
     body=`<div id="absbox"><div class="card"><p class="muted">Carregando...</p></div></div>`;
+  }else if(sub==="perigo"){
+    body=`<div class="card" style="border-color:#7f1d1d"><h3>🔄 Recomeçar o mundo do zero</h3><p class="muted" style="margin:6px 0 14px">Apaga todos os personagens, partidos criados por jogadores, eleições, leis, posts e conversas deste mundo e começa um novo, com o mesmo nome e as mesmas configurações. Moderadores${glob?"":", membros"} e banimentos são mantidos. Não dá para desfazer.</p><button class="dng" id="wreset">Recomeçar ${glob?"o Multiplayer Global":"o servidor"}</button></div>
+     ${glob?"":`<div class="card" style="margin-top:18px;border-color:#7f1d1d"><h3>🗑️ Excluir servidor</h3><p class="muted" style="margin:6px 0 14px">Apaga o servidor e todos os dados dele. Não dá para desfazer.</p><button class="dng" id="del">Excluir servidor</button></div>`}`;
   }else{
     const sp=Number(world.year_real_days);
     body=`<div class="card"><h3>Velocidade do tempo</h3><p class="muted" style="margin-top:4px">Hoje: 1 ano de jogo = <b>${sp} dias reais</b> (1 mês ≈ ${(sp*24/12).toFixed(0)} h). A data atual do jogo é mantida.</p><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>1 ano de jogo dura</label><select id="tsp">${[4,6,7,12,14].map(d=>`<option value="${d}" ${d===sp?"selected":""}>${d} dias reais</option>`).join("")}</select></div><button id="tspb" style="flex:none">Aplicar velocidade</button></div></div>
     <div class="card" style="margin-top:18px"><h3>Pular para uma data</h3><p class="muted" style="margin-top:4px">Hoje no jogo: <b>${esc(fmtGame())}</b>. Só é possível avançar (até 10 anos). Salários e despesas dos meses pulados são lançados quando cada jogador entrar.</p><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>Nova data</label><input id="tdt" type="date"></div><button id="tdtb" style="flex:none">⏩ Avançar</button></div></div>`;
   }
-  view(header("",me?null:servers,me?"manage":null)+pageH(`Gerenciar: ${esc(world.name)}`,`Seu cargo: ${LV[lv]}`)+`<div class="subt">${tabs.map(([k,l])=>`<button class="${k===sub?"":"sec"}" data-sub="${k}">${l}</button>`).join("")}</div>`+body);
+  view(header("",me?null:(glob?hub:servers),me?"manage":null)+pageH(`Gerenciar: ${esc(world.name)}`,`Seu cargo: ${LV[lv]}${glob?" · Multiplayer Global":""}`)+`<div class="subt" style="flex-wrap:wrap">${tabs.map(([k,l])=>`<button class="${k===sub?"":"sec"}" data-sub="${k}">${l}</button>`).join("")}</div>`+body);
   bindHeader();
   document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>manage(b.dataset.sub));
   if(sub==="espaco")usageBox();
   if(sub==="absoluto")absoluteBox();
-  const rpc=async(fn,args,after)=>{const r=await SB.rpc(fn,args);if(r.error){toast(r.error.message);return null}if(r.data?.msg)toast(r.data.msg,true);after&&after(r.data);return r.data};
+  const pName=id=>{const p=(D&&D.players||[]).find(x=>x.id===id||x.user_id===id);return p?p.name:"este jogador"};
+  document.querySelectorAll("[data-mw]").forEach(b=>b.onclick=()=>modal("⚠️ Avisar jogador",`<p class="muted" style="margin-top:8px">O aviso fica no histórico da moderação e chega como notificação para ${esc(pName(b.dataset.mw))}.</p><label>Motivo</label><textarea id="wr" maxlength="500" placeholder="Ex.: ofensas no chat do partido (Regras, item 1)."></textarea>`,async m=>{const r=await SB.rpc("mod_warn",{p_world:world.id,p_char:b.dataset.mw,p_reason:m.querySelector("#wr").value});if(r.error)throw r.error;toast(r.data.msg,true);manage(sub)},"Enviar aviso"));
+  document.querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>{const P=(D&&D.players||[]).filter(p=>p.id!==b.dataset.mm);
+    modal("💰 Ajustar saldo",`<p class="muted" style="margin-top:8px">Conta de <b>${esc(pName(b.dataset.mm))}</b>. Tudo vai para o extrato do jogador, com o motivo, e ele recebe uma notificação.</p>
+     <label>Operação</label><select id="mo"><option value="add">Adicionar dinheiro</option><option value="rem">Remover dinheiro (multa)</option><option value="tr">Transferir para outro jogador</option></select>
+     <div id="mto" style="display:none"><label>Para</label><select id="mt">${P.map(p=>`<option value="${p.id}">${esc(p.name)}${p.username?" (@"+esc(p.username)+")":""}</option>`).join("")}</select></div>
+     <label>Valor (R$)</label><input id="mv" type="number" min="1" step="0.01"><label>Motivo</label><input id="mr" maxlength="120" placeholder="Ex.: multa por spam; reembolso de erro do jogo">`,
+     async m=>{const op=m.querySelector("#mo").value,v=Math.abs(+m.querySelector("#mv").value||0);if(!v)throw new Error("Informe o valor.");
+       const r=await SB.rpc("mod_money",{p_world:world.id,p_char:b.dataset.mm,p_delta:op==="rem"?-v:v,p_reason:m.querySelector("#mr").value,p_to:op==="tr"?m.querySelector("#mt").value:null});if(r.error)throw r.error;toast(r.data.msg,true);manage(sub)},"Confirmar");
+    const md=[...document.querySelectorAll(".modal")].pop();md.querySelector("#mo").onchange=e=>md.querySelector("#mto").style.display=e.target.value==="tr"?"":"none"});
+  document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>modal("🚪 Expulsar jogador",`<p class="muted" style="margin-top:8px">${esc(pName(b.dataset.mk))} perde o personagem${glob?"":" e sai do servidor"}, mas pode voltar e começar de novo.</p><label>Motivo</label><input id="kr" maxlength="200">`,async m=>{const r=await SB.rpc("mod_remove",{p_world:world.id,p_user:b.dataset.mk,p_ban:false,p_days:null,p_reason:m.querySelector("#kr").value});if(r.error)throw r.error;toast(r.data.msg,true);manage(sub)},"Expulsar"));
+  document.querySelectorAll("[data-mb]").forEach(b=>b.onclick=()=>modal("⛔ Banir jogador",`<p class="muted" style="margin-top:8px">${esc(pName(b.dataset.mb))} perde o personagem e fica sem acesso a este mundo pelo tempo escolhido.</p><label>Duração</label><select id="bd"><option value="1">1 dia</option><option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Para sempre</option></select><label>Motivo</label><input id="br" maxlength="200">`,async m=>{const r=await SB.rpc("mod_remove",{p_world:world.id,p_user:b.dataset.mb,p_ban:true,p_days:+m.querySelector("#bd").value||null,p_reason:m.querySelector("#br").value});if(r.error)throw r.error;toast(r.data.msg,true);manage(sub)},"Banir"));
+  document.querySelectorAll("[data-mu]").forEach(b=>b.onclick=()=>rpc("mod_unban",{p_world:world.id,p_user:b.dataset.mu},()=>manage(sub)));
+  if($("#mq"))$("#mq").oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll("#mlist [data-mn]").forEach(x=>x.style.display=x.dataset.mn.includes(q)?"":"none")};
   if(sub==="membros"){
-    const rm=(uid,ban)=>{const c=cm[uid];modal(ban?"Banir jogador":"Expulsar jogador",`<p class="muted" style="margin-top:8px">${esc(c?c.full_name:"Este jogador")} perderá o personagem neste servidor${ban?" e não poderá voltar":", mas poderá entrar de novo"}.</p>`,async()=>{const r=await SB.rpc("kick_member",{p_world:world.id,p_user:uid,p_ban:ban});if(r.error)throw r.error;if(modOf(uid))await SB.rpc("mod_set",{p_world:world.id,p_user:uid,p_level:null});toast("Jogador removido.",true);manage("membros")},ban?"Banir":"Expulsar")};
-    document.querySelectorAll("[data-kick]").forEach(b=>b.onclick=()=>rm(b.dataset.kick,false));
-    document.querySelectorAll("[data-ban]").forEach(b=>b.onclick=()=>rm(b.dataset.ban,true));
-    $("#del").onclick=()=>modal("Excluir servidor",`<p class="muted" style="margin-top:8px">Digite o nome do servidor para confirmar:</p><b>${esc(world.name)}</b><input id="cf" style="margin-top:10px">`,async m=>{if(m.querySelector("#cf").value.trim()!==world.name)throw new Error("O nome digitado não confere.");const r=await SB.rpc("delete_world",{p_world:world.id});if(r.error)throw r.error;toast("Servidor excluído.",true);hub()},"Excluir");
+    $("#wpws").onclick=()=>{const p=$("#wpw").value;if(p.trim().length<4)return toast("Use uma senha com pelo menos 4 caracteres.");rpc("world_set_password",{p_world:world.id,p_password:p},()=>{world.is_private=true;manage("membros")})};
+    if($("#wpwr"))$("#wpwr").onclick=()=>rpc("world_set_password",{p_world:world.id,p_password:""},()=>{world.is_private=false;manage("membros")});
   }else if(sub==="mods"){
     if($("#madd"))$("#madd").onclick=()=>rpc("mod_set",{p_world:world.id,p_user:$("#mu").value,p_level:$("#ml").value},()=>manage("mods"));
     document.querySelectorAll("[data-lvl]").forEach(s=>s.onchange=()=>rpc("mod_set",{p_world:world.id,p_user:s.dataset.lvl,p_level:s.value},()=>manage("mods")));
     document.querySelectorAll("[data-unmod]").forEach(b=>b.onclick=()=>rpc("mod_set",{p_world:world.id,p_user:b.dataset.unmod,p_level:null},()=>manage("mods")));
     document.querySelectorAll("[data-abs]").forEach(x=>x.onchange=async()=>{const r=await SB.rpc("mod_set_absolute",{p_world:world.id,p_user:x.dataset.abs,p_on:x.checked});if(r.error){x.checked=!x.checked;return toast(r.error.message)}toast(x.checked?"Permissão concedida.":"Permissão retirada.",true);await loadW(true)});
+    document.querySelectorAll("[data-spc]").forEach(x=>x.onchange=async()=>{const r=await SB.rpc("mod_set_space",{p_world:world.id,p_user:x.dataset.spc,p_on:x.checked});if(r.error){x.checked=!x.checked;return toast(r.error.message)}toast(x.checked?"Acesso ao espaço concedido.":"Acesso ao espaço retirado.",true);await loadW(true)});
+  }else if(sub==="denuncias"){
+    document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>rpc("report_resolve",{p_id:b.dataset.rs,p_status:b.dataset.st,p_note:null},()=>manage("denuncias")));
+    document.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>modal("Apagar conteúdo",`<p class="muted" style="margin-top:8px">O ${b.dataset.rdel==="post"?"post":"mensagem"} será apagado para todos.</p>`,async()=>{const r=await SB.rpc("mod_delete_content",{p_world:world.id,p_kind:b.dataset.rdel,p_id:+b.dataset.rid});if(r.error)throw r.error;toast(r.data.msg,true);manage("denuncias")},"Apagar"));
   }else if(sub==="avisos"){
     $("#nb").oninput=()=>$("#nc").textContent=$("#nb").value.length+"/300";
     $("#nsend").onclick=()=>{const t=$("#nb").value.trim();if(!t)return toast("Escreva a mensagem.");rpc("notice_post",{p_world:world.id,p_body:t},()=>manage("avisos"))};
     document.querySelectorAll("[data-ndel]").forEach(b=>b.onclick=()=>rpc("notice_delete",{p_id:b.dataset.ndel},()=>manage("avisos")));
-  }else{
+  }else if(sub==="perigo"){
+    $("#wreset").onclick=()=>modal("🔄 Recomeçar do zero",`<p class="muted" style="margin-top:8px">Todos os jogadores perdem os personagens deste mundo. Digite o nome do mundo para confirmar:</p><b>${esc(world.name)}</b><input id="cf" style="margin-top:10px">`,async m=>{const r=await SB.rpc("world_reset",{p_world:world.id,p_confirm:m.querySelector("#cf").value});if(r.error)throw r.error;toast("Mundo recomeçado.",true);hub()},"Recomeçar");
+    if($("#del"))$("#del").onclick=()=>modal("Excluir servidor",`<p class="muted" style="margin-top:8px">Digite o nome do servidor para confirmar:</p><b>${esc(world.name)}</b><input id="cf" style="margin-top:10px">`,async m=>{if(m.querySelector("#cf").value.trim()!==world.name)throw new Error("O nome digitado não confere.");const r=await SB.rpc("delete_world",{p_world:world.id});if(r.error)throw r.error;toast("Servidor excluído.",true);hub()},"Excluir");
+  }else if(sub==="tempo"){
     const upd=d=>{if(d?.world)world=Object.assign(world,d.world);manage("tempo")};
     $("#tspb").onclick=()=>{const v=+$("#tsp").value;if(v===Number(world.year_real_days))return toast("Essa já é a velocidade atual.");rpc("world_set_time",{p_world:world.id,p_year_days:v},upd)};
     $("#tdtb").onclick=async()=>{const to=$("#tdt").value;if(!to)return toast("Escolha a data.");
@@ -1044,7 +1156,7 @@ async function manage(sub){
 
 /* ---------- ETAPA 2: PARTIDOS, MOVIMENTOS, MANIFESTAÇÕES, ALIADOS ---------- */
 const CAUSES={saude:"Saúde",educacao:"Educação",seguranca:"Segurança",meio_ambiente:"Meio ambiente",economia:"Economia e emprego",direitos:"Direitos e igualdade",moradia:"Moradia",agro:"Agro e campo",religiao:"Fé e valores",outro:"Outra causa"};
-const GO={home:()=>profile(me),fin:()=>finance(),market:()=>marketView(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),intl:()=>intlView(),city:()=>cityView(),state:()=>stateView(),metrics:()=>metricsView(),chat:()=>chatView(),rede:()=>redeView(),manage:()=>manage(),h_play:()=>hub(),h_news:()=>newsView(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings()};
+const GO={home:()=>profile(me),fin:()=>finance(),market:()=>marketView(),people:()=>people(),parties:()=>partiesView(),myparty:()=>myPartyView(),moves:()=>movesView(),allies:()=>alliesView(),elec:()=>electionsView(),pres:()=>presidentsView(),congress:()=>congressView(),gov:()=>govView(),intl:()=>intlView(),city:()=>cityView(),state:()=>stateView(),metrics:()=>metricsView(),chat:()=>chatView(),rede:()=>redeView(),manage:()=>manage(),h_play:()=>hub(),h_news:()=>newsView(),h_servers:()=>hubServers(),h_friends:()=>hubFriends(),h_settings:()=>hubSettings(),h_legal:()=>legalView()};
 const viewErr=(k,e)=>{console.error(e);view((typeof header==="function"&&world?header("",null,k):"")+`<div class="card" style="max-width:520px;margin:40px auto;text-align:center;padding:36px 26px"><div style="font-size:2.4rem">⚠️</div><h3 style="margin:10px 0">Não foi possível abrir esta tela</h3><p class="muted">${esc(e?.message||String(e))}</p><div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="verr">Tentar de novo</button><button class="sec" id="vback">Voltar ao perfil</button></div></div>`);try{bindHeader()}catch(_){}
   if($("#verr"))$("#verr").onclick=()=>GO[k]();if($("#vback"))$("#vback").onclick=()=>me?profile(me):hub()};
 for(const k of Object.keys(GO)){const f=GO[k];GO[k]=(...a)=>{saveNav(k);let r;try{r=f(...a)}catch(e){viewErr(k,e);return}return r&&r.catch?r.catch(e=>viewErr(k,e)):r}}
@@ -1053,7 +1165,7 @@ let W={t:0,parties:[],pm:[],mv:[],mm:[],rel:[],ch:{},fr:[],npc:[],apps:[]};
 async function loadW(force){
   if(!force&&W.world===world.id&&Date.now()-W.t<15000)return W;
   const q=t=>SB.from(t).select("*").eq("world_id",world.id);
-  const srv=world.mode==="server",none=Promise.resolve({data:[]});
+  const srv=world.mode!=="single",none=Promise.resolve({data:[]});
   const [p,pm,mv,mm,rl,ch,pr,fr,np,ap,md,nt]=await Promise.all([q("parties"),q("party_members"),q("movements"),q("movement_members"),q("relations"),SB.from("characters").select("id,user_id,full_name,city_name,state_uf,ideology,supporters,reputation").eq("world_id",world.id).limit(500),SB.from("profiles").select("user_id,username,photo_url").limit(2000),SB.from("friendships").select("*"),q("party_npcs"),q("party_applications"),srv?q("world_moderators"):none,srv?SB.from("world_notices").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(30):none]);
   (pr.data||[]).forEach(x=>PR[x.user_id]=x);
   try{const {data:wr}=await SB.from("worlds").select("started_at,year_real_days,start_game_date,profiles_enabled").eq("id",world.id).single();if(wr)Object.assign(world,wr)}catch(e){}
@@ -1461,9 +1573,10 @@ async function chatPull(first){const ch=CHAT.ch;const {data,error}=await SB.rpc(
     M.forEach(m=>{const dk=ymd(m.at);if(dk!==CHAT.day){CHAT.day=dk;h+=`<div class="cw-day"><span>${dayLabel(m.at)}</span></div>`;prevWho=null}
       const cont=prevWho===String(m.who);prevWho=String(m.who);
       h+=`<div class="msg ${m.mine?"me":""} ${cont?"cont":""}" data-id="${m.id}" data-who="${esc(String(m.who))}">${!m.mine&&!priv&&!cont?`<div class="mh">${esc(m.name)}${m.tag?` <span>${esc(m.tag)}</span>`:""}</div>`:""}<div class="mb">${esc(m.body)}</div>
-        <div class="mt" title="No jogo: ${m.gd?dshort(m.gd):""}">${m.mine?`<span class="del" data-del="${m.id}" title="Apagar">Apagar</span>`:""}${hm(m.at)}${m.mine?`<span class="sn"></span><span class="tk"></span>`:""}</div></div>`});
+        <div class="mt" title="No jogo: ${m.gd?dshort(m.gd):""}">${m.mine?`<span class="del" data-del="${m.id}" title="Apagar">Apagar</span>`:`<span class="del" data-crep="${m.id}" title="Denunciar mensagem">🚩</span>`}${hm(m.at)}${m.mine?`<span class="sn"></span><span class="tk"></span>`:""}</div></div>`});
     log.insertAdjacentHTML("beforeend",h);
     CHAT.last=M[M.length-1].id;if(first||atEnd)log.scrollTop=log.scrollHeight;
+    log.querySelectorAll("[data-crep]").forEach(x=>x.onclick=()=>reportModal("chat",x.dataset.crep,null,"Denunciar esta mensagem."));
     log.querySelectorAll("[data-del]").forEach(x=>x.onclick=async()=>{const {error}=await SB.rpc("chat_delete",{p_world:world.id,p_id:+x.dataset.del});if(error)return toast(error.message);x.closest(".msg").remove()});}
   paintTicks();
 }
@@ -1484,12 +1597,13 @@ function postCard(p,o={}){
      <div class="muted" style="font-size:.8rem">${p.tag?esc(p.tag)+" · ":""}${p.office&&CARGO[p.office]&&p.office!=="cidadao"?esc(CARGO[p.office])+" · ":""}${p.gd?dshort(p.gd):""}</div></div></div>
    <div class="pb">${richTxt(p.body)}</div>
    ${a?`<div class="rep">📈 ${esc(a.repercussao)}${chips.length?`<div style="margin-top:4px">${chips.join(" · ")}</div>`:""}${p.mine&&a.aplicado===false?`<div class="muted" style="margin-top:4px;font-size:.8rem">Sem efeito no personagem: só os 3 primeiros posts de cada dia do jogo mexem em apoiadores e reputação.</div>`:""}</div>`:pend?`<div class="rep muted">⏳ A rede está reagindo ao seu post...</div>`:""}
-   <div class="pa"><a class="${p.liked?"on":""}" data-like="${p.id}">${p.liked?"❤️":"🤍"} <span>${fmtK(p.likes||0)}</span></a><a data-open="${p.id}">💬 ${p.replies||0}</a>${p.mine?`<a data-pdel="${p.id}">🗑️ Apagar</a>`:""}</div></div>`}
+   <div class="pa"><a class="${p.liked?"on":""}" data-like="${p.id}">${p.liked?"❤️":"🤍"} <span>${fmtK(p.likes||0)}</span></a><a data-open="${p.id}">💬 ${p.replies||0}</a>${p.mine?`<a data-pdel="${p.id}">🗑️ Apagar</a>`:p.author&&!p.npc?`<a data-prep="${p.id}" title="Denunciar">🚩</a>`:""}</div></div>`}
 function bindPosts(reload){
   document.querySelectorAll("[data-like]").forEach(x=>x.onclick=async()=>{const {data,error}=await SB.rpc("post_like",{p_world:world.id,p_id:+x.dataset.like});if(error)return toast(error.message);
     x.classList.toggle("on",data.liked);x.innerHTML=`${data.liked?"❤️":"🤍"} <span>${fmtK(data.likes)}</span>`});
   document.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>postThread(+x.dataset.open));
   document.querySelectorAll("[data-prof]").forEach(x=>x.onclick=()=>redeProfile(x.dataset.prof));
+  document.querySelectorAll("[data-prep]").forEach(x=>x.onclick=()=>reportModal("post",x.dataset.prep,null,"Denunciar este post."));
   document.querySelectorAll("[data-pdel]").forEach(x=>x.onclick=()=>modal("Apagar post","<p>O post e as respostas a ele serão apagados.</p>",async()=>{const {error}=await SB.rpc("post_delete",{p_world:world.id,p_id:+x.dataset.pdel});if(error)throw error;toast("Post apagado.",true);reload()},"Apagar"));
 }
 function composer(id,ph,btn){return `<div class="card compose"><div class="cp-row">${pav({photo:me&&me.photo_url,name:me&&me.full_name})}<textarea id="${id}" maxlength="280" placeholder="${ph}"></textarea></div><div class="cp-foot"><span class="muted" id="${id}c">0/280</span><span class="muted cp-tip">Use #temas e @pessoas · a redação avalia a repercussão</span><button id="${id}b">${btn}</button></div></div>`}
@@ -1498,6 +1612,7 @@ function bindComposer(id,reply,after){const t=$("#"+id);t.oninput=()=>$("#"+id+"
     const {data,error}=await SB.rpc("post_create",{p_world:world.id,p_body:b,p_reply_to:reply||null});$("#"+id+"b").disabled=false;
     if(error)return toast(error.message);t.value="";await after();evalPost(data.id,after)}}
 async function evalPost(id,after){try{const {data}=await SB.functions.invoke("avaliar-post",{body:{world_id:world.id,post_id:id}});
+  if(data&&!data.ok&&(data.reason==="cota"||data.reason==="cota_global"))toast(data.reason==="cota"?"Seu post foi publicado, mas você atingiu o limite diário de análises da redação (IA). Amanhã volta ao normal.":"A redação (IA) atingiu o limite do dia para todo o jogo. Seu post foi publicado sem análise.");
   if(data&&data.ok){const e=data.ai&&data.ai.efeitos||{};toast(data.ai.inadequado?"Seu post foi removido por violar as regras da rede.":`📣 Repercussão: ${fmtK(data.npc_likes||0)} curtidas${data.respostas?` e ${data.respostas} resposta${data.respostas>1?"s":""}`:""}.`,!data.ai.inadequado)}
   if($(".post"))after()}catch(e){}}
 function fdelta(n){n=Number(n)||0;return n?`<span class="fdl ${n>0?"up":"dn"}">${n>0?"▲":"▼"} ${fmtK(Math.abs(n))}</span>`:""}
@@ -1663,6 +1778,7 @@ document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest
 async function analyzeBill(scope,after,billId){
   try{toast("📰 A redação está analisando o projeto...",true);
     const {data,error}=await SB.functions.invoke("analisar-projeto",{body:{world_id:world.id,scope,bill_id:billId||null}});
+    if(data&&(data.reason==="cota"||data.reason==="cota_global")){toast(data.reason==="cota"?"Você atingiu o limite diário de análises de projetos pela redação (IA). Tente amanhã com o botão 📰 Analisar de novo.":"A redação (IA) atingiu o limite do dia para todo o jogo. Tente amanhã.");after&&after();return}
     if(error||!data||!data.ok){toast(data?.reason==="nada_para_analisar"?"Esse projeto já foi analisado.":"A redação não conseguiu analisar agora. Use o botão 📰 Analisar de novo no cartão do projeto.");after&&after();return}
     if(data.ok){const a=data.ai||{};toast(a.inadequado?"O projeto foi arquivado por conteúdo inadequado.":a.ajustado?`Análise pronta. A tendência do projeto foi ajustada para ${LEANS[String(a.tendencia)]||""}.`:"Análise pronta: veja a notícia no cartão do projeto.",!a.inadequado);after&&after()}
   }catch(e){}
@@ -1909,7 +2025,7 @@ async function hubServers(){
   const worlds=new Map();(chars||[]).forEach(c=>c.worlds&&worlds.set(c.world_id,c.worlds));(mem||[]).forEach(m=>m.worlds&&worlds.set(m.world_id,m.worlds));
   const icon=m=>m==="global"?"🌎 Global":m==="single"?"🎯 Singleplayer":"🏛️ Servidor";
   const ord={global:0,server:1,single:2};
-  const list=[...worlds.values()].sort((a,b)=>ord[a.mode]-ord[b.mode]);
+  const list=[...worlds.values()].filter(w=>w.mode!=="single").sort((a,b)=>ord[a.mode]-ord[b.mode]);
   view(header("",null,"h_servers")+pageH("Meus servidores","Mundos em que você joga, com seu personagem e sua filiação em cada um.")+
    `<div class="grid wide">${list.map(w=>{const c=(chars||[]).find(x=>x.world_id===w.id),pa=c&&pms.find(x=>x.character_id===c.id)?.parties?.acronym,mo=c?mms.filter(x=>x.character_id===c.id).map(x=>x.movements?.name).filter(Boolean):[];
     return `<div class="card pcard" data-w="${w.id}"><span class="tag b">${icon(w.mode)}</span><h3 style="margin:10px 0 4px">${esc(w.name)}</h3><div class="muted" style="margin-bottom:12px">${esc(w.description||"")}</div>${c?`<div>Personagem: <b>${esc(c.full_name)}</b></div><div class="muted" style="margin-top:6px">${pa?"🏛️ "+esc(pa):"Sem partido"} · ${mo.length?"✊ "+esc(mo.join(", ")):"Sem movimento"}</div>`:`<div class="muted">Você ainda não criou um personagem aqui.</div>`}</div>`}).join("")||`<div class="card">${empty("Você ainda não joga em nenhum mundo. Vá em Jogar.")}</div>`}</div>`);
@@ -1948,8 +2064,12 @@ async function hubSettings(){
   view(header("",null,"h_settings")+pageH("Configurações","Seu perfil geral vale para todos os servidores e para o Multiplayer Global.")+
    `<div class="card" style="max-width:680px"><div class="prof">${avatar({user_id:user.id,full_name:pf.username||"?"})}<div style="flex:1;min-width:220px"><label style="margin-top:0">Foto de perfil (até 2 MB)</label><input id="ph" type="file" accept="image/png,image/jpeg,image/webp"></div></div>
    <label>Username</label><input id="un" maxlength="20" value="${esc(pf.username)}"><p class="muted" style="margin-top:6px">De 3 a 20 caracteres: letras, números, ponto e sublinhado. Aparece abaixo do seu nome em cada mundo.</p>
-   <p class="muted" style="margin-top:12px">E-mail da conta: ${esc(user.email||"")}</p><button class="full" id="sv">Salvar</button></div>`);
+   <p class="muted" style="margin-top:12px">E-mail da conta: ${esc(user.email||"")}</p><button class="full" id="sv">Salvar</button></div>
+   <div class="card" style="max-width:680px;margin-top:18px"><h3>📜 Regras, termos e privacidade</h3><p class="muted" style="margin-top:4px">${PR[user.id]&&PR[user.id].terms_at?"Você aceitou em "+new Date(PR[user.id].terms_at).toLocaleDateString("pt-BR")+".":"Você ainda não aceitou os termos."} Dúvidas ou pedidos sobre seus dados: ${CONTATO}.</p><button class="sec" id="lgo" style="margin-top:10px">Ler regras e termos</button></div>
+   <div class="card" style="max-width:680px;margin-top:18px;border-color:#7f1d1d"><h3>🗑️ Excluir minha conta</h3><p class="muted" style="margin:4px 0 12px">Apaga sua conta, seu perfil, sua foto e todos os seus personagens, em todos os mundos. Não dá para desfazer.</p><button class="dng" id="dacc">Excluir minha conta</button></div>`);
   bindHeader();
+  $("#lgo").onclick=()=>legalView("regras");
+  $("#dacc").onclick=()=>modal("🗑️ Excluir minha conta",`<p class="muted" style="margin-top:8px">Tudo será apagado: conta, perfil, foto e personagens de todos os mundos. Para confirmar, digite <b>EXCLUIR</b>.</p><input id="dx" style="margin-top:10px">`,async m=>{const r=await SB.rpc("delete_my_account",{p_confirm:m.querySelector("#dx").value});if(r.error)throw r.error;toast("Conta excluída. Até mais!",true);try{localStorage.clear()}catch(e){}await SB.auth.signOut();authView()},"Excluir para sempre");
   $("#sv").onclick=async()=>{
     const un=$("#un").value.trim();if(!/^[A-Za-z0-9_.]{3,20}$/.test(un))return toast("Username: 3 a 20 caracteres (letras, números, ponto ou sublinhado).");
     const f=$("#ph").files[0],b=$("#sv");let photo_url=pf.photo_url||null;b.disabled=true;
@@ -2252,17 +2372,17 @@ async function scopeView(office,scope,g){
   let q=SB.from("candidates").select("id,name,number,party_acronym,ideology,status,votes1,pct1,votes2,pct2,is_npc,character_id,vice_name").eq("election_id",f.id).neq("status","desistiu");
   q=muni?q.eq("city_id",+scope):q.eq("scope_uf",scope);
   const {data}=await q.order("votes2",{ascending:false,nullsFirst:false}).order("votes1",{ascending:false,nullsFirst:false}).order("number");
-  const C=data||[],mine=muni?String(m.city_id)===String(scope):m.uf===scope;
+  let C=data||[];const mine=muni?String(m.city_id)===String(scope):m.uf===scope;
   const vr=ph==="campanha"?1:ph==="segundo_turno"?2:null,canVote=vr&&mine,myVote=g.my_votes?g.my_votes[office+"_"+vr]:undefined;
   const seats=office==="deputado_federal"?null:office==="vereador"?city?.council_seats:office==="senador"?(g.year%8===2?2:1):null;
   let partyBox="",partyBoxC="";
   let compactNote="";
-  if(office==="vereador"&&f.pub1&&muni&&!C.some(c=>c.is_npc)){
-    const {data:cp}=await SB.from("election_city_party").select("votes,elected,parties(acronym)").eq("election_id",f.id).eq("city_id",+scope);
-    if(cp&&cp.length){const by={};cp.filter(x=>x.elected>0).forEach(x=>by[x.parties?.acronym||"?"]=x.elected);
-      const tot=Object.values(by).reduce((a,b)=>a+b,0);
+  if(["vereador","deputado_estadual","deputado_federal"].includes(office)&&f.pub1&&!C.some(c=>c.is_npc)){
+    const {data:ro}=await SB.rpc("el_roster",{p_election:f.id,p_scope:String(scope)});
+    if(ro&&ro.cands&&ro.cands.length){C=C.concat(ro.cands).sort((a,b)=>((b.status==="eleito")-(a.status==="eleito"))||((b.votes1??0)-(a.votes1??0)))}
+    else if(ro&&ro.seats&&Object.keys(ro.seats).length){const by=ro.seats,tot=Object.values(by).reduce((a,b)=>a+b,0);
       partyBoxC=`<div class="card" style="margin-bottom:14px"><h3>Cadeiras por partido (${tot})</h3><div style="margin-top:10px">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<span class="tag b">${esc(p)} · ${n}</span>`).join("")}</div></div>`;
-      compactNote=`<p class="muted" style="margin-bottom:10px">Eleição antiga: para economizar espaço, ficam guardadas só as cadeiras de cada partido (e os candidatos que eram jogadores).</p>`}
+      compactNote=`<p class="muted" style="margin-bottom:10px">Eleição antiga: ficaram guardadas só as cadeiras de cada partido (e os candidatos que eram jogadores).</p>`}
   }
   if(PROPO(office)&&f.pub1&&!partyBoxC){const by={};C.filter(c=>c.status==="eleito").forEach(c=>by[c.party_acronym]=(by[c.party_acronym]||0)+1);
     const tot=Object.values(by).reduce((a,b)=>a+b,0);partyBox=`<div class="card" style="margin-bottom:14px"><h3>Cadeiras por partido (${tot})</h3><div style="margin-top:10px">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<span class="tag b">${esc(p)} · ${n}</span>`).join("")}</div></div>`}
@@ -2431,7 +2551,7 @@ document.addEventListener("mouseout",()=>{window._ht=null});
 try{document.getElementById("gver").textContent="v"+GAME_VERSION}catch(e){}
 SB.auth.onAuthStateChange((ev,s)=>{
   const u=s?.user||null;
-  if(u&&(!user||user.id!==u.id)){user=u;SND.ok();resume();SB.from("states").select("*").order("name").then(r=>{if(r.data)states=r.data})}
+  if(u&&(!user||user.id!==u.id)){user=u;SND.ok();clientPing();resume();SB.from("states").select("*").order("name").then(r=>{if(r.data)states=r.data})}
   else if(!u){user=null;authView()}
 });
 SB.auth.getSession().then(({data})=>{if(!data.session)authView()});
