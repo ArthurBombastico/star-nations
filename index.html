@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PBEzrw+JuSj5APMfibDt1QI8vGqKgbzqmyV+uXdY7MQ=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://rxsvqblovrwaoszimvcp.supabase.co https://upload.wikimedia.org; connect-src 'self' https://rxsvqblovrwaoszimvcp.supabase.co wss://rxsvqblovrwaoszimvcp.supabase.co https://servicodados.ibge.gov.br; media-src 'self' data: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZGdO7YkXY+z3/bg5cxGHKeu4BRDo3BJuDwnXbr3Mc5k=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://rxsvqblovrwaoszimvcp.supabase.co https://upload.wikimedia.org; connect-src 'self' https://rxsvqblovrwaoszimvcp.supabase.co wss://rxsvqblovrwaoszimvcp.supabase.co https://servicodados.ibge.gov.br; media-src 'self' data: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Star Nations — Lute pela Ordem e Progresso</title>
@@ -444,13 +444,15 @@ const loading=t=>`<div class="ld"><i></i><span>${esc(t||"Carregando...")}</span>
 let SKEW=0;const nowS=()=>Date.now()+SKEW;
 async function syncClock(){try{const t0=Date.now();const {data}=await SB.rpc("server_now");const t1=Date.now();if(data)SKEW=new Date(data).getTime()-(t0+t1)/2}catch(e){}}
 setInterval(()=>{if(typeof world!=="undefined"&&world)syncClock()},10*60*1000);
-function gameNow(){const w=world,yd=Number(w.year_real_days),days=(nowS()-new Date(w.started_at))/864e5*365/yd,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor(days));return {d,frac:days-Math.floor(days),minDay:yd*1440/365}}
+const gNow=()=>world&&world.paused_at?new Date(world.paused_at):nowS();
+const pausedW=()=>!!(world&&world.paused_at);
+function gameNow(){const w=world,yd=Number(w.year_real_days),days=(gNow()-new Date(w.started_at))/864e5*365/yd,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor(days));return {d,frac:days-Math.floor(days),minDay:yd*1440/365}}
 function clockHTML(){if(!world)return "";const {d,frac,minDay}=gameNow(),left=Math.max(1,Math.ceil((1-frac)*minDay));
   const y=d.getFullYear(),t1=(yy=>{const o=new Date(yy,9,1,12);o.setDate(1+((7-o.getDay())%7));return o})(y);
   const ev=y%2===0&&d<t1?Math.ceil((t1-d)/864e5):null;
   const mon=d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","").toUpperCase(),wd=d.toLocaleDateString("pt-BR",{weekday:"long"});
-  return `<div class="gclock" id="clk" title="1 dia do jogo ≈ ${Math.round(minDay)} min reais"><div class="gc-cal"><span>${mon}</span><b>${d.getDate()}</b></div><div class="gc-tx"><span class="gc-wd">${wd}</span><b>${d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b><div class="gc-bar"><i style="width:${(frac*100).toFixed(1)}%"></i></div><small>Próximo dia em ${left<60?left+" min":(left/60).toFixed(1).replace(".",",")+" h"}${ev!=null?` · <em>🗳️ eleição em ${ev} dia${ev>1?"s":""}</em>`:""}</small></div></div>`}
-function fmtGame(){const w=world,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor((nowS()-new Date(w.started_at))/864e5*365/Number(w.year_real_days)));return d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}
+  return `<div class="gclock" id="clk" title="1 dia do jogo ≈ ${Math.round(minDay)} min reais"><div class="gc-cal"><span>${mon}</span><b>${d.getDate()}</b></div><div class="gc-tx"><span class="gc-wd">${wd}</span><b>${d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</b><div class="gc-bar"><i style="width:${(frac*100).toFixed(1)}%"></i></div><small>${pausedW()?"⏸️ <b>Tempo pausado</b>":`Próximo dia em ${left<60?left+" min":(left/60).toFixed(1).replace(".",",")+" h"}`}${ev!=null?` · <em>🗳️ eleição em ${ev} dia${ev>1?"s":""}</em>`:""}</small></div></div>`}
+function fmtGame(){const w=world,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor((gNow()-new Date(w.started_at))/864e5*365/Number(w.year_real_days)));return d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}
 
 
 function toast(m,ok){ok===true?SND.ok():SND.err();const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",4000)}
@@ -531,7 +533,7 @@ function header(extra="",back=null,tab=null){
   if(tab&&world&&!tab.startsWith("h_")&&!_ivHere&&tab!=="parties"&&me){const ap=activeApp();if(ap&&ap.status!=="pendente_lider")extra=`<button class="ivb" id="ivb">${ivbText(ap)}</button>`+extra}
   if(tab&&world&&!tab.startsWith("h_")&&!extra.includes('id="clk"'))extra=clockHTML()+extra;
   const owner=!!staffLv();
-  return header0(extra,back)+(tab?`<div class="shell"><aside class="nav">${(tab.startsWith("h_")?HTABS:TABS.concat(owner?[["manage","⚙️","Gerenciar"]]:[])).map(([k,i,l])=>`<a data-tab="${k}" class="${k===tab?"on":""}"><span class="ni">${ICO[k]?svgI(k):i}</span>${l}${k==="h_news"&&newsUnseen()?`<b class="nb">Nova</b>`:""}${k==="chat"||k==="rede"?`<b class="nb" data-nb="${k}" style="${NB[k]?"":"display:none"}">${NB[k]>98?"99+":NB[k]||""}</b>`:""}</a>`).join("")}</aside><main>${tab.startsWith("h_")?"":dbAlertBar()+noticeBar()+liveBtn()}`:"");
+  return header0(extra,back)+(tab?`<div class="shell"><aside class="nav">${(tab.startsWith("h_")?HTABS:TABS.concat(owner?[["manage","⚙️","Gerenciar"]]:[])).map(([k,i,l])=>`<a data-tab="${k}" class="${k===tab?"on":""}"><span class="ni">${ICO[k]?svgI(k):i}</span>${l}${k==="h_news"&&newsUnseen()?`<b class="nb">Nova</b>`:""}${k==="chat"||k==="rede"?`<b class="nb" data-nb="${k}" style="${NB[k]?"":"display:none"}">${NB[k]>98?"99+":NB[k]||""}</b>`:""}</a>`).join("")}</aside><main>${tab.startsWith("h_")?"":pauseBar()+dbAlertBar()+noticeBar()+liveBtn()}`:"");
 }
 function staffLv(){if(!world||(world.mode!=="server"&&world.mode!=="global"))return null;if(world.owner_id===user.id)return "dono";const m=W.world===world.id&&(W.mods||[]).find(x=>x.user_id===user.id);return m?m.level:null}
 const seenKey=()=>"sn_seen_"+world.id;
@@ -1044,6 +1046,7 @@ function reportModal(kind,ref,charId,label){
    async m=>{const r=await SB.rpc("report_create",{p_world:world.id,p_char:charId||null,p_kind:kind,p_ref:ref?String(ref):null,p_reason:m.querySelector("#rpr").value});if(r.error)throw r.error;toast(r.data.msg,true)},"Enviar denúncia")}
 let DBA=null;
 async function dbAlertCheck(){DBA=null;if(!world||!staffLv())return;try{const {data}=await SB.rpc("db_alert",{p_world:world.id});if(data&&data.pct>=70)DBA=data}catch(e){}}
+const pauseBar=()=>pausedW()?`<div class="ntc" style="border-color:#60a5fa"><div><div class="nh"><span class="tag b">⏸️ Tempo pausado</span><b>O tempo do jogo está parado</b></div><p>A data, os salários, as eleições e as ações estão congelados até a administração retomar o tempo. Você ainda pode navegar e conversar.</p></div></div>`:"";
 const dbAlertBar=()=>DBA?`<div class="ntc" style="border-color:${DBA.pct>=85?"#ef4444":"#facc15"}"><div><div class="nh"><span class="tag ${DBA.pct>=85?"r":"y"}">💾 Espaço</span><b>O banco de dados está em ${String(DBA.pct).replace(".",",")}% do limite</b></div><p>${DBA.pct>=85?"Está perto de lotar. Considere o plano pago do Supabase ou uma limpeza.":"Fique de olho no painel de Espaço em Gerenciar."}</p></div></div>`:"";
 
 async function manage(sub){
@@ -1103,7 +1106,8 @@ async function manage(sub){
      ${glob?"":`<div class="card" style="margin-top:18px;border-color:#7f1d1d"><h3>🗑️ Excluir servidor</h3><p class="muted" style="margin:6px 0 14px">Apaga o servidor e todos os dados dele. Não dá para desfazer.</p><button class="dng" id="del">Excluir servidor</button></div>`}`;
   }else{
     const sp=Number(world.year_real_days);
-    body=`<div class="card"><h3>Velocidade do tempo</h3><p class="muted" style="margin-top:4px">Hoje: 1 ano de jogo = <b>${sp} dias reais</b> (1 mês ≈ ${(sp*24/12).toFixed(0)} h). A data atual do jogo é mantida.</p><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>1 ano de jogo dura</label><select id="tsp">${[4,6,7,12,14].map(d=>`<option value="${d}" ${d===sp?"selected":""}>${d} dias reais</option>`).join("")}</select></div><button id="tspb" style="flex:none">Aplicar velocidade</button></div></div>
+    body=`<div class="card" style="border-color:${world.paused_at?"#60a5fa":"var(--line)"}"><h3>${world.paused_at?"⏸️ O tempo está pausado":"▶️ O tempo está correndo"}</h3><p class="muted" style="margin:4px 0 12px">${world.paused_at?"Desde "+new Date(world.paused_at).toLocaleString("pt-BR")+". A data do jogo, salários, despesas, eleições, NPCs e todas as ações dos jogadores estão parados. Navegar e conversar continua liberado.":"Pausar congela tudo: a data do jogo, salários, despesas, eleições, NPCs e as ações dos jogadores. Ao retomar, o jogo continua exatamente do mesmo dia."}</p><button id="tpause" class="${world.paused_at?"":"dng"}" style="font-size:1.05rem;padding:12px 22px">${world.paused_at?"▶️ Retomar o tempo":"⏸️ Pausar o tempo"}</button></div>
+    <div class="card" style="margin-top:18px"><h3>Velocidade do tempo</h3><p class="muted" style="margin-top:4px">Hoje: 1 ano de jogo = <b>${sp} dias reais</b> (1 mês ≈ ${(sp*24/12).toFixed(0)} h). A data atual do jogo é mantida.</p><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>1 ano de jogo dura</label><select id="tsp">${[4,6,7,12,14].map(d=>`<option value="${d}" ${d===sp?"selected":""}>${d} dias reais</option>`).join("")}</select></div><button id="tspb" style="flex:none">Aplicar velocidade</button></div></div>
     <div class="card" style="margin-top:18px"><h3>Pular para uma data</h3><p class="muted" style="margin-top:4px">Hoje no jogo: <b>${esc(fmtGame())}</b>. Só é possível avançar (até 10 anos). Salários e despesas dos meses pulados são lançados quando cada jogador entrar.</p><div class="row" style="margin-top:10px;align-items:flex-end"><div><label>Nova data</label><input id="tdt" type="date"></div><button id="tdtb" style="flex:none">⏩ Avançar</button></div></div>`;
   }
   view(header("",me?null:(glob?hub:servers),me?"manage":null)+pageH(`Gerenciar: ${esc(world.name)}`,`Seu cargo: ${LV[lv]}${glob?" · Multiplayer Global":""}`)+`<div class="subt" style="flex-wrap:wrap">${tabs.map(([k,l])=>`<button class="${k===sub?"":"sec"}" data-sub="${k}">${l}</button>`).join("")}</div>`+body);
@@ -1146,6 +1150,7 @@ async function manage(sub){
     if($("#del"))$("#del").onclick=()=>modal("Excluir servidor",`<p class="muted" style="margin-top:8px">Digite o nome do servidor para confirmar:</p><b>${esc(world.name)}</b><input id="cf" style="margin-top:10px">`,async m=>{if(m.querySelector("#cf").value.trim()!==world.name)throw new Error("O nome digitado não confere.");const r=await SB.rpc("delete_world",{p_world:world.id});if(r.error)throw r.error;toast("Servidor excluído.",true);hub()},"Excluir");
   }else if(sub==="tempo"){
     const upd=d=>{if(d?.world)world=Object.assign(world,d.world);manage("tempo")};
+    $("#tpause").onclick=()=>{const on=!world.paused_at;rpc("world_pause",{p_world:world.id,p_on:on},d=>{if(d?.world)world=Object.assign(world,d.world);world.paused_at=on?(d?.world?.paused_at||new Date().toISOString()):null;loadW(true).then(()=>manage("tempo"))})};
     $("#tspb").onclick=()=>{const v=+$("#tsp").value;if(v===Number(world.year_real_days))return toast("Essa já é a velocidade atual.");rpc("world_set_time",{p_world:world.id,p_year_days:v},upd)};
     $("#tdtb").onclick=async()=>{const to=$("#tdt").value;if(!to)return toast("Escolha a data.");
       const r=await SB.rpc("world_time_check",{p_world:world.id,p_to:to});if(r.error)return toast(r.error.message);
@@ -1170,7 +1175,7 @@ async function loadW(force){
   const srv=world.mode!=="single",none=Promise.resolve({data:[]});
   const [p,pm,mv,mm,rl,ch,pr,fr,np,ap,md,nt]=await Promise.all([q("parties"),q("party_members"),q("movements"),q("movement_members"),q("relations"),SB.from("characters").select("id,user_id,full_name,city_name,state_uf,ideology,supporters,reputation").eq("world_id",world.id).limit(500),SB.from("profiles").select("user_id,username,photo_url").limit(2000),SB.from("friendships").select("*"),q("party_npcs"),q("party_applications"),srv?q("world_moderators"):none,srv?SB.from("world_notices").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(30):none]);
   (pr.data||[]).forEach(x=>PR[x.user_id]=x);
-  try{const {data:wr}=await SB.from("worlds").select("started_at,year_real_days,start_game_date,profiles_enabled").eq("id",world.id).single();if(wr)Object.assign(world,wr)}catch(e){}
+  try{const {data:wr}=await SB.from("worlds").select("started_at,year_real_days,start_game_date,profiles_enabled,paused_at").eq("id",world.id).single();if(wr)Object.assign(world,wr)}catch(e){}
   W={t:Date.now(),world:world.id,parties:p.data||[],pm:pm.data||[],mv:mv.data||[],mm:mm.data||[],rel:rl.data||[],fr:fr.data||[],npc:np.data||[],apps:ap.data||[],mods:md.data||[],notices:nt.data||[],ch:Object.fromEntries((ch.data||[]).map(c=>[c.id,c]))};
   return W;
 }
@@ -2257,7 +2262,7 @@ async function presidentsView(){
   bindHeader();
   document.querySelectorAll("[data-pe]").forEach(x=>x.onclick=()=>pastElectionView(x.dataset.pe));
 }
-function gameISO(){const w=world,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor((nowS()-new Date(w.started_at))/864e5*365/Number(w.year_real_days)));return d.toISOString().slice(0,10)}
+function gameISO(){const w=world,d=new Date(w.start_game_date+"T12:00:00");d.setDate(d.getDate()+Math.floor((gNow()-new Date(w.started_at))/864e5*365/Number(w.year_real_days)));return d.toISOString().slice(0,10)}
 
 /* ----- Trajetória política (partidos e movimentos) ----- */
 async function fillTraj(c){
